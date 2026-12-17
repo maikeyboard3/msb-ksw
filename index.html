@@ -2226,15 +2226,15 @@
           <div class="grid-4">
             <div class="form-group">
               <label class="form-label" for="smGrade">ระดับชั้น</label>
-              <input type="text" id="smGrade" class="form-control" placeholder="ม.1">
+              <input type="text" id="smGrade" class="form-control" placeholder="ม.1" oninput="syncStudentClassInputs('grade')">
             </div>
             <div class="form-group">
               <label class="form-label" for="smRoom">ห้อง</label>
-              <input type="text" id="smRoom" class="form-control" placeholder="1">
+              <input type="text" id="smRoom" class="form-control" placeholder="1" oninput="syncStudentClassInputs('room')">
             </div>
             <div class="form-group">
               <label class="form-label" for="smClassRoom">ชั้น/ห้อง</label>
-              <input type="text" id="smClassRoom" class="form-control" placeholder="ม.1/1">
+              <input type="text" id="smClassRoom" class="form-control" placeholder="ม.1/1" oninput="syncStudentClassInputs('classRoom')">
             </div>
             <div class="form-group">
               <label class="form-label" for="smNumber">เลขที่</label>
@@ -2399,11 +2399,26 @@
       </form>
     </div>
   </div>
-<script>
+<script id="gas-initial-settings" type="application/json"><?!= initialSettingsJson ?></script>
+  <script>
     /* =====================================================================
-     * GLOBAL STATE & INITIAL CONFIG
+     * GLOBAL STATE & INITIAL CONFIG (ใช้ร่วมกันได้ทั้ง Apps Script และ GitHub)
      * ===================================================================== */
-    const INITIAL_SETTINGS = <?!= initialSettingsJson ?>;
+    const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbye0-UZyNrINOtM-MnPwH4DorTC1DqZJAp3fcvg7c-koB2_EFe1WTpiHjOnpYFXUZFS/exec';
+    const IS_GAS_ENV = (typeof google !== 'undefined' && google.script && google.script.run);
+
+    function parseInitialSettings_() {
+      try {
+        const el = document.getElementById('gas-initial-settings');
+        const raw = el ? (el.textContent || '').trim() : '';
+        if (raw && raw.startsWith('{') && !raw.includes('<?')) {
+          return JSON.parse(raw);
+        }
+      } catch (e) {}
+      return {};
+    }
+
+    const INITIAL_SETTINGS = parseInitialSettings_();
     const TOKEN_STORAGE_KEY = 'KSW_BEHAVIOR_SESSION_TOKEN';
 
     const state = {
@@ -2577,27 +2592,52 @@
       }
     }
 
+    function handleServerResponse_(res, resolve, reject) {
+      if (!res) {
+        resolve(null);
+        return;
+      }
+      if (res.ok === false) {
+        const msg = res.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์';
+        if (state.token && (msg.includes('กรุณาเข้าสู่ระบบใหม่') || msg.includes('Session หมดอายุ'))) {
+          forceResetToLogin(msg);
+        }
+        reject(new Error(msg));
+      } else {
+        resolve(res.data);
+      }
+    }
+
     function callServer(fnName, ...args) {
       return new Promise((resolve, reject) => {
-        google.script.run
-          .withSuccessHandler(res => {
-            if (!res) {
-              resolve(null);
-              return;
+        if (IS_GAS_ENV) {
+          google.script.run
+            .withSuccessHandler(res => handleServerResponse_(res, resolve, reject))
+            .withFailureHandler(err => {
+              reject(new Error(err && err.message ? err.message : String(err)));
+            })[fnName](...args);
+          return;
+        }
+
+        fetch(GAS_WEB_APP_URL, {
+          method: 'POST',
+          redirect: 'follow',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: fnName, args: args })
+        })
+          .then(async response => {
+            const text = await response.text();
+            let parsed;
+            try {
+              parsed = JSON.parse(text);
+            } catch (e) {
+              throw new Error('ไม่สามารถอ่านข้อมูลจาก Web App ได้ กรุณาตรวจสอบสิทธิ์การ Deploy เป็น "ทุกคน (Anyone)"');
             }
-            if (res.ok === false) {
-              const msg = res.error || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์';
-              if (state.token && (msg.includes('กรุณาเข้าสู่ระบบใหม่') || msg.includes('Session หมดอายุ'))) {
-                forceResetToLogin(msg);
-              }
-              reject(new Error(msg));
-            } else {
-              resolve(res.data);
-            }
+            handleServerResponse_(parsed, resolve, reject);
           })
-          .withFailureHandler(err => {
-            reject(new Error(err && err.message ? err.message : String(err)));
-          })[fnName](...args);
+          .catch(err => {
+            reject(new Error(err && err.message ? err.message : 'เชื่อมต่อเซิร์ฟเวอร์ Google Apps Script ไม่สำเร็จ'));
+          });
       });
     }
 
@@ -2674,6 +2714,15 @@
      * ===================================================================== */
     async function initApp() {
       applyBranding(INITIAL_SETTINGS);
+      if (!IS_GAS_ENV || !INITIAL_SETTINGS || !INITIAL_SETTINGS.SCHOOL_NAME) {
+        callServer('getPublicLoginBranding')
+          .then(branding => {
+            if (!branding) return;
+            applyBranding(branding);
+            document.title = `${branding.SYSTEM_NAME || 'ระบบบันทึกพฤติกรรมนักเรียน'} - ${branding.SCHOOL_NAME || 'โรงเรียนโคกสะอาดวิทยาคม'}`;
+          })
+          .catch(() => {});
+      }
       selectLoginPortal('TEACHER');
 
       const savedToken = readStoredToken();
@@ -2754,44 +2803,42 @@ let teacherDropdownLoaded = false;
         .replace(/'/g, '&#39;');
     }
 
-    function loadTeacherDropdown() {
+    async function loadTeacherDropdown() {
       const sel = $('loginTeacherSelect');
       if (!sel || teacherDropdownLoaded) return;
 
       sel.innerHTML = '<option value="">กำลังโหลดรายชื่อครู...</option>';
-      google.script.run
-        .withSuccessHandler(function (res) {
-          const input = $('loginUsername');
-          if (!res || !res.ok || !Array.isArray(res.data)) {
-            sel.innerHTML = '<option value="__MANUAL__">โหลดรายชื่อไม่สำเร็จ (พิมพ์ชื่อผู้ใช้เอง)</option>';
-            sel.value = '__MANUAL__';
-            if (input && state.selectedLoginPortal === 'TEACHER') {
-              input.style.display = '';
-              input.required = true;
-            }
-            return;
-          }
-          let html = '<option value="">-- เลือกชื่อคุณครู --</option>';
-          res.data.forEach(function (t) {
-            html += `<option value="${escHtml(t.username)}">${escHtml(t.fullName)}</option>`;
-          });
-          html += '<option value="__MANUAL__">พิมพ์ชื่อผู้ใช้เอง (สำหรับแอดมิน)</option>';
-          sel.innerHTML = html;
-          teacherDropdownLoaded = true;
-          if (state.selectedLoginPortal === 'TEACHER' && input) {
-            input.value = sel.value === '__MANUAL__' ? '' : sel.value;
-          }
-        })
-        .withFailureHandler(function () {
+      try {
+        const list = await callServer('getTeacherDropdownList');
+        const input = $('loginUsername');
+        if (!Array.isArray(list)) {
           sel.innerHTML = '<option value="__MANUAL__">โหลดรายชื่อไม่สำเร็จ (พิมพ์ชื่อผู้ใช้เอง)</option>';
           sel.value = '__MANUAL__';
-          const input = $('loginUsername');
           if (input && state.selectedLoginPortal === 'TEACHER') {
             input.style.display = '';
             input.required = true;
           }
-        })
-        .getTeacherDropdownList();
+          return;
+        }
+        let html = '<option value="">-- เลือกชื่อคุณครู --</option>';
+        list.forEach(function (t) {
+          html += `<option value="${escHtml(t.username)}">${escHtml(t.fullName)}</option>`;
+        });
+        html += '<option value="__MANUAL__">พิมพ์ชื่อผู้ใช้เอง (สำหรับแอดมิน)</option>';
+        sel.innerHTML = html;
+        teacherDropdownLoaded = true;
+        if (state.selectedLoginPortal === 'TEACHER' && input) {
+          input.value = sel.value === '__MANUAL__' ? '' : sel.value;
+        }
+      } catch (err) {
+        sel.innerHTML = '<option value="__MANUAL__">โหลดรายชื่อไม่สำเร็จ (พิมพ์ชื่อผู้ใช้เอง)</option>';
+        sel.value = '__MANUAL__';
+        const input = $('loginUsername');
+        if (input && state.selectedLoginPortal === 'TEACHER') {
+          input.style.display = '';
+          input.required = true;
+        }
+      }
     }
 
     function onTeacherSelectChange() {
@@ -3601,11 +3648,13 @@ let teacherDropdownLoaded = false;
         return;
       }
       const params = {
-        reportType: 'CLASS',
-        classRoom: classRoom,
-        academicYear: $('dashYear').value.trim(),
-        semester: $('dashSemester').value
-      };
+  reportType: 'CLASS',
+  classRoom: classRoom,
+  academicYear: $('dashYear').value.trim(),
+  semester: $('dashSemester').value,
+  dateFrom: $('dashDateFrom').value,
+  dateTo: $('dashDateTo').value
+};
       showLoading(`กำลังสร้างรายงาน PDF ห้อง ${classRoom}...`);
       try {
         const pdf = await callServer('generateBehaviorPdf', params, state.token);
@@ -4402,6 +4451,35 @@ let teacherDropdownLoaded = false;
         </tr>`).join('');
     }
 
+function syncStudentClassInputs(changedField) {
+      let g = $('smGrade').value.trim();
+      let r = $('smRoom').value.trim();
+      const cr = $('smClassRoom').value.trim();
+
+      if (changedField === 'classRoom') {
+        if (cr.includes('/')) {
+          const parts = cr.split('/');
+          $('smGrade').value = (parts[0] || '').trim();
+          $('smRoom').value = (parts[1] || '').trim();
+        } else {
+          $('smGrade').value = cr;
+          $('smRoom').value = '';
+        }
+        return;
+      }
+
+      if (changedField === 'grade' && g.includes('/')) {
+        const parts = g.split('/');
+        g = (parts[0] || '').trim();
+        const roomPart = (parts[1] || '').trim();
+        if (roomPart) {
+          r = roomPart;
+          $('smRoom').value = r;
+        }
+      }
+      $('smClassRoom').value = g ? (r ? `${g}/${r}` : g) : '';
+    }
+
     function openStudentModal(studentId) {
       $('studentForm').reset();
       if (studentId) {
@@ -4418,6 +4496,8 @@ let teacherDropdownLoaded = false;
         $('smGrade').value = s.Grade || '';
         $('smRoom').value = s.Room || '';
         $('smClassRoom').value = s.ClassRoom || '';
+        if (!s.ClassRoom && s.Grade) syncStudentClassInputs('grade');
+        else if (s.ClassRoom && !s.Grade) syncStudentClassInputs('classRoom');
         $('smNumber').value = s.Number || '';
         $('smStatus').value = s.Status || 'กำลังศึกษา';
         $('smParentName').value = s.ParentName || '';
@@ -4988,13 +5068,14 @@ let teacherDropdownLoaded = false;
     });
 
     function hasOpenModalOrBusyForm_() {
-      if (document.querySelector('.modal-backdrop:not(.hidden)')) return true;
-      const activeEl = document.activeElement;
-      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
-        if (state.currentView === 'viewAdmin' && state.adminActiveTab === 'settings') return true;
-      }
-      return false;
-    }
+  if (document.querySelector('.modal-backdrop:not(.hidden)')) return true;
+  const activeEl = document.activeElement;
+  if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
+    if (state.currentView === 'viewRecord') return true;
+    if (state.currentView === 'viewAdmin' && (state.adminActiveTab === 'settings' || state.adminActiveTab === 'sync')) return true;
+  }
+  return false;
+}
 
     async function checkLiveSyncNow(isManual) {
       if (!state.token || liveSyncBusy) return;
