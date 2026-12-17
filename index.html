@@ -1,0 +1,2939 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบบันทึกพฤติกรรมนักเรียน โรงเรียนโคกสะอาดวิทยาคม</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --primary: #5D3A1A;
+      --primary-dark: #3B230E;
+      --secondary: #F5B800;
+      --accent: #C98A00;
+      --bg: #FFFBF0;
+      --card: #FFFFFF;
+      --text: #2B1D12;
+      --muted: #705D4F;
+      --border: #EADBC8;
+      --ok: #15803D;
+      --ok-bg: #DCFCE7;
+      --warn: #B45309;
+      --warn-bg: #FEF3C7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --radius: 14px;
+      --shadow: 0 4px 18px rgba(93, 58, 26, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Sarabun', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header & Navbar */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      border-bottom: 4px solid var(--secondary);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 50px;
+      height: 50px;
+      border-radius: 12px;
+      background: var(--secondary);
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 2px solid rgba(255, 255, 255, 0.65);
+    }
+    .brand-logo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+    .brand-title { font-size: 19px; font-weight: 800; line-height: 1.2; color: #fff; }
+    .brand-sub { font-size: 13px; color: #FDE68A; opacity: 0.96; }
+
+    .user-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-chip {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(245, 184, 0, 0.55);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .role-pill {
+      background: var(--secondary);
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: 11px;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    /* External Website Menu Strip */
+    .ext-menu-bar {
+      background: rgba(0, 0, 0, 0.18);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .ext-menu-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      white-space: nowrap;
+      scrollbar-width: thin;
+    }
+    .ext-menu-label {
+      font-size: 12px;
+      color: #FDE68A;
+      font-weight: 600;
+      margin-right: 4px;
+    }
+    .ext-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: #FFFDF7;
+      text-decoration: none;
+      font-size: 13px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.18s;
+    }
+    .ext-link:hover {
+      background: var(--secondary);
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    /* Main Nav Tabs */
+    .main-nav {
+      background: #FFFDF7;
+      border-bottom: 1px solid var(--border);
+    }
+    .main-nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 18px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+    .nav-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 600;
+      padding: 9px 16px;
+      border-radius: 10px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.18s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .nav-tab:hover { background: #F7EFE2; color: var(--primary); }
+    .nav-tab.active {
+      background: var(--primary);
+      color: #FFF9E6;
+      box-shadow: 0 2px 8px rgba(93, 58, 26, 0.22);
+    }
+
+    /* Container & Layout */
+    .container {
+      max-width: 1280px;
+      width: 100%;
+      margin: 18px auto 34px;
+      padding: 0 18px;
+      flex: 1;
+    }
+    .view-section { display: none; animation: fadeIn 0.2s ease; }
+    .view-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #F2E7D8;
+    }
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Grid utilities */
+    .grid { display: grid; gap: 14px; }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .grid-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    @media (max-width: 1024px) {
+      .grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .grid-5, .grid-4, .grid-3, .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    /* KPI Cards */
+    .kpi {
+      background: linear-gradient(180deg, #FFFFFF, #FFFDF7);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--secondary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+    .kpi.brown { border-top-color: var(--primary); }
+    .kpi.green { border-top-color: var(--ok); }
+    .kpi.red { border-top-color: var(--danger); }
+    .kpi-label { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .kpi-value { font-size: 28px; font-weight: 800; color: var(--primary); margin: 4px 0 2px; line-height: 1.1; }
+    .kpi-sub { font-size: 12px; color: var(--muted); }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.16s;
+      text-decoration: none;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-gold { background: var(--secondary); color: var(--primary-dark); }
+    .btn-gold:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: #FAF3E6; border-color: var(--primary); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { background: #991B1B; }
+    .btn-success { background: var(--ok); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+    input[type="text"], input[type="password"], input[type="number"], input[type="date"],
+    input[type="time"], input[type="url"], input[type="email"], select, textarea {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      padding: 8px 11px;
+      border: 1px solid #D9C8B2;
+      border-radius: 9px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.22);
+    }
+    input[type="color"] {
+      width: 48px; height: 38px; padding: 2px; border-radius: 8px; border: 1px solid #D9C8B2; cursor: pointer;
+    }
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: flex-end;
+    }
+    .filter-item { min-width: 140px; flex: 1 1 150px; }
+
+    /* Tables */
+    .table-wrap { width: 100%; overflow-x: auto; border-radius: 10px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; background: #fff; }
+    th {
+      background: #FBF4E4;
+      color: var(--primary-dark);
+      font-weight: 700;
+      text-align: left;
+      padding: 10px 10px;
+      border-bottom: 2px solid var(--secondary);
+      white-space: nowrap;
+    }
+    td {
+      padding: 9px 10px;
+      border-bottom: 1px solid #F2E8D9;
+      vertical-align: middle;
+    }
+    tr:hover td { background: #FFFDF7; }
+    .clickable-row { cursor: pointer; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .b-EXCELLENT { background: var(--ok-bg); color: var(--ok); }
+    .b-NORMAL { background: #FEF3C7; color: #92400E; }
+    .b-WARNING { background: #FFEDD5; color: #C2410C; }
+    .b-CRITICAL { background: var(--danger-bg); color: var(--danger); }
+    .b-ADD { background: var(--ok-bg); color: var(--ok); }
+    .b-DEDUCT { background: var(--danger-bg); color: var(--danger); }
+    .b-VOIDED { background: #E5E7EB; color: #4B5563; text-decoration: line-through; }
+    .b-SUPER_ADMIN { background: var(--primary); color: var(--secondary); }
+    .b-ADMIN { background: var(--secondary); color: var(--primary-dark); }
+    .b-TEACHER { background: #F3EAE0; color: var(--primary); }
+
+    .score-plus { color: var(--ok); font-weight: 700; }
+    .score-minus { color: var(--danger); font-weight: 700; }
+
+    /* Sub-tabs (Admin) */
+    .sub-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      padding: 6px;
+      background: #F9F2E5;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+    .sub-tab {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      cursor: pointer;
+    }
+    .sub-tab.active { background: var(--primary); color: #fff; }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    /* Student picker list for recording */
+    .picker-box {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFDF9;
+    }
+    .picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      border-bottom: 1px solid #F2E8D9;
+      cursor: pointer;
+    }
+    .picker-item:hover { background: #FDF6E4; }
+    .picker-item input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--primary); }
+
+    .rule-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .rule-chip {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 13px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .rule-chip.add { border-color: #86EFAC; color: var(--ok); }
+    .rule-chip.deduct { border-color: #FCA5A5; color: var(--danger); }
+    .rule-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Charts */
+    .chart-box { position: relative; height: 270px; width: 100%; }
+
+    /* Switch toggle */
+    .switch {
+      position: relative; display: inline-block; width: 42px; height: 23px;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; cursor: pointer; inset: 0; background: #D1C4B5;
+      transition: .2s; border-radius: 999px;
+    }
+    .slider:before {
+      position: absolute; content: ""; height: 17px; width: 17px; left: 3px; bottom: 3px;
+      background: #fff; transition: .2s; border-radius: 50%;
+    }
+    .switch input:checked + .slider { background: var(--ok); }
+    .switch input:checked + .slider:before { transform: translateX(19px); }
+    .switch input:disabled + .slider { opacity: 0.45; cursor: not-allowed; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(30, 18, 8, 0.56);
+      display: none; align-items: center; justify-content: center;
+      padding: 16px; z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: #fff; border-radius: 16px; width: 100%; max-width: 520px;
+      max-height: 90vh; overflow-y: auto; border-top: 5px solid var(--secondary);
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.28);
+    }
+    .modal.modal-lg { max-width: 780px; }
+    .modal-head {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .modal-head h3 { margin: 0; font-size: 17px; color: var(--primary); }
+    .modal-body { padding: 18px; }
+    .modal-foot {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      display: flex; justify-content: flex-end; gap: 8px; background: #FFFDF8;
+    }
+    .close-x {
+      border: none; background: transparent; font-size: 22px; cursor: pointer; color: var(--muted);
+    }
+
+    /* Loading & Toast */
+    .loader-overlay {
+      position: fixed; inset: 0; background: rgba(255, 251, 240, 0.72);
+      display: none; align-items: center; justify-content: center; z-index: 100;
+      flex-direction: column; gap: 10px; backdrop-filter: blur(2px);
+    }
+    .loader-overlay.show { display: flex; }
+    .spinner {
+      width: 44px; height: 44px; border-radius: 50%;
+      border: 4px solid #EADBC8; border-top-color: var(--primary);
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-wrap {
+      position: fixed; right: 18px; bottom: 18px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px; max-width: 360px;
+    }
+    .toast {
+      background: var(--primary-dark); color: #fff; padding: 11px 15px;
+      border-radius: 11px; border-left: 5px solid var(--secondary);
+      box-shadow: 0 8px 24px rgba(0,0,0,0.22); font-size: 14px;
+    }
+    .toast.err { background: #7F1D1D; border-left-color: #FCA5A5; }
+    .toast.ok { background: #14532D; border-left-color: #86EFAC; }
+
+    .helper-box {
+      background: #FFF9E6; border: 1px dashed var(--accent);
+      border-radius: 10px; padding: 11px 14px; font-size: 13px; color: #5C4028;
+    }
+    .empty-state { text-align: center; padding: 28px 12px; color: var(--muted); font-size: 14px; }
+    .hidden { display: none !important; }
+
+    footer {
+      background: var(--primary-dark);
+      color: #EADBC8;
+      text-align: center;
+      padding: 14px 18px;
+      font-size: 13px;
+      border-top: 3px solid var(--secondary);
+    }
+    footer b { color: var(--secondary); }
+  </style>
+</head>
+<body>
+
+  <!-- TOP BAR -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" onclick="switchView('overview')">
+        <div class="brand-logo" id="brandLogo">ค.ส.ว.</div>
+        <div>
+          <div class="brand-title" id="brandSystemName">ระบบบันทึกพฤติกรรมนักเรียน</div>
+          <div class="brand-sub" id="brandSchoolLine">โรงเรียนโคกสะอาดวิทยาคม</div>
+        </div>
+      </div>
+
+      <div class="user-box" id="userBox">
+        <button class="btn btn-gold btn-sm" onclick="openLoginModal()">🔐 เข้าสู่ระบบครู / แอดมิน</button>
+      </div>
+    </div>
+
+    <!-- External Websites Menu Bar -->
+    <div class="ext-menu-bar" id="extMenuBar">
+      <div class="ext-menu-inner" id="extMenuLinks">
+        <span class="ext-menu-label">🌐 เว็บไซต์ที่เกี่ยวข้อง:</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN NAVIGATION -->
+  <nav class="main-nav">
+    <div class="main-nav-inner">
+      <button class="nav-tab active" data-view="overview" onclick="switchView('overview')">📊 ภาพรวมโรงเรียน / ชั้นเรียน</button>
+      <button class="nav-tab" data-view="student" onclick="switchView('student')">🎓 ตรวจสอบรายบุคคล</button>
+      <button class="nav-tab hidden" id="navRecord" data-view="record" onclick="switchView('record')">✍️ บันทึกพฤติกรรม (ครู)</button>
+      <button class="nav-tab hidden" id="navAdmin" data-view="admin" onclick="switchView('admin')">⚙️ จัดการระบบ (แอดมิน)</button>
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="container">
+
+    <!-- =========================================================
+         VIEW 1: OVERVIEW DASHBOARD (PUBLIC / PARENTS / EXEC / TEACHERS)
+         ========================================================= -->
+    <section class="view-section active" id="view-overview">
+      <div class="card">
+        <div class="filter-bar">
+          <div class="filter-item">
+            <label class="field-label">ขอบเขตการดูข้อมูล</label>
+            <select id="ovScope" onchange="onOvScopeChange()">
+              <option value="SCHOOL">ภาพรวมทั้งโรงเรียน</option>
+              <option value="GRADE">แยกตามระดับชั้น</option>
+              <option value="CLASS">แยกตามห้องเรียน</option>
+            </select>
+          </div>
+          <div class="filter-item hidden" id="ovGradeWrap">
+            <label class="field-label">เลือกระดับชั้น</label>
+            <select id="ovGrade" onchange="loadOverview()"></select>
+          </div>
+          <div class="filter-item hidden" id="ovClassWrap">
+            <label class="field-label">เลือกห้องเรียน</label>
+            <select id="ovClass" onchange="loadOverview()"></select>
+          </div>
+          <div class="filter-item" style="max-width:130px;">
+            <label class="field-label">ปีการศึกษา</label>
+            <input type="text" id="ovYear" placeholder="2569" />
+          </div>
+          <div class="filter-item" style="max-width:110px;">
+            <label class="field-label">ภาคเรียน</label>
+            <select id="ovSemester">
+              <option value="">ทั้งหมด</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="loadOverview()">🔄 อัปเดตข้อมูล</button>
+            <button class="btn btn-gold" onclick="exportOverviewPdf()">📄 ส่งออก PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- KPI Cards -->
+      <div class="grid grid-5" style="margin-bottom:16px;">
+        <div class="kpi brown">
+          <div class="kpi-label">นักเรียนทั้งหมด</div>
+          <div class="kpi-value" id="kpiTotalStudents">-</div>
+          <div class="kpi-sub">กำลังศึกษาในขอบเขตนี้</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">คะแนนความประพฤติเฉลี่ย</div>
+          <div class="kpi-value" id="kpiAvgScore">-</div>
+          <div class="kpi-sub" id="kpiInitialSub">ตั้งต้น 100 คะแนน</div>
+        </div>
+        <div class="kpi green">
+          <div class="kpi-label">คะแนนเพิ่มสะสม (+)</div>
+          <div class="kpi-value" id="kpiAddPoints" style="color:var(--ok);">-</div>
+          <div class="kpi-sub" id="kpiLogCount">รวม - รายการ</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-label">คะแนนตัดสะสม (-)</div>
+          <div class="kpi-value" id="kpiDeductPoints" style="color:var(--danger);">-</div>
+          <div class="kpi-sub">พฤติกรรมที่ต้องปรับปรุง</div>
+        </div>
+        <div class="kpi red">
+          <div class="kpi-label">เฝ้าระวัง / วิกฤต</div>
+          <div class="kpi-value" id="kpiRiskCount" style="color:#C2410C;">-</div>
+          <div class="kpi-sub" id="kpiRiskSub">ติดตามดูแลใกล้ชิด</div>
+        </div>
+      </div>
+
+      <!-- Charts -->
+      <div class="grid grid-3" style="margin-bottom:16px;">
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><h3 class="card-title">🍩 สัดส่วนสถานะความประพฤติ</h3></div>
+          <div class="chart-box"><canvas id="chartStatus"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><h3 class="card-title">📊 คะแนนเฉลี่ยแยกตามห้องเรียน</h3></div>
+          <div class="chart-box"><canvas id="chartClass"></canvas></div>
+        </div>
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-header"><h3 class="card-title">📌 หมวดหมู่ที่ถูกตัดคะแนนสูงสุด</h3></div>
+          <div class="chart-box"><canvas id="chartCategory"></canvas></div>
+        </div>
+      </div>
+
+      <!-- Class Summary Table -->
+      <div class="card" id="ovClassSummaryCard">
+        <div class="card-header">
+          <h3 class="card-title">🏫 สรุปภาพรวมแยกตามห้องเรียน <span style="font-size:12px;font-weight:400;color:var(--muted);">(คลิกที่แถวห้องเพื่อเจาะดูรายห้อง)</span></h3>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>ชั้น/ห้อง</th>
+                <th class="text-center">จำนวน (คน)</th>
+                <th class="text-right">คะแนนเฉลี่ย</th>
+                <th class="text-right">คะแนนเพิ่ม (+)</th>
+                <th class="text-right">คะแนนตัด (-)</th>
+                <th class="text-center">จำนวนครั้ง</th>
+                <th class="text-center">เฝ้าระวัง</th>
+                <th class="text-center">วิกฤต</th>
+              </tr>
+            </thead>
+            <tbody id="ovClassSummaryBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Class Students Table (when scope === CLASS or logged-in) -->
+      <div class="card hidden" id="ovStudentListCard">
+        <div class="card-header">
+          <h3 class="card-title" id="ovStudentListTitle">👩‍🎓 รายชื่อนักเรียนในห้อง</h3>
+          <button class="btn btn-gold btn-sm" onclick="exportOverviewPdf()">📄 PDF ห้องนี้</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="text-center">เลขที่</th>
+                <th>รหัส</th>
+                <th>ชื่อ-สกุล</th>
+                <th>ห้อง</th>
+                <th class="text-right">เพิ่ม (+)</th>
+                <th class="text-right">ตัด (-)</th>
+                <th class="text-right">คะแนนสุทธิ</th>
+                <th class="text-center">สถานะ</th>
+                <th class="text-center">รายละเอียด</th>
+              </tr>
+            </thead>
+            <tbody id="ovStudentListBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Highlights: Top Positive & Watchlist -->
+      <div class="grid grid-2">
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">⭐ นักเรียนดีเด่น (คะแนนบวกสูงสุด)</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อ-สกุล</th><th>ห้อง</th><th class="text-right">เพิ่ม (+)</th><th class="text-right">สุทธิ</th></tr></thead>
+              <tbody id="ovTopPositiveBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><h3 class="card-title">⚠️ กลุ่มเฝ้าระวัง / วิกฤต</h3></div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>ชื่อ-สกุล</th><th>ห้อง</th><th class="text-right">สุทธิ</th><th class="text-center">สถานะ</th></tr></thead>
+              <tbody id="ovWatchlistBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Logs -->
+      <div class="card">
+        <div class="card-header"><h3 class="card-title">🕒 รายการบันทึกพฤติกรรมล่าสุด</h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>วันที่/เวลา</th><th>นักเรียน</th><th>ห้อง</th><th>พฤติกรรม</th><th class="text-right">คะแนน</th><th>ผู้บันทึก</th></tr>
+            </thead>
+            <tbody id="ovRecentLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 2: INDIVIDUAL STUDENT LOOKUP
+         ========================================================= -->
+    <section class="view-section" id="view-student">
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">🎓 ตรวจสอบพฤติกรรมนักเรียนรายบุคคล</h3>
+        </div>
+        <form onsubmit="event.preventDefault(); searchStudentProfile();" class="filter-bar">
+          <div class="filter-item" style="flex:2 1 260px;">
+            <label class="field-label">รหัสนักเรียน หรือ ชื่อ-สกุล</label>
+            <input type="text" id="stQuery" placeholder="เช่น 69101 หรือ กนกวรรณ" required />
+          </div>
+          <div class="filter-item" style="max-width:200px;">
+            <label class="field-label">รหัสเข้าดู (ถ้ามีการตั้งไว้)</label>
+            <input type="password" id="stAccessCode" placeholder="เว้นว่างได้หากไม่ตั้งรหัส" />
+          </div>
+          <div>
+            <button type="submit" class="btn btn-primary">🔍 ค้นหาข้อมูล</button>
+          </div>
+        </form>
+        <div id="stMatchesBox" class="hidden" style="margin-top:14px;"></div>
+      </div>
+
+      <div id="stProfileResult" class="hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title" id="stProfName">-</h3>
+              <div style="font-size:13px;color:var(--muted);" id="stProfMeta">-</div>
+            </div>
+            <button class="btn btn-gold" onclick="exportStudentPdf()">📄 ส่งออก PDF รายบุคคล</button>
+          </div>
+
+          <div class="grid grid-4" style="margin-bottom:16px;">
+            <div class="kpi brown">
+              <div class="kpi-label">คะแนนตั้งต้น</div>
+              <div class="kpi-value" id="stScInit">100</div>
+            </div>
+            <div class="kpi green">
+              <div class="kpi-label">คะแนนเพิ่ม (+)</div>
+              <div class="kpi-value" id="stScAdd" style="color:var(--ok);">+0</div>
+            </div>
+            <div class="kpi red">
+              <div class="kpi-label">คะแนนตัด (-)</div>
+              <div class="kpi-value" id="stScDeduct" style="color:var(--danger);">-0</div>
+            </div>
+            <div class="kpi">
+              <div class="kpi-label">คะแนนสุทธิ</div>
+              <div class="kpi-value" id="stScNet">100</div>
+              <div id="stScBadge"></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>วันที่/เวลา</th><th>หมวดหมู่</th><th>รายการพฤติกรรม</th><th class="text-right">คะแนน</th><th>ครูผู้บันทึก</th></tr>
+              </thead>
+              <tbody id="stLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 3: TEACHER BEHAVIOR RECORDING
+         ========================================================= -->
+    <section class="view-section" id="view-record">
+      <div class="grid grid-2">
+        <!-- Left: Pick Students -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">1. เลือกนักเรียน (เลือกหลายคนพร้อมกันได้)</h3>
+            <span class="badge b-ADMIN" id="recSelectedCount">เลือกแล้ว 0 คน</span>
+          </div>
+          <div class="filter-bar" style="margin-bottom:10px;">
+            <div class="filter-item">
+              <label class="field-label">ห้องเรียน</label>
+              <select id="recClassFilter" onchange="loadTeacherStudentList()"></select>
+            </div>
+            <div class="filter-item">
+              <label class="field-label">ค้นหารหัส/ชื่อ</label>
+              <input type="text" id="recKeyword" placeholder="พิมพ์ค้นหา..." oninput="renderPickerStudents()" />
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="toggleSelectAllVisible(true)">☑️ เลือกทั้งหมดในรายการ</button>
+            <button type="button" class="btn btn-outline btn-sm" onclick="clearSelectedStudents()">✖ ล้างที่เลือก</button>
+          </div>
+          <div class="picker-box" id="recStudentPicker">
+            <div class="empty-state">กำลังโหลดรายชื่อนักเรียน...</div>
+          </div>
+        </div>
+
+        <!-- Right: Behavior Form -->
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">2. รายละเอียดพฤติกรรม</h3>
+          </div>
+          <form id="recordForm" onsubmit="event.preventDefault(); submitBehaviorRecord();">
+            <div style="margin-bottom:10px;">
+              <label class="field-label">เลือกด่วนจากเกณฑ์มาตรฐานโรงเรียน</label>
+              <div class="rule-chips" id="recRuleChips"></div>
+            </div>
+
+            <div class="grid grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">ประเภท</label>
+                <select id="recType" onchange="onRecManualChange()">
+                  <option value="DEDUCT">ตัดคะแนน (-)</option>
+                  <option value="ADD">เพิ่มคะแนน (+)</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">คะแนน (ตัวเลขบวก)</label>
+                <input type="number" id="recPoints" min="1" max="100" value="5" required />
+              </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-bottom:10px;">
+              <div>
+                <label class="field-label">หมวดหมู่</label>
+                <input type="text" id="recCategory" placeholder="เช่น การมาเรียน, คุณธรรม" required />
+              </div>
+              <div>
+                <label class="field-label">วันที่ / เวลา</label>
+                <div style="display:flex;gap:6px;">
+                  <input type="date" id="recDate" required />
+                  <input type="time" id="recTime" style="max-width:110px;" required />
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-label">หัวข้อพฤติกรรม</label>
+              <input type="text" id="recTitle" placeholder="ระบุพฤติกรรมที่พบ" required />
+            </div>
+
+            <div style="margin-bottom:10px;">
+              <label class="field-label">หมายเหตุเพิ่มเติม (เห็นเฉพาะครู/แอดมิน)</label>
+              <textarea id="recNote" rows="2" placeholder="รายละเอียดเพิ่มเติม หรือการดำเนินการ..."></textarea>
+            </div>
+
+            <div style="margin-bottom:14px;">
+              <label class="field-label">ลิงก์รูปภาพ/หลักฐาน (ถ้ามี)</label>
+              <input type="url" id="recEvidence" placeholder="https://..." />
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%;padding:11px;font-size:15px;">💾 บันทึกพฤติกรรมลงฐานข้อมูล</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Teacher Logs Management -->
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">📋 ประวัติการบันทึกล่าสุด</h3>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input type="text" id="logSearchKw" placeholder="ค้นหาชื่อนักเรียน/พฤติกรรม..." style="width:220px;" oninput="debounceLoadLogs()" />
+            <select id="logTypeFilter" style="width:130px;" onchange="loadBehaviorLogsTable()">
+              <option value="ALL">ทุกประเภท</option>
+              <option value="ADD">เพิ่มคะแนน</option>
+              <option value="DEDUCT">ตัดคะแนน</option>
+            </select>
+            <button class="btn btn-outline btn-sm" onclick="loadBehaviorLogsTable()">🔄 รีเฟรช</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>วันที่/เวลา</th><th>นักเรียน</th><th>ห้อง</th><th>รายการ</th>
+                <th class="text-right">คะแนน</th><th>ผู้บันทึก</th><th class="text-center">สถานะ</th><th class="text-center">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="teacherLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         VIEW 4: ADMIN MANAGEMENT PANEL
+         ========================================================= -->
+    <section class="view-section" id="view-admin">
+      <div class="sub-tabs">
+        <button class="sub-tab active" data-pane="teachers" onclick="switchAdminPane('teachers')">👩‍🏫 ครูและสิทธิ์แอดมิน</button>
+        <button class="sub-tab" data-pane="students" onclick="switchAdminPane('students')">🔗 เชื่อม Sheet & นักเรียน</button>
+        <button class="sub-tab" data-pane="links" onclick="switchAdminPane('links')">🌐 แถบเมนูเว็บไซต์</button>
+        <button class="sub-tab" data-pane="rules" onclick="switchAdminPane('rules')">📏 เกณฑ์คะแนน</button>
+        <button class="sub-tab" data-pane="settings" onclick="switchAdminPane('settings')">🎨 ตั้งค่าระบบ / สี / โลโก้</button>
+        <button class="sub-tab" data-pane="audit" onclick="switchAdminPane('audit')">🧾 ประวัติการใช้งาน</button>
+      </div>
+
+      <!-- PANE 1: TEACHERS & ADMIN PERMISSIONS -->
+      <div class="admin-pane active" id="pane-teachers">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">👩‍🏫 จัดการรายชื่อครูและการอนุญาตสิทธิ์แอดมิน</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openTeacherModal()">➕ เพิ่มครูรายคน</button>
+              <label class="btn btn-gold btn-sm" style="margin:0;">
+                📥 นำเข้าไฟล์ Excel/CSV ครู
+                <input type="file" id="teacherExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleTeacherExcelUpload(event)" />
+              </label>
+            </div>
+          </div>
+          <div class="helper-box" style="margin-bottom:12px;">
+            <b>กติกาสิทธิ์แอดมิน:</b> ครูที่จะแต่งตั้งเป็นแอดมินได้ ต้องเปิดสวิตช์ <b>"อนุญาตใช้งาน"</b> ก่อน และเฉพาะผู้ที่มีสิทธิ์จัดการแอดมิน (เช่น <b>นายศิวพันธ์ วิชาชัย</b>) จึงจะเพิ่ม-ลบสิทธิ์แอดมินให้ครูท่านอื่นได้ • ไฟล์ Excel ที่นำเข้ารองรับหัวคอลัมน์ เช่น <code>คำนำหน้า</code>, <code>ชื่อ</code>, <code>นามสกุล</code> หรือ <code>ชื่อ-สกุล</code>, <code>ตำแหน่ง</code>, <code>กลุ่มสาระ</code>, <code>อีเมล</code>, <code>เบอร์โทร</code>
+          </div>
+          <div id="teacherImportPreview" class="hidden" style="margin-bottom:14px;"></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>รหัส</th><th>ชื่อ-สกุล</th><th>กลุ่มสาระ/ตำแหน่ง</th><th>Username</th>
+                  <th class="text-center">สิทธิ์ปัจจุบัน</th>
+                  <th class="text-center">อนุญาตใช้งาน</th>
+                  <th class="text-center">เป็น Admin</th>
+                  <th class="text-center">จัดการ Admin อื่น</th>
+                  <th class="text-center">เครื่องมือ</th>
+                </tr>
+              </thead>
+              <tbody id="adminTeachersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 2: EXTERNAL GOOGLE SHEET SYNC & STUDENTS -->
+      <div class="admin-pane" id="pane-students">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🔗 เชื่อมต่อและซิงค์รายชื่อนักเรียนจาก Google Sheet ภายนอก</h3>
+          </div>
+          <div class="helper-box" style="margin-bottom:12px;">
+            วางลิงก์ (URL) หรือ ID ของไฟล์ Google Sheet รายชื่อนักเรียน (ต้องแชร์สิทธิ์อย่างน้อย "ดูได้" ให้บัญชี Google เจ้าของสคริปต์) ระบบจะตรวจจับหัวคอลัมน์ภาษาไทย/อังกฤษอัตโนมัติ เช่น <code>รหัสนักเรียน</code>, <code>คำนำหน้า</code>, <code>ชื่อ</code>, <code>นามสกุล</code> หรือ <code>ชื่อ-สกุล</code>, <code>ชั้น</code>, <code>ห้อง</code> หรือ <code>ชั้น/ห้อง</code>, <code>เลขที่</code>, <code>ผู้ปกครอง</code>, <code>เบอร์โทร</code>
+          </div>
+          <div class="grid grid-3" style="margin-bottom:12px;">
+            <div style="grid-column: span 2;">
+              <label class="field-label">URL หรือ Spreadsheet ID ของไฟล์รายชื่อนักเรียน</label>
+              <input type="text" id="syncSheetUrl" placeholder="https://docs.google.com/spreadsheets/d/..." />
+            </div>
+            <div>
+              <label class="field-label">ชื่อแท็บชีต (Sheet Name)</label>
+              <input type="text" id="syncSheetTab" placeholder="Sheet1" value="Sheet1" />
+            </div>
+          </div>
+          <div class="filter-bar" style="margin-bottom:12px;">
+            <div class="filter-item" style="max-width:280px;">
+              <label class="field-label">โหมดการซิงค์</label>
+              <select id="syncMode">
+                <option value="MERGE">อัปเดตและเพิ่มใหม่ (เก็บนักเรียนเดิมไว้ทั้งหมด)</option>
+                <option value="REPLACE_SYNC">ซิงค์ให้ตรงไฟล์ต้นทาง (คนที่หายไปเปลี่ยนสถานะเป็น "ย้าย")</option>
+              </select>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-outline" onclick="doPreviewExternalSheet()">👁️ ตรวจสอบไฟล์ก่อนซิงค์</button>
+              <button class="btn btn-primary" onclick="doSyncExternalSheet()">🔄 ซิงค์รายชื่อนักเรียนทันที</button>
+            </div>
+          </div>
+          <div id="syncPreviewBox" class="hidden"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">👩‍🎓 จัดการรายชื่อนักเรียนในระบบ</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-primary btn-sm" onclick="openStudentFormModal()">➕ เพิ่มนักเรียนรายคน</button>
+              <label class="btn btn-gold btn-sm" style="margin:0;">
+                📥 นำเข้า Excel/CSV นักเรียน
+                <input type="file" id="studentExcelInput" accept=".xlsx,.xls,.csv" style="display:none;" onchange="handleStudentExcelUpload(event)" />
+              </label>
+            </div>
+          </div>
+          <div id="studentImportPreview" class="hidden" style="margin-bottom:12px;"></div>
+          <div class="filter-bar" style="margin-bottom:10px;">
+            <div class="filter-item"><input type="text" id="admStSearch" placeholder="ค้นหารหัส/ชื่อ..." oninput="renderAdminStudentsTable()" /></div>
+            <div class="filter-item" style="max-width:160px;">
+              <select id="admStClass" onchange="loadAdminStudents()"></select>
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="loadAdminStudents()">🔄 โหลดใหม่</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น/ห้อง</th><th class="text-center">เลขที่</th><th>ผู้ปกครอง / โทร</th><th class="text-center">สถานะ</th><th class="text-center">แก้ไข</th></tr>
+              </thead>
+              <tbody id="adminStudentsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 3: EXTERNAL MENU LINKS -->
+      <div class="admin-pane" id="pane-links">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title" id="linkFormTitle">➕ เพิ่มเว็บไซต์ลงแถบเมนู</h3></div>
+            <form onsubmit="event.preventDefault(); submitMenuLink();">
+              <input type="hidden" id="lnkId" />
+              <div style="margin-bottom:10px;">
+                <label class="field-label">ชื่อเมนูที่แสดง</label>
+                <input type="text" id="lnkTitle" placeholder="เช่น ระบบงานทะเบียน SGS หรือ เว็บไซต์โรงเรียน" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <label class="field-label">ลิงก์เว็บไซต์ (URL)</label>
+                <input type="url" id="lnkUrl" placeholder="https://..." required />
+              </div>
+              <div class="grid grid-3" style="margin-bottom:10px;">
+                <div>
+                  <label class="field-label">ไอคอน (Emoji)</label>
+                  <input type="text" id="lnkIcon" placeholder="🌐" value="🌐" />
+                </div>
+                <div>
+                  <label class="field-label">ผู้มองเห็น</label>
+                  <select id="lnkRole">
+                    <option value="ALL">ทุกคน (สาธารณะ)</option>
+                    <option value="STUDENT">นักเรียน/ผู้ปกครอง</option>
+                    <option value="TEACHER">ครูและแอดมิน</option>
+                    <option value="ADMIN">เฉพาะแอดมิน</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">ลำดับแสดงผล</label>
+                  <input type="number" id="lnkOrder" value="10" min="1" />
+                </div>
+              </div>
+              <div style="display:flex;gap:16px;margin-bottom:14px;font-size:14px;">
+                <label><input type="checkbox" id="lnkNewTab" checked /> เปิดแท็บใหม่</label>
+                <label><input type="checkbox" id="lnkActive" checked /> เปิดใช้งาน</label>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary">💾 บันทึกเมนู</button>
+                <button type="button" class="btn btn-outline" onclick="resetLinkForm()">ล้างฟอร์ม</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">🌐 รายการแถบเมนูเว็บไซต์ปัจจุบัน</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ลำดับ</th><th>ชื่อเมนู</th><th>สิทธิ์</th><th class="text-center">จัดการ</th></tr></thead>
+                <tbody id="adminLinksBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 4: BEHAVIOR RULES -->
+      <div class="admin-pane" id="pane-rules">
+        <div class="grid grid-2">
+          <div class="card">
+            <div class="card-header"><h3 class="card-title" id="ruleFormTitle">➕ เพิ่มเกณฑ์คะแนนพฤติกรรม</h3></div>
+            <form onsubmit="event.preventDefault(); submitRule();">
+              <input type="hidden" id="rlId" />
+              <div class="grid grid-2" style="margin-bottom:10px;">
+                <div>
+                  <label class="field-label">ประเภท</label>
+                  <select id="rlType">
+                    <option value="DEDUCT">ตัดคะแนน (-)</option>
+                    <option value="ADD">เพิ่มคะแนน (+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">คะแนน</label>
+                  <input type="number" id="rlPoints" min="1" value="5" required />
+                </div>
+              </div>
+              <div style="margin-bottom:10px;">
+                <label class="field-label">หมวดหมู่</label>
+                <input type="text" id="rlCategory" placeholder="เช่น การมาเรียน, เครื่องแต่งกาย, คุณธรรม" required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <label class="field-label">ชื่อรายการพฤติกรรม</label>
+                <input type="text" id="rlTitle" placeholder="เช่น มาโรงเรียนสายหลัง 08.00 น." required />
+              </div>
+              <div style="margin-bottom:10px;">
+                <label class="field-label">คำอธิบาย</label>
+                <input type="text" id="rlDesc" placeholder="รายละเอียดเพิ่มเติม (ถ้ามี)" />
+              </div>
+              <div style="margin-bottom:14px;">
+                <label><input type="checkbox" id="rlActive" checked /> เปิดใช้งานเกณฑ์นี้</label>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <button type="submit" class="btn btn-primary">💾 บันทึกเกณฑ์</button>
+                <button type="button" class="btn btn-outline" onclick="resetRuleForm()">ล้างฟอร์ม</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">📏 รายการเกณฑ์ทั้งหมด</h3></div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ประเภท</th><th>หมวดหมู่ / รายการ</th><th class="text-right">คะแนน</th><th class="text-center">แก้ไข</th></tr></thead>
+                <tbody id="adminRulesBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PANE 5: SYSTEM SETTINGS & THEME -->
+      <div class="admin-pane" id="pane-settings">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🎨 ตั้งค่าชื่อระบบ ผู้พัฒนา โลโก้ และธีมสี (เชื่อมกับชีต Settings)</h3>
+            <button type="button" class="btn btn-gold btn-sm" onclick="applyKswDefaultColors()">🟤🟡 คืนค่าสีประจำโรงเรียน (น้ำตาล-เหลือง)</button>
+          </div>
+          <form onsubmit="event.preventDefault(); submitSettings();">
+            <div class="grid grid-2" style="margin-bottom:12px;">
+              <div>
+                <label class="field-label">ชื่อระบบ (SYSTEM_NAME)</label>
+                <input type="text" id="setSystemName" required />
+              </div>
+              <div>
+                <label class="field-label">ชื่อโรงเรียน (SCHOOL_NAME)</label>
+                <input type="text" id="setSchoolName" required />
+              </div>
+              <div>
+                <label class="field-label">คำโปรยใต้ชื่อระบบ (SUB_TITLE)</label>
+                <input type="text" id="setSubTitle" />
+              </div>
+              <div>
+                <label class="field-label">ชื่อผู้พัฒนา (DEVELOPER_NAME)</label>
+                <input type="text" id="setDevName" />
+              </div>
+              <div>
+                <label class="field-label">ปีการศึกษาปัจจุบัน</label>
+                <input type="text" id="setYear" />
+              </div>
+              <div>
+                <label class="field-label">ภาคเรียนปัจจุบัน</label>
+                <select id="setSem"><option value="1">1</option><option value="2">2</option></select>
+              </div>
+            </div>
+
+            <div class="grid grid-2" style="margin-bottom:12px;">
+              <div>
+                <label class="field-label">URL โลโก้โรงเรียน (วางลิงก์รูปหรือลิงก์แชร์ Google Drive ได้เลย)</label>
+                <input type="url" id="setLogoUrl" placeholder="https://drive.google.com/file/d/..." />
+              </div>
+              <div>
+                <label class="field-label">ข้อมูลติดต่อ/ท้ายรายงาน PDF</label>
+                <input type="text" id="setContact" />
+              </div>
+            </div>
+
+            <div class="grid grid-4" style="margin-bottom:12px;">
+              <div>
+                <label class="field-label">คะแนนเริ่มต้น</label>
+                <input type="number" id="setInitScore" value="100" />
+              </div>
+              <div>
+                <label class="field-label">เกณฑ์เฝ้าระวัง (ต่ำกว่า)</label>
+                <input type="number" id="setWarnScore" value="70" />
+              </div>
+              <div>
+                <label class="field-label">เกณฑ์วิกฤต (ต่ำกว่า)</label>
+                <input type="number" id="setCritScore" value="50" />
+              </div>
+              <div>
+                <label class="field-label">แสดงชื่อในหน้าสาธารณะ (PDPA)</label>
+                <select id="setShowNames">
+                  <option value="TRUE">แสดงชื่อ-สกุลนักเรียน</option>
+                  <option value="FALSE">ซ่อนชื่อ (แสดงเฉพาะรหัส)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="card" style="background:#FFFDF7;margin-bottom:14px;">
+              <div style="font-weight:700;color:var(--primary);margin-bottom:10px;">🎨 ชุดสีธีมของระบบ</div>
+              <div class="grid grid-5">
+                <div>
+                  <label class="field-label">สีหลัก (น้ำตาล)</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="setColPrimary" />
+                    <input type="text" id="setColPrimaryTxt" onchange="syncColorPick('setColPrimary', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">สีหลักเข้ม</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="setColDark" />
+                    <input type="text" id="setColDarkTxt" onchange="syncColorPick('setColDark', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">สีรอง (เหลืองทอง)</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="setColSec" />
+                    <input type="text" id="setColSecTxt" onchange="syncColorPick('setColSec', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">สีเน้น</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="setColAccent" />
+                    <input type="text" id="setColAccentTxt" onchange="syncColorPick('setColAccent', this.value)" />
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">สีพื้นหลัง</label>
+                  <div style="display:flex;gap:6px;align-items:center;">
+                    <input type="color" id="setColBg" />
+                    <input type="text" id="setColBgTxt" onchange="syncColorPick('setColBg', this.value)" />
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="padding:10px 22px;">💾 บันทึกการตั้งค่าทั้งหมด</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- PANE 6: AUDIT LOGS -->
+      <div class="admin-pane" id="pane-audit">
+        <div class="card">
+          <div class="card-header">
+            <h3 class="card-title">🧾 ประวัติการใช้งานระบบ (Audit Logs)</h3>
+            <button class="btn btn-outline btn-sm" onclick="loadAuditLogs()">🔄 รีเฟรช</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>วัน-เวลา</th><th>ผู้ดำเนินการ</th><th>กิจกรรม</th><th>เป้าหมาย</th><th>รายละเอียด</th></tr></thead>
+              <tbody id="auditLogsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer>
+    <div id="footerSchool">กลุ่มบริหารกิจการนักเรียน โรงเรียนโคกสะอาดวิทยาคม</div>
+    <div style="margin-top:3px;">พัฒนาโดย: <b id="footerDev">นายศิวพันธ์ วิชาชัย</b></div>
+  </footer>
+
+  <!-- =========================================================
+       MODALS
+       ========================================================= -->
+
+  <!-- Login Modal -->
+  <div class="modal-backdrop" id="modalLogin">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔐 เข้าสู่ระบบสำหรับครู / ผู้ดูแลระบบ</h3>
+        <button class="close-x" onclick="closeModal('modalLogin')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitLogin();">
+        <div class="modal-body">
+          <div style="margin-bottom:12px;">
+            <label class="field-label">ชื่อผู้ใช้ (Username) หรือ รหัสครู</label>
+            <input type="text" id="loginUser" placeholder="เช่น siwaphan" required />
+          </div>
+          <div style="margin-bottom:12px;">
+            <label class="field-label">รหัสผ่าน</label>
+            <input type="password" id="loginPass" placeholder="กรอกรหัสผ่าน" required />
+          </div>
+          <div class="helper-box">
+            เฉพาะครูที่ได้รับอนุญาตจากผู้ดูแลระบบเท่านั้นจึงจะเข้าสู่ระบบได้ • นักเรียนและผู้ปกครองสามารถดูภาพรวมและตรวจสอบรายบุคคลได้ทันทีโดยไม่ต้องเข้าสู่ระบบ
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalLogin')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">เข้าสู่ระบบ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Change Password Modal -->
+  <div class="modal-backdrop" id="modalChangePwd">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>🔑 เปลี่ยนรหัสผ่านส่วนตัว</h3>
+        <button class="close-x" onclick="closeModal('modalChangePwd')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitChangeMyPassword();">
+        <div class="modal-body">
+          <div style="margin-bottom:10px;">
+            <label class="field-label">รหัสผ่านเดิม</label>
+            <input type="password" id="pwdOld" required />
+          </div>
+          <div style="margin-bottom:10px;">
+            <label class="field-label">รหัสผ่านใหม่ (อย่างน้อย 6 ตัวอักษร)</label>
+            <input type="password" id="pwdNew" minlength="6" required />
+          </div>
+          <div>
+            <label class="field-label">ยืนยันรหัสผ่านใหม่</label>
+            <input type="password" id="pwdConfirm" minlength="6" required />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalChangePwd')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกรหัสผ่านใหม่</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Teacher Modal -->
+  <div class="modal-backdrop" id="modalTeacher">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTeacherTitle">➕ เพิ่มข้อมูลครู</h3>
+        <button class="close-x" onclick="closeModal('modalTeacher')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitTeacherForm();">
+        <div class="modal-body">
+          <input type="hidden" id="tFormId" />
+          <div class="grid grid-3" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">คำนำหน้า</label>
+              <input type="text" id="tPrefix" placeholder="นาย/นาง/นางสาว" />
+            </div>
+            <div>
+              <label class="field-label">ชื่อ</label>
+              <input type="text" id="tFirst" required />
+            </div>
+            <div>
+              <label class="field-label">นามสกุล</label>
+              <input type="text" id="tLast" required />
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">ตำแหน่ง</label>
+              <input type="text" id="tPos" value="ครู" />
+            </div>
+            <div>
+              <label class="field-label">กลุ่มสาระ/ฝ่าย</label>
+              <input type="text" id="tDept" />
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">ชื่อผู้ใช้ (Username)</label>
+              <input type="text" id="tUser" placeholder="เว้นว่างระบบสร้างให้อัตโนมัติ" />
+            </div>
+            <div id="tPassWrap">
+              <label class="field-label">รหัสผ่านเริ่มต้น</label>
+              <input type="text" id="tPass" value="teacher1234" />
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">อีเมล</label>
+              <input type="email" id="tEmail" />
+            </div>
+            <div>
+              <label class="field-label">เบอร์โทร</label>
+              <input type="text" id="tPhone" />
+            </div>
+          </div>
+          <label><input type="checkbox" id="tAuth" /> อนุญาตให้เข้าใช้งานระบบทันที (IsAuthorized)</label>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalTeacher')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลครู</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add/Edit Student Modal -->
+  <div class="modal-backdrop" id="modalStudentForm">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalStudentFormTitle">➕ เพิ่มข้อมูลนักเรียน</h3>
+        <button class="close-x" onclick="closeModal('modalStudentForm')">&times;</button>
+      </div>
+      <form onsubmit="event.preventDefault(); submitStudentForm();">
+        <div class="modal-body">
+          <div class="grid grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">รหัสนักเรียน *</label>
+              <input type="text" id="sfId" required />
+            </div>
+            <div>
+              <label class="field-label">เลขที่</label>
+              <input type="text" id="sfNum" />
+            </div>
+          </div>
+          <div class="grid grid-3" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">คำนำหน้า</label>
+              <input type="text" id="sfPrefix" placeholder="เด็กชาย/นาย" />
+            </div>
+            <div>
+              <label class="field-label">ชื่อ *</label>
+              <input type="text" id="sfFirst" required />
+            </div>
+            <div>
+              <label class="field-label">นามสกุล *</label>
+              <input type="text" id="sfLast" required />
+            </div>
+          </div>
+          <div class="grid grid-3" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">ระดับชั้น</label>
+              <input type="text" id="sfGrade" placeholder="ม.1" required />
+            </div>
+            <div>
+              <label class="field-label">ห้อง</label>
+              <input type="text" id="sfRoom" placeholder="1" required />
+            </div>
+            <div>
+              <label class="field-label">สถานะ</label>
+              <select id="sfStatus">
+                <option value="กำลังศึกษา">กำลังศึกษา</option>
+                <option value="ย้าย">ย้าย</option>
+                <option value="จบการศึกษา">จบการศึกษา</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-2" style="margin-bottom:10px;">
+            <div>
+              <label class="field-label">ชื่อผู้ปกครอง</label>
+              <input type="text" id="sfParent" />
+            </div>
+            <div>
+              <label class="field-label">เบอร์โทรผู้ปกครอง</label>
+              <input type="text" id="sfPhone" />
+            </div>
+          </div>
+          <div>
+            <label class="field-label">รหัสเข้าดูข้อมูลส่วนตัว (เว้นว่างได้)</label>
+            <input type="text" id="sfCode" placeholder="เช่น วันเดือนปีเกิด หรือ PIN 4 หลัก" />
+          </div>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalStudentForm')">ยกเลิก</button>
+          <button type="submit" class="btn btn-primary">บันทึกข้อมูลนักเรียน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Loading Overlay & Toast Container -->
+  <div class="loader-overlay" id="loader">
+    <div class="spinner"></div>
+    <div id="loaderText" style="font-weight:700;color:var(--primary);">กำลังโหลดข้อมูล...</div>
+  </div>
+  <div class="toast-wrap" id="toastWrap"></div>
+
+  <script>
+    /* =====================================================================
+     * APP STATE & BOOTSTRAP
+     * ===================================================================== */
+    const TOKEN_KEY = 'KSW_BEHAVIOR_TOKEN';
+    const STATE = {
+      settings: <?!= initialSettingsJson ?> || {},
+      token: '',
+      user: null,
+      menuLinks: [],
+      classList: [],
+      gradeList: [],
+      rules: [],
+      overview: null,
+      currentStudentProfile: null,
+      pickerStudents: [],
+      selectedStudentIds: new Set(),
+      selectedRuleId: '',
+      teachers: [],
+      adminStudents: [],
+      pendingTeacherImport: [],
+      pendingStudentImport: [],
+      charts: { status: null, cls: null, cat: null },
+      logSearchTimer: null
+    };
+
+    const STATUS_LABELS = {
+      EXCELLENT: 'ดีเยี่ยม',
+      NORMAL: 'ปกติ',
+      WARNING: 'เฝ้าระวัง',
+      CRITICAL: 'วิกฤต'
+    };
+
+    const ICON_MAP = {
+      school: '🏫', landmark: '🏛️', building: '🏢', 'book-open': '📚',
+      'clipboard-list': '📋', globe: '🌐', link: '🔗'
+    };
+
+    /* =====================================================================
+     * CORE HELPERS (GAS BRIDGE, LOADER, TOAST, XSS ESCAPE)
+     * ===================================================================== */
+    function runGas(fnName, ...args) {
+      return new Promise((resolve, reject) => {
+        if (typeof google === 'undefined' || !google.script || !google.script.run) {
+          reject(new Error('ไม่พบสภาพแวดล้อม Google Apps Script'));
+          return;
+        }
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.ok) resolve(res.data);
+            else reject(new Error((res && res.error) || 'เกิดข้อผิดพลาดจากเซิร์ฟเวอร์'));
+          })
+          .withFailureHandler(err => reject(new Error(err && err.message ? err.message : String(err))))
+          [fnName](...args);
+      });
+    }
+
+    function showLoader(msg) {
+      document.getElementById('loaderText').textContent = msg || 'กำลังประมวลผล...';
+      document.getElementById('loader').classList.add('show');
+    }
+    function hideLoader() {
+      document.getElementById('loader').classList.remove('show');
+    }
+
+    function toast(msg, type = 'info') {
+      const wrap = document.getElementById('toastWrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'err' ? 'err' : '');
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => el.remove(), 4200);
+    }
+
+    function esc(str) {
+      return String(str === null || str === undefined ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+
+    function formatThaiDate(iso) {
+      const m = String(iso || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+      if (!m) return iso || '-';
+      const months = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      return `${parseInt(m[3], 10)} ${months[parseInt(m[2], 10) - 1]} ${parseInt(m[1], 10) + 543}`;
+    }
+
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+    function downloadBase64Pdf(data) {
+      const byteChars = atob(data.base64);
+      const byteNums = new Array(byteChars.length);
+      for (let i = 0; i < byteChars.length; i++) byteNums[i] = byteChars.charCodeAt(i);
+      const blob = new Blob([new Uint8Array(byteNums)], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = data.fileName || 'report.pdf';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+    }
+
+    /* =====================================================================
+     * INITIALIZATION & THEME
+     * ===================================================================== */
+    window.addEventListener('DOMContentLoaded', initApp);
+
+    async function initApp() {
+      applyThemeSettings(STATE.settings);
+      bindColorInputs();
+      setDefaultDateTime();
+
+      showLoader('กำลังโหลดข้อมูลระบบ...');
+      try {
+        const savedToken = sessionStorage.getItem(TOKEN_KEY) || '';
+        const boot = await runGas('getPublicBootstrap');
+        STATE.settings = boot.settings || STATE.settings;
+        STATE.menuLinks = boot.menuLinks || [];
+        STATE.classList = boot.classList || [];
+        STATE.gradeList = boot.gradeList || [];
+        STATE.rules = boot.behaviorRules || [];
+        STATE.overview = boot.overview;
+
+        applyThemeSettings(STATE.settings);
+        populateFilters();
+        renderMenuLinks();
+        renderOverview(STATE.overview);
+
+        if (savedToken) {
+          try {
+            const sess = await runGas('checkSession', savedToken);
+            STATE.token = savedToken;
+            STATE.user = sess.user;
+            STATE.menuLinks = sess.menuLinks || STATE.menuLinks;
+            updateAuthUI();
+            renderMenuLinks();
+          } catch (e) {
+            sessionStorage.removeItem(TOKEN_KEY);
+          }
+        }
+      } catch (err) {
+        toast('โหลดข้อมูลเริ่มต้นไม่สำเร็จ: ' + err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function applyThemeSettings(s) {
+      if (!s) return;
+      const r = document.documentElement.style;
+      if (s.PRIMARY_COLOR) r.setProperty('--primary', s.PRIMARY_COLOR);
+      if (s.PRIMARY_DARK) r.setProperty('--primary-dark', s.PRIMARY_DARK);
+      if (s.SECONDARY_COLOR) r.setProperty('--secondary', s.SECONDARY_COLOR);
+      if (s.ACCENT_COLOR) r.setProperty('--accent', s.ACCENT_COLOR);
+      if (s.BG_COLOR) r.setProperty('--bg', s.BG_COLOR);
+
+      const sysName = s.SYSTEM_NAME || 'ระบบบันทึกพฤติกรรมนักเรียน';
+      const schoolName = s.SCHOOL_NAME || 'โรงเรียนโคกสะอาดวิทยาคม';
+      const sub = s.SUB_TITLE ? `${schoolName} • ${s.SUB_TITLE}` : schoolName;
+
+      document.title = `${sysName} - ${schoolName}`;
+      document.getElementById('brandSystemName').textContent = sysName;
+      document.getElementById('brandSchoolLine').textContent = sub;
+      document.getElementById('footerSchool').textContent = s.CONTACT_INFO || schoolName;
+      document.getElementById('footerDev').textContent = s.DEVELOPER_NAME || 'นายศิวพันธ์ วิชาชัย';
+
+      const logoEl = document.getElementById('brandLogo');
+      if (s.LOGO_URL) {
+        logoEl.innerHTML = `<img src="${esc(s.LOGO_URL)}" alt="logo" onerror="this.parentNode.textContent='ค.ส.ว.'" />`;
+      } else {
+        logoEl.textContent = 'ค.ส.ว.';
+      }
+    }
+
+    function populateFilters() {
+      const s = STATE.settings;
+      document.getElementById('ovYear').value = s.ACADEMIC_YEAR || '2569';
+      document.getElementById('ovSemester').value = s.SEMESTER || '2';
+
+      const gradeOpts = STATE.gradeList.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+      document.getElementById('ovGrade').innerHTML = gradeOpts || '<option value="">ไม่พบระดับชั้น</option>';
+
+      const classOpts = STATE.classList.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join('');
+      document.getElementById('ovClass').innerHTML = classOpts || '<option value="">ไม่พบห้องเรียน</option>';
+
+      const allClassOpts = '<option value="ALL">ทุกห้องเรียน</option>' + classOpts;
+      document.getElementById('recClassFilter').innerHTML = allClassOpts;
+      document.getElementById('admStClass').innerHTML = allClassOpts;
+    }
+
+    function renderMenuLinks() {
+      const container = document.getElementById('extMenuLinks');
+      const bar = document.getElementById('extMenuBar');
+      if (!STATE.menuLinks || STATE.menuLinks.length === 0) {
+        bar.classList.add('hidden');
+        return;
+      }
+      bar.classList.remove('hidden');
+      const linksHtml = STATE.menuLinks.map(l => {
+        const icon = ICON_MAP[l.icon] || l.icon || '🌐';
+        const target = l.openNewTab ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<a class="ext-link" href="${esc(l.url)}"${target}>${esc(icon)} ${esc(l.title)}</a>`;
+      }).join('');
+      container.innerHTML = `<span class="ext-menu-label">🌐 เว็บไซต์ที่เกี่ยวข้อง:</span>` + linksHtml;
+    }
+
+    /* =====================================================================
+     * NAVIGATION & AUTH UI
+     * ===================================================================== */
+    function switchView(name) {
+      if ((name === 'record' || name === 'admin') && !STATE.user) {
+        openLoginModal();
+        return;
+      }
+      if (name === 'admin' && !['ADMIN', 'SUPER_ADMIN'].includes(STATE.user.role)) {
+        toast('เฉพาะผู้ดูแลระบบ (Admin) เท่านั้น', 'err');
+        return;
+      }
+
+      document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+      document.getElementById('view-' + name).classList.add('active');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === name));
+
+      if (name === 'record') {
+        renderRuleChips();
+        loadTeacherStudentList();
+        loadBehaviorLogsTable();
+      } else if (name === 'admin') {
+        loadAdminPaneData('teachers');
+      }
+    }
+
+    function updateAuthUI() {
+      const box = document.getElementById('userBox');
+      const navRec = document.getElementById('navRecord');
+      const navAdm = document.getElementById('navAdmin');
+
+      if (!STATE.user) {
+        box.innerHTML = `<button class="btn btn-gold btn-sm" onclick="openLoginModal()">🔐 เข้าสู่ระบบครู / แอดมิน</button>`;
+        navRec.classList.add('hidden');
+        navAdm.classList.add('hidden');
+        return;
+      }
+
+      const roleText = STATE.user.role === 'SUPER_ADMIN' ? 'SUPER ADMIN' : (STATE.user.role === 'ADMIN' ? 'ADMIN' : 'ครู');
+      box.innerHTML = `
+        <div class="user-chip">
+          <span>👤 ${esc(STATE.user.fullName)}</span>
+          <span class="role-pill">${roleText}</span>
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="openModal('modalChangePwd')">🔑 เปลี่ยนรหัสผ่าน</button>
+        <button class="btn btn-danger btn-sm" onclick="doLogout()">ออกจากระบบ</button>
+      `;
+      navRec.classList.remove('hidden');
+      if (['ADMIN', 'SUPER_ADMIN'].includes(STATE.user.role)) navAdm.classList.remove('hidden');
+      else navAdm.classList.add('hidden');
+    }
+
+    function openLoginModal() {
+      document.getElementById('loginPass').value = '';
+      openModal('modalLogin');
+      setTimeout(() => document.getElementById('loginUser').focus(), 100);
+    }
+
+    async function submitLogin() {
+      const u = document.getElementById('loginUser').value.trim();
+      const p = document.getElementById('loginPass').value;
+      showLoader('กำลังตรวจสอบสิทธิ์...');
+      try {
+        const res = await runGas('loginTeacher', u, p);
+        STATE.token = res.token;
+        STATE.user = res.user;
+        STATE.menuLinks = res.menuLinks || STATE.menuLinks;
+        sessionStorage.setItem(TOKEN_KEY, res.token);
+        closeModal('modalLogin');
+        updateAuthUI();
+        renderMenuLinks();
+        toast('ยินดีต้อนรับ ' + res.user.fullName, 'ok');
+        loadOverview();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function doLogout() {
+      showLoader('กำลังออกจากระบบ...');
+      try {
+        await runGas('logoutTeacher', STATE.token);
+      } catch (e) {}
+      STATE.token = '';
+      STATE.user = null;
+      sessionStorage.removeItem(TOKEN_KEY);
+      updateAuthUI();
+      switchView('overview');
+      const links = await runGas('getMenuLinks', '').catch(() => STATE.menuLinks);
+      STATE.menuLinks = links;
+      renderMenuLinks();
+      hideLoader();
+      toast('ออกจากระบบเรียบร้อยแล้ว');
+    }
+
+    async function submitChangeMyPassword() {
+      const oldP = document.getElementById('pwdOld').value;
+      const newP = document.getElementById('pwdNew').value;
+      const cfmP = document.getElementById('pwdConfirm').value;
+      if (newP !== cfmP) return toast('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน', 'err');
+      showLoader('กำลังเปลี่ยนรหัสผ่าน...');
+      try {
+        await runGas('changeMyPassword', STATE.token, oldP, newP);
+        closeModal('modalChangePwd');
+        document.getElementById('pwdOld').value = '';
+        document.getElementById('pwdNew').value = '';
+        document.getElementById('pwdConfirm').value = '';
+        toast('เปลี่ยนรหัสผ่านเรียบร้อยแล้ว', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* =====================================================================
+     * VIEW 1: OVERVIEW DASHBOARD & CHARTS
+     * ===================================================================== */
+    function onOvScopeChange() {
+      const scope = document.getElementById('ovScope').value;
+      document.getElementById('ovGradeWrap').classList.toggle('hidden', scope !== 'GRADE');
+      document.getElementById('ovClassWrap').classList.toggle('hidden', scope !== 'CLASS');
+      loadOverview();
+    }
+
+    function getOverviewFilters() {
+      return {
+        scope: document.getElementById('ovScope').value,
+        grade: document.getElementById('ovGrade').value,
+        classRoom: document.getElementById('ovClass').value,
+        academicYear: document.getElementById('ovYear').value.trim(),
+        semester: document.getElementById('ovSemester').value
+      };
+    }
+
+    async function loadOverview() {
+      showLoader('กำลังโหลดภาพรวม...');
+      try {
+        const data = await runGas('getOverviewDashboard', getOverviewFilters(), STATE.token);
+        STATE.overview = data;
+        renderOverview(data);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderOverview(d) {
+      if (!d) return;
+      document.getElementById('kpiTotalStudents').textContent = d.kpi.totalStudents + ' คน';
+      document.getElementById('kpiAvgScore').textContent = d.kpi.avgScore;
+      document.getElementById('kpiInitialSub').textContent = 'คะแนนตั้งต้น ' + d.initialScore;
+      document.getElementById('kpiAddPoints').textContent = '+' + d.kpi.totalAddPoints;
+      document.getElementById('kpiLogCount').textContent = 'รวม ' + d.kpi.totalLogs + ' รายการบันทึก';
+      document.getElementById('kpiDeductPoints').textContent = '-' + d.kpi.totalDeductPoints;
+      document.getElementById('kpiRiskCount').textContent = `${d.kpi.warningCount} / ${d.kpi.criticalCount}`;
+      document.getElementById('kpiRiskSub').textContent = `เฝ้าระวัง ${d.kpi.warningCount} • วิกฤต ${d.kpi.criticalCount}`;
+
+      renderOverviewCharts(d);
+
+      // Class summary table
+      const csBody = document.getElementById('ovClassSummaryBody');
+      if (!d.classSummary || d.classSummary.length === 0) {
+        csBody.innerHTML = '<tr><td colspan="8" class="empty-state">ไม่พบข้อมูลห้องเรียน</td></tr>';
+      } else {
+        csBody.innerHTML = d.classSummary.map(c => `
+          <tr class="clickable-row" onclick="drillToClass('${esc(c.classRoom)}')">
+            <td><b>${esc(c.classRoom)}</b></td>
+            <td class="text-center">${c.studentCount}</td>
+            <td class="text-right"><b>${c.avgScore}</b></td>
+            <td class="text-right score-plus">+${c.totalAdd}</td>
+            <td class="text-right score-minus">-${c.totalDeduct}</td>
+            <td class="text-center">${c.logCount}</td>
+            <td class="text-center">${c.warningCount}</td>
+            <td class="text-center" style="color:var(--danger);font-weight:700;">${c.criticalCount}</td>
+          </tr>`).join('');
+      }
+
+      // Class student list card
+      const stCard = document.getElementById('ovStudentListCard');
+      if (d.scope === 'CLASS' && d.students && d.students.length > 0) {
+        stCard.classList.remove('hidden');
+        document.getElementById('ovStudentListTitle').textContent = `👩‍🎓 รายชื่อนักเรียนห้อง ${document.getElementById('ovClass').value} (${d.students.length} คน)`;
+        document.getElementById('ovStudentListBody').innerHTML = d.students.map((s, idx) => `
+          <tr>
+            <td class="text-center">${esc(s.Number || idx + 1)}</td>
+            <td>${esc(s.StudentID)}</td>
+            <td><b>${esc(s.FullName)}</b></td>
+            <td>${esc(s.ClassRoom)}</td>
+            <td class="text-right score-plus">+${s.ScoreAdd}</td>
+            <td class="text-right score-minus">-${s.ScoreDeduct}</td>
+            <td class="text-right"><b>${s.ScoreNet}</b></td>
+            <td class="text-center"><span class="badge b-${s.ScoreStatus}">${STATUS_LABELS[s.ScoreStatus] || s.ScoreStatus}</span></td>
+            <td class="text-center"><button class="btn btn-outline btn-sm" onclick="jumpToStudent('${esc(s.StudentID)}')">ดูประวัติ</button></td>
+          </tr>`).join('');
+      } else {
+        stCard.classList.add('hidden');
+      }
+
+      // Top Positive
+      document.getElementById('ovTopPositiveBody').innerHTML = (d.topPositive && d.topPositive.length)
+        ? d.topPositive.map(s => `
+          <tr class="clickable-row" onclick="jumpToStudent('${esc(s.StudentID)}')">
+            <td>${esc(s.FullName)}</td>
+            <td>${esc(s.ClassRoom)}</td>
+            <td class="text-right score-plus">+${s.ScoreAdd}</td>
+            <td class="text-right"><b>${s.ScoreNet}</b></td>
+          </tr>`).join('')
+        : '<tr><td colspan="4" class="empty-state">ยังไม่มีรายการเพิ่มคะแนน</td></tr>';
+
+      // Watchlist
+      document.getElementById('ovWatchlistBody').innerHTML = (d.watchlist && d.watchlist.length)
+        ? d.watchlist.map(s => `
+          <tr class="clickable-row" onclick="jumpToStudent('${esc(s.StudentID)}')">
+            <td>${esc(s.FullName)}</td>
+            <td>${esc(s.ClassRoom)}</td>
+            <td class="text-right"><b>${s.ScoreNet}</b></td>
+            <td class="text-center"><span class="badge b-${s.ScoreStatus}">${STATUS_LABELS[s.ScoreStatus]}</span></td>
+          </tr>`).join('')
+        : '<tr><td colspan="4" class="empty-state">ไม่มีนักเรียนกลุ่มเฝ้าระวัง/วิกฤต 🎉</td></tr>';
+
+      // Recent Logs
+      document.getElementById('ovRecentLogsBody').innerHTML = (d.recentLogs && d.recentLogs.length)
+        ? d.recentLogs.map(l => `
+          <tr>
+            <td>${esc(formatThaiDate(l.Date))} <span style="color:var(--muted);font-size:12px;">${esc(l.Time)}</span></td>
+            <td>${esc(l.StudentName)}</td>
+            <td>${esc(l.ClassRoom)}</td>
+            <td><span class="badge b-${l.Type}">${esc(l.Category)}</span> ${esc(l.Title)}</td>
+            <td class="text-right ${l.PointsDelta >= 0 ? 'score-plus' : 'score-minus'}">${l.PointsDelta >= 0 ? '+' + l.PointsDelta : l.PointsDelta}</td>
+            <td>${esc(l.RecordedByName)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="6" class="empty-state">ยังไม่มีรายการบันทึกพฤติกรรม</td></tr>';
+    }
+
+    function renderOverviewCharts(d) {
+      if (typeof Chart === 'undefined') return;
+      const primary = STATE.settings.PRIMARY_COLOR || '#5D3A1A';
+      const secondary = STATE.settings.SECONDARY_COLOR || '#F5B800';
+
+      if (STATE.charts.status) STATE.charts.status.destroy();
+      STATE.charts.status = new Chart(document.getElementById('chartStatus'), {
+        type: 'doughnut',
+        data: {
+          labels: ['ดีเยี่ยม', 'ปกติ', 'เฝ้าระวัง', 'วิกฤต'],
+          datasets: [{
+            data: [d.distribution.EXCELLENT, d.distribution.NORMAL, d.distribution.WARNING, d.distribution.CRITICAL],
+            backgroundColor: ['#16A34A', secondary, '#F97316', '#DC2626']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+      });
+
+      if (STATE.charts.cls) STATE.charts.cls.destroy();
+      STATE.charts.cls = new Chart(document.getElementById('chartClass'), {
+        type: 'bar',
+        data: {
+          labels: d.classSummary.map(c => c.classRoom),
+          datasets: [{
+            label: 'คะแนนเฉลี่ย',
+            data: d.classSummary.map(c => c.avgScore),
+            backgroundColor: primary,
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, suggestedMax: 110 } },
+          plugins: { legend: { display: false } }
+        }
+      });
+
+      if (STATE.charts.cat) STATE.charts.cat.destroy();
+      STATE.charts.cat = new Chart(document.getElementById('chartCategory'), {
+        type: 'bar',
+        data: {
+          labels: d.categoryDeduct.map(c => c.name),
+          datasets: [{
+            label: 'คะแนนถูกตัดรวม',
+            data: d.categoryDeduct.map(c => c.points),
+            backgroundColor: '#C2410C',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    function drillToClass(classRoom) {
+      document.getElementById('ovScope').value = 'CLASS';
+      document.getElementById('ovGradeWrap').classList.add('hidden');
+      document.getElementById('ovClassWrap').classList.remove('hidden');
+      document.getElementById('ovClass').value = classRoom;
+      loadOverview();
+    }
+
+    function jumpToStudent(studentId) {
+      switchView('student');
+      document.getElementById('stQuery').value = studentId;
+      searchStudentProfile();
+    }
+
+    async function exportOverviewPdf() {
+      const f = getOverviewFilters();
+      const params = {
+        reportType: f.scope === 'CLASS' ? 'CLASS' : 'SCHOOL',
+        classRoom: f.classRoom,
+        grade: f.scope === 'GRADE' ? f.grade : '',
+        academicYear: f.academicYear,
+        semester: f.semester
+      };
+      showLoader('กำลังสร้างเอกสาร PDF...');
+      try {
+        const pdf = await runGas('generateBehaviorPdf', params, STATE.token);
+        downloadBase64Pdf(pdf);
+        toast('สร้างไฟล์ PDF สำเร็จ', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* =====================================================================
+     * VIEW 2: INDIVIDUAL STUDENT LOOKUP
+     * ===================================================================== */
+    async function searchStudentProfile(explicitId) {
+      const q = explicitId || document.getElementById('stQuery').value.trim();
+      const code = document.getElementById('stAccessCode').value.trim();
+      if (!q) return toast('กรุณากรอกรหัสนักเรียนหรือชื่อ-สกุล', 'err');
+      if (explicitId) document.getElementById('stQuery').value = explicitId;
+
+      showLoader('กำลังค้นหาข้อมูลนักเรียน...');
+      try {
+        const res = await runGas('getStudentProfile', q, code, STATE.token);
+        const matchesBox = document.getElementById('stMatchesBox');
+        const profBox = document.getElementById('stProfileResult');
+
+        if (!res.found) {
+          matchesBox.classList.add('hidden');
+          profBox.classList.add('hidden');
+          toast('ไม่พบข้อมูลนักเรียนตามคำค้นหา', 'err');
+          return;
+        }
+
+        if (res.multiple) {
+          profBox.classList.add('hidden');
+          matchesBox.classList.remove('hidden');
+          matchesBox.innerHTML = `<div style="font-weight:700;margin-bottom:8px;">พบนักเรียน ${res.matches.length} คน กรุณาคลิกเลือก:</div>` +
+            `<div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ห้อง</th><th>เลือก</th></tr></thead><tbody>` +
+            res.matches.map(m => `<tr><td>${esc(m.StudentID)}</td><td>${esc(m.FullName)}</td><td>${esc(m.ClassRoom)}</td><td><button class="btn btn-primary btn-sm" onclick="searchStudentProfile('${esc(m.StudentID)}')">ดูข้อมูล</button></td></tr>`).join('') +
+            `</tbody></table></div>`;
+          return;
+        }
+
+        if (res.requiresCode) {
+          profBox.classList.add('hidden');
+          matchesBox.classList.remove('hidden');
+          matchesBox.innerHTML = `<div class="helper-box">นักเรียน <b>${esc(res.studentSummary.FullName)} (${esc(res.studentSummary.ClassRoom)})</b> มีการตั้งรหัสเข้าดูข้อมูล กรุณากรอก <b>รหัสเข้าดู</b> ด้านบนแล้วกดค้นหาอีกครั้ง</div>`;
+          document.getElementById('stAccessCode').focus();
+          return;
+        }
+
+        matchesBox.classList.add('hidden');
+        STATE.currentStudentProfile = res.profile;
+        renderStudentProfile(res.profile);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderStudentProfile(p) {
+      document.getElementById('stProfileResult').classList.remove('hidden');
+      const s = p.student;
+      const sc = p.score;
+      document.getElementById('stProfName').textContent = `${s.FullName} (${s.StudentID})`;
+      document.getElementById('stProfMeta').textContent =
+        `ชั้น ${s.ClassRoom} เลขที่ ${s.Number || '-'} • สถานะ: ${s.Status}` +
+        (s.ParentName ? ` • ผู้ปกครอง: ${s.ParentName} (${s.ParentPhone || '-'})` : '');
+
+      document.getElementById('stScInit').textContent = sc.initial;
+      document.getElementById('stScAdd').textContent = '+' + sc.add;
+      document.getElementById('stScDeduct').textContent = '-' + sc.deduct;
+      document.getElementById('stScNet').textContent = sc.net;
+      document.getElementById('stScBadge').innerHTML = `<span class="badge b-${sc.status}">${esc(sc.statusLabel)}</span>`;
+
+      const tbody = document.getElementById('stLogsBody');
+      tbody.innerHTML = (p.logs && p.logs.length)
+        ? p.logs.map(l => `
+          <tr>
+            <td>${esc(formatThaiDate(l.Date))}<br><span style="font-size:12px;color:var(--muted);">${esc(l.Time)}</span></td>
+            <td><span class="badge b-${l.Type}">${esc(l.Category)}</span></td>
+            <td>
+              <b>${esc(l.Title)}</b>
+              ${l.Note ? `<div style="font-size:12px;color:var(--muted);">หมายเหตุ: ${esc(l.Note)}</div>` : ''}
+              ${l.EvidenceURL ? `<div><a href="${esc(l.EvidenceURL)}" target="_blank" rel="noopener">📎 ดูหลักฐาน</a></div>` : ''}
+            </td>
+            <td class="text-right ${l.PointsDelta >= 0 ? 'score-plus' : 'score-minus'}">${l.PointsDelta >= 0 ? '+' + l.PointsDelta : l.PointsDelta}</td>
+            <td>${esc(l.RecordedByName)}</td>
+          </tr>`).join('')
+        : '<tr><td colspan="5" class="empty-state">ยังไม่มีประวัติการบันทึกพฤติกรรมในภาคเรียนนี้</td></tr>';
+    }
+
+    async function exportStudentPdf() {
+      if (!STATE.currentStudentProfile) return;
+      showLoader('กำลังสร้างไฟล์ PDF รายบุคคล...');
+      try {
+        const pdf = await runGas('generateBehaviorPdf', {
+          reportType: 'INDIVIDUAL',
+          studentId: STATE.currentStudentProfile.student.StudentID,
+          accessCode: document.getElementById('stAccessCode').value.trim(),
+          academicYear: STATE.settings.ACADEMIC_YEAR,
+          semester: STATE.settings.SEMESTER
+        }, STATE.token);
+        downloadBase64Pdf(pdf);
+        toast('ดาวน์โหลด PDF เรียบร้อยแล้ว', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* =====================================================================
+     * VIEW 3: TEACHER RECORDING & LOGS
+     * ===================================================================== */
+    function setDefaultDateTime() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const dd = String(now.getDate()).padStart(2, '0');
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mi = String(now.getMinutes()).padStart(2, '0');
+      document.getElementById('recDate').value = `${yyyy}-${mm}-${dd}`;
+      document.getElementById('recTime').value = `${hh}:${mi}`;
+    }
+
+    function renderRuleChips() {
+      const box = document.getElementById('recRuleChips');
+      box.innerHTML = STATE.rules.map(r => {
+        const cls = r.Type === 'ADD' ? 'add' : 'deduct';
+        const sign = r.Type === 'ADD' ? '+' : '-';
+        const sel = STATE.selectedRuleId === r.RuleID ? ' selected' : '';
+        return `<button type="button" class="rule-chip ${cls}${sel}" onclick="pickRule('${esc(r.RuleID)}')">${sign}${r.Points} ${esc(r.Title)}</button>`;
+      }).join('');
+    }
+
+    function pickRule(ruleId) {
+      const r = STATE.rules.find(x => x.RuleID === ruleId);
+      if (!r) return;
+      STATE.selectedRuleId = r.RuleID;
+      document.getElementById('recType').value = r.Type;
+      document.getElementById('recPoints').value = r.Points;
+      document.getElementById('recCategory').value = r.Category;
+      document.getElementById('recTitle').value = r.Title;
+      renderRuleChips();
+    }
+
+    function onRecManualChange() {
+      STATE.selectedRuleId = 'CUSTOM';
+      renderRuleChips();
+    }
+
+    async function loadTeacherStudentList() {
+      const classRoom = document.getElementById('recClassFilter').value || 'ALL';
+      try {
+        const list = await runGas('searchStudents', STATE.token, {
+          classRoom: classRoom,
+          status: 'กำลังศึกษา',
+          academicYear: STATE.settings.ACADEMIC_YEAR,
+          semester: STATE.settings.SEMESTER
+        });
+        STATE.pickerStudents = list;
+        renderPickerStudents();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function renderPickerStudents() {
+      const kw = document.getElementById('recKeyword').value.trim().toLowerCase();
+      const filtered = STATE.pickerStudents.filter(s =>
+        !kw ||
+        String(s.StudentID).toLowerCase().includes(kw) ||
+        String(s.FullName).toLowerCase().includes(kw) ||
+        String(s.ClassRoom).toLowerCase().includes(kw)
+      );
+
+      const box = document.getElementById('recStudentPicker');
+      if (filtered.length === 0) {
+        box.innerHTML = '<div class="empty-state">ไม่พบนักเรียนตามเงื่อนไข</div>';
+        return;
+      }
+
+      box.innerHTML = filtered.map(s => {
+        const checked = STATE.selectedStudentIds.has(s.StudentID) ? 'checked' : '';
+        return `
+          <label class="picker-item">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <input type="checkbox" ${checked} onchange="toggleStudentSelection('${esc(s.StudentID)}', this.checked)" />
+              <div>
+                <div><b>${esc(s.FullName)}</b> <span style="color:var(--muted);font-size:12px;">(${esc(s.StudentID)})</span></div>
+                <div style="font-size:12px;color:var(--muted);">ห้อง ${esc(s.ClassRoom)} เลขที่ ${esc(s.Number || '-')}</div>
+              </div>
+            </div>
+            <span class="badge b-${s.ScoreStatus}">${s.ScoreNet} คะแนน</span>
+          </label>`;
+      }).join('');
+      updateSelectedBadge();
+    }
+
+    function toggleStudentSelection(id, checked) {
+      if (checked) STATE.selectedStudentIds.add(id);
+      else STATE.selectedStudentIds.delete(id);
+      updateSelectedBadge();
+    }
+
+    function toggleSelectAllVisible(checked) {
+      const kw = document.getElementById('recKeyword').value.trim().toLowerCase();
+      STATE.pickerStudents.filter(s =>
+        !kw || String(s.StudentID).toLowerCase().includes(kw) || String(s.FullName).toLowerCase().includes(kw)
+      ).forEach(s => {
+        if (checked) STATE.selectedStudentIds.add(s.StudentID);
+      });
+      renderPickerStudents();
+    }
+
+    function clearSelectedStudents() {
+      STATE.selectedStudentIds.clear();
+      renderPickerStudents();
+    }
+
+    function updateSelectedBadge() {
+      document.getElementById('recSelectedCount').textContent = `เลือกแล้ว ${STATE.selectedStudentIds.size} คน`;
+    }
+
+    async function submitBehaviorRecord() {
+      const ids = Array.from(STATE.selectedStudentIds);
+      if (ids.length === 0) return toast('กรุณาเลือกนักเรียนอย่างน้อย 1 คน', 'err');
+
+      const payload = {
+        studentIds: ids,
+        ruleId: STATE.selectedRuleId || 'CUSTOM',
+        type: document.getElementById('recType').value,
+        points: Number(document.getElementById('recPoints').value),
+        useRulePoints: false,
+        category: document.getElementById('recCategory').value.trim(),
+        title: document.getElementById('recTitle').value.trim(),
+        date: document.getElementById('recDate').value,
+        time: document.getElementById('recTime').value,
+        note: document.getElementById('recNote').value.trim(),
+        evidenceUrl: document.getElementById('recEvidence').value.trim(),
+        academicYear: STATE.settings.ACADEMIC_YEAR,
+        semester: STATE.settings.SEMESTER
+      };
+
+      showLoader(`กำลังบันทึกพฤติกรรมให้ ${ids.length} คน...`);
+      try {
+        const res = await runGas('recordBehavior', STATE.token, payload);
+        toast(`บันทึกสำเร็จ ${res.count} คน (${res.pointsDelta >= 0 ? '+' : ''}${res.pointsDelta} คะแนน)`, 'ok');
+        STATE.selectedStudentIds.clear();
+        document.getElementById('recNote').value = '';
+        document.getElementById('recEvidence').value = '';
+        await Promise.all([loadTeacherStudentList(), loadBehaviorLogsTable()]);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function debounceLoadLogs() {
+      clearTimeout(STATE.logSearchTimer);
+      STATE.logSearchTimer = setTimeout(loadBehaviorLogsTable, 320);
+    }
+
+    async function loadBehaviorLogsTable() {
+      try {
+        const logs = await runGas('getBehaviorLogs', STATE.token, {
+          academicYear: STATE.settings.ACADEMIC_YEAR,
+          semester: STATE.settings.SEMESTER,
+          type: document.getElementById('logTypeFilter').value,
+          keyword: document.getElementById('logSearchKw').value.trim(),
+          limit: 120
+        });
+        const tbody = document.getElementById('teacherLogsBody');
+        const isAdmin = STATE.user && ['ADMIN', 'SUPER_ADMIN'].includes(STATE.user.role);
+
+        tbody.innerHTML = logs.length ? logs.map(l => {
+          const canVoid = l.Status === 'ACTIVE' && (isAdmin || l.RecordedByID === STATE.user.userId);
+          return `
+            <tr style="${l.Status === 'VOIDED' ? 'opacity:0.55;' : ''}">
+              <td>${esc(formatThaiDate(l.Date))} <span style="font-size:12px;color:var(--muted);">${esc(l.Time)}</span></td>
+              <td><b>${esc(l.StudentName)}</b><br><span style="font-size:12px;color:var(--muted);">${esc(l.StudentID)}</span></td>
+              <td>${esc(l.ClassRoom)}</td>
+              <td>
+                <span class="badge b-${l.Type}">${esc(l.Category)}</span> ${esc(l.Title)}
+                ${l.Note ? `<div style="font-size:12px;color:var(--muted);">หมายเหตุ: ${esc(l.Note)}</div>` : ''}
+                ${l.Status === 'VOIDED' ? `<div style="font-size:12px;color:var(--danger);">ยกเลิกโดย ${esc(l.VoidedBy)}: ${esc(l.VoidReason)}</div>` : ''}
+              </td>
+              <td class="text-right ${l.PointsDelta >= 0 ? 'score-plus' : 'score-minus'}">${l.PointsDelta >= 0 ? '+' + l.PointsDelta : l.PointsDelta}</td>
+              <td>${esc(l.RecordedByName)}</td>
+              <td class="text-center"><span class="badge ${l.Status === 'VOIDED' ? 'b-VOIDED' : 'b-EXCELLENT'}">${l.Status === 'VOIDED' ? 'ยกเลิกแล้ว' : 'ปกติ'}</span></td>
+              <td class="text-center">${canVoid ? `<button class="btn btn-outline btn-sm" onclick="promptVoidLog('${esc(l.LogID)}')">ยกเลิก</button>` : '-'}</td>
+            </tr>`;
+        }).join('') : '<tr><td colspan="8" class="empty-state">ไม่พบรายการบันทึก</td></tr>';
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function promptVoidLog(logId) {
+      const reason = prompt('กรุณาระบุเหตุผลในการยกเลิกรายการ ' + logId + ':');
+      if (!reason || !reason.trim()) return;
+      showLoader('กำลังยกเลิกรายการ...');
+      try {
+        await runGas('voidBehaviorLog', STATE.token, logId, reason.trim());
+        toast('ยกเลิกรายการเรียบร้อยแล้ว', 'ok');
+        await Promise.all([loadBehaviorLogsTable(), loadTeacherStudentList()]);
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    /* =====================================================================
+     * VIEW 4: ADMIN PANEL
+     * ===================================================================== */
+    function switchAdminPane(pane) {
+      document.querySelectorAll('.sub-tab').forEach(b => b.classList.toggle('active', b.dataset.pane === pane));
+      document.querySelectorAll('.admin-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + pane));
+      loadAdminPaneData(pane);
+    }
+
+    function loadAdminPaneData(pane) {
+      if (pane === 'teachers') loadAdminTeachers();
+      else if (pane === 'students') {
+        document.getElementById('syncSheetUrl').value = STATE.settings.EXTERNAL_STUDENT_SHEET_ID || '';
+        document.getElementById('syncSheetTab').value = STATE.settings.EXTERNAL_STUDENT_SHEET_NAME || 'Sheet1';
+        loadAdminStudents();
+      }
+      else if (pane === 'links') loadAdminLinks();
+      else if (pane === 'rules') loadAdminRules();
+      else if (pane === 'settings') fillSettingsForm();
+      else if (pane === 'audit') loadAuditLogs();
+    }
+
+    // --- 4.1 Teachers & Permissions ---
+    async function loadAdminTeachers() {
+      showLoader('กำลังโหลดรายชื่อครู...');
+      try {
+        STATE.teachers = await runGas('getTeachersList', STATE.token);
+        renderAdminTeachers();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function renderAdminTeachers() {
+      const canManage = STATE.user && (STATE.user.role === 'SUPER_ADMIN' || STATE.user.canManageAdmin);
+      const tbody = document.getElementById('adminTeachersBody');
+      tbody.innerHTML = STATE.teachers.map(t => {
+        const isSuper = t.role === 'SUPER_ADMIN';
+        const isAdmin = t.role === 'ADMIN' || isSuper;
+        const lockSuper = isSuper && STATE.user.role !== 'SUPER_ADMIN';
+        return `
+          <tr>
+            <td>${esc(t.userId)}</td>
+            <td><b>${esc(t.fullName)}</b><div style="font-size:12px;color:var(--muted);">${esc(t.email || t.phone || '')}</div></td>
+            <td>${esc(t.department || '-')}<div style="font-size:12px;color:var(--muted);">${esc(t.position || '')}</div></td>
+            <td><code>${esc(t.username)}</code></td>
+            <td class="text-center"><span class="badge b-${t.role}">${t.role}</span></td>
+            <td class="text-center">
+              <label class="switch">
+                <input type="checkbox" ${t.isAuthorized ? 'checked' : ''} ${(!canManage || lockSuper) ? 'disabled' : ''}
+                  onchange="toggleTeacherPerm('${esc(t.userId)}', { isAuthorized: this.checked })" />
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td class="text-center">
+              <label class="switch">
+                <input type="checkbox" ${isAdmin ? 'checked' : ''} ${(!canManage || !t.isAuthorized || isSuper) ? 'disabled' : ''}
+                  onchange="toggleTeacherPerm('${esc(t.userId)}', { role: this.checked ? 'ADMIN' : 'TEACHER' })" />
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td class="text-center">
+              <label class="switch">
+                <input type="checkbox" ${t.canManageAdmin ? 'checked' : ''} ${(!canManage || !isAdmin || isSuper) ? 'disabled' : ''}
+                  onchange="toggleTeacherPerm('${esc(t.userId)}', { canManageAdmin: this.checked })" />
+                <span class="slider"></span>
+              </label>
+            </td>
+            <td class="text-center" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="openTeacherModal('${esc(t.userId)}')">แก้ไข</button>
+              <button class="btn btn-outline btn-sm" onclick="promptResetTeacherPwd('${esc(t.userId)}', '${esc(t.fullName)}')">รีเซ็ตรหัส</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    async function toggleTeacherPerm(teacherId, updates) {
+      showLoader('กำลังอัปเดตสิทธิ์...');
+      try {
+        await runGas('updateTeacherPermissions', STATE.token, teacherId, updates);
+        toast('อัปเดตสิทธิ์ครูเรียบร้อยแล้ว', 'ok');
+        await loadAdminTeachers();
+      } catch (err) {
+        toast(err.message, 'err');
+        await loadAdminTeachers();
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function openTeacherModal(teacherId) {
+      const t = teacherId ? STATE.teachers.find(x => x.userId === teacherId) : null;
+      document.getElementById('modalTeacherTitle').textContent = t ? '✏️ แก้ไขข้อมูลครู' : '➕ เพิ่มข้อมูลครู';
+      document.getElementById('tFormId').value = t ? t.userId : '';
+      document.getElementById('tPrefix').value = t ? t.prefix : '';
+      document.getElementById('tFirst').value = t ? t.firstName : '';
+      document.getElementById('tLast').value = t ? t.lastName : '';
+      document.getElementById('tPos').value = t ? t.position : 'ครู';
+      document.getElementById('tDept').value = t ? t.department : '';
+      document.getElementById('tUser').value = t ? t.username : '';
+      document.getElementById('tEmail').value = t ? t.email : '';
+      document.getElementById('tPhone').value = t ? t.phone : '';
+      document.getElementById('tAuth').checked = t ? t.isAuthorized : false;
+      document.getElementById('tPassWrap').classList.toggle('hidden', Boolean(t));
+      openModal('modalTeacher');
+    }
+
+    async function submitTeacherForm() {
+      const payload = {
+        teacherId: document.getElementById('tFormId').value,
+        prefix: document.getElementById('tPrefix').value.trim(),
+        firstName: document.getElementById('tFirst').value.trim(),
+        lastName: document.getElementById('tLast').value.trim(),
+        position: document.getElementById('tPos').value.trim(),
+        department: document.getElementById('tDept').value.trim(),
+        username: document.getElementById('tUser').value.trim(),
+        password: document.getElementById('tPass').value,
+        email: document.getElementById('tEmail').value.trim(),
+        phone: document.getElementById('tPhone').value.trim(),
+        isAuthorized: document.getElementById('tAuth').checked
+      };
+      showLoader('กำลังบันทึกข้อมูลครู...');
+      try {
+        await runGas('saveTeacher', STATE.token, payload);
+        closeModal('modalTeacher');
+        toast('บันทึกข้อมูลครูสำเร็จ', 'ok');
+        await loadAdminTeachers();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function promptResetTeacherPwd(teacherId, fullName) {
+      const pwd = prompt(`ตั้งรหัสผ่านใหม่ให้ ${fullName} (อย่างน้อย 6 ตัวอักษร):`, 'teacher1234');
+      if (!pwd) return;
+      showLoader('กำลังรีเซ็ตรหัสผ่าน...');
+      try {
+        const res = await runGas('resetTeacherPassword', STATE.token, teacherId, pwd);
+        toast(res.message, 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function handleTeacherExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const sheet = wb.Sheets[wb.SheetNames[0]];
+          const json = XLSX.utils.sheet_to_json(sheet, { defval: '' });
+          if (!json.length) return toast('ไม่พบข้อมูลในไฟล์ Excel', 'err');
+          STATE.pendingTeacherImport = json;
+          const preview = document.getElementById('teacherImportPreview');
+          preview.classList.remove('hidden');
+          const keys = Object.keys(json[0]).slice(0, 6);
+          preview.innerHTML = `
+            <div class="helper-box">
+              <b>พร้อมนำเข้ารายชื่อครูจากไฟล์ "${esc(file.name)}" จำนวน ${json.length} รายการ</b> (ตัวอย่าง 5 แถวแรก)
+              <div class="table-wrap" style="margin:8px 0;"><table>
+                <thead><tr>${keys.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead>
+                <tbody>${json.slice(0, 5).map(r => `<tr>${keys.map(k => `<td>${esc(r[k])}</td>`).join('')}</tr>`).join('')}</tbody>
+              </table></div>
+              <button class="btn btn-primary btn-sm" onclick="confirmTeacherExcelImport()">✅ ยืนยันนำเข้าทั้งหมด (${json.length} คน)</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelTeacherExcelImport()">ยกเลิก</button>
+            </div>`;
+        } catch (err) {
+          toast('อ่านไฟล์ Excel ไม่สำเร็จ: ' + err.message, 'err');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function confirmTeacherExcelImport() {
+      showLoader('กำลังนำเข้ารายชื่อครู...');
+      try {
+        const res = await runGas('importTeachersBulk', STATE.token, STATE.pendingTeacherImport);
+        cancelTeacherExcelImport();
+        toast(`นำเข้าสำเร็จ! เพิ่มใหม่ ${res.added} คน, อัปเดต ${res.updated} คน (รหัสเริ่มต้น: ${res.defaultPassword})`, 'ok');
+        await loadAdminTeachers();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+    function cancelTeacherExcelImport() {
+      STATE.pendingTeacherImport = [];
+      document.getElementById('teacherImportPreview').classList.add('hidden');
+    }
+
+    // --- 4.2 External Google Sheet Sync & Students ---
+    async function doPreviewExternalSheet() {
+      const url = document.getElementById('syncSheetUrl').value.trim();
+      const tab = document.getElementById('syncSheetTab').value.trim();
+      if (!url) return toast('กรุณาวาง URL หรือ Spreadsheet ID ของไฟล์นักเรียน', 'err');
+      showLoader('กำลังตรวจสอบโครงสร้าง Google Sheet...');
+      try {
+        const res = await runGas('previewExternalStudents', STATE.token, url, tab);
+        document.getElementById('syncSheetTab').value = res.sheetName;
+        const box = document.getElementById('syncPreviewBox');
+        box.classList.remove('hidden');
+        box.innerHTML = `
+          <div class="helper-box">
+            <b>พบไฟล์:</b> ${esc(res.spreadsheetName)} • <b>แท็บ:</b> ${esc(res.sheetName)} • <b>จำนวนนักเรียน:</b> ${res.totalRows} คน
+            <div style="font-size:12px;margin:4px 0;">แท็บทั้งหมดในไฟล์: ${res.sheetNames.map(n => `<code>${esc(n)}</code>`).join(', ')}</div>
+            <div class="table-wrap" style="margin-top:8px;"><table>
+              <thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>ชั้น/ห้อง</th><th>เลขที่</th><th>ผู้ปกครอง</th></tr></thead>
+              <tbody>${res.sample.map(s => `<tr><td>${esc(s.StudentID)}</td><td>${esc(s.FullName)}</td><td>${esc(s.ClassRoom)}</td><td>${esc(s.Number)}</td><td>${esc(s.ParentName)} ${esc(s.ParentPhone)}</td></tr>`).join('')}</tbody>
+            </table></div>
+          </div>`;
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function doSyncExternalSheet() {
+      const url = document.getElementById('syncSheetUrl').value.trim();
+      const tab = document.getElementById('syncSheetTab').value.trim();
+      const mode = document.getElementById('syncMode').value;
+      if (!url) return toast('กรุณาวาง URL หรือ Spreadsheet ID', 'err');
+      showLoader('กำลังซิงค์รายชื่อนักเรียนจาก Google Sheet...');
+      try {
+        const res = await runGas('syncExternalStudents', STATE.token, url, tab, mode);
+        STATE.settings.EXTERNAL_STUDENT_SHEET_ID = url;
+        STATE.settings.EXTERNAL_STUDENT_SHEET_NAME = res.sheetName;
+        toast(`ซิงค์สำเร็จ! เพิ่มใหม่ ${res.added}, อัปเดต ${res.updated}, ย้าย ${res.markedMoved} (รวม ${res.totalSource} คน)`, 'ok');
+        await loadAdminStudents();
+        await refreshBootstrapLists();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function loadAdminStudents() {
+      try {
+        const cls = document.getElementById('admStClass').value || 'ALL';
+        STATE.adminStudents = await runGas('searchStudents', STATE.token, { classRoom: cls, status: 'ALL' });
+        renderAdminStudentsTable();
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function renderAdminStudentsTable() {
+      const kw = document.getElementById('admStSearch').value.trim().toLowerCase();
+      const list = STATE.adminStudents.filter(s =>
+        !kw || String(s.StudentID).toLowerCase().includes(kw) || String(s.FullName).toLowerCase().includes(kw)
+      );
+      document.getElementById('adminStudentsBody').innerHTML = list.length
+        ? list.slice(0, 200).map(s => `
+          <tr>
+            <td>${esc(s.StudentID)}</td>
+            <td><b>${esc(s.FullName)}</b></td>
+            <td>${esc(s.ClassRoom)}</td>
+            <td class="text-center">${esc(s.Number || '-')}</td>
+            <td>${esc(s.ParentName || '-')} <span style="color:var(--muted);font-size:12px;">${esc(s.ParentPhone || '')}</span></td>
+            <td class="text-center"><span class="badge ${s.Status === 'กำลังศึกษา' ? 'b-EXCELLENT' : 'b-VOIDED'}">${esc(s.Status)}</span></td>
+            <td class="text-center"><button class="btn btn-outline btn-sm" onclick="openStudentFormModal('${esc(s.StudentID)}')">แก้ไข</button></td>
+          </tr>`).join('')
+        : '<tr><td colspan="7" class="empty-state">ไม่พบรายชื่อนักเรียน</td></tr>';
+    }
+
+    function openStudentFormModal(studentId) {
+      const s = studentId ? STATE.adminStudents.find(x => x.StudentID === studentId) : null;
+      document.getElementById('modalStudentFormTitle').textContent = s ? '✏️ แก้ไขข้อมูลนักเรียน' : '➕ เพิ่มข้อมูลนักเรียน';
+      document.getElementById('sfId').value = s ? s.StudentID : '';
+      document.getElementById('sfId').readOnly = Boolean(s);
+      document.getElementById('sfNum').value = s ? s.Number : '';
+      document.getElementById('sfPrefix').value = s ? s.Prefix : '';
+      document.getElementById('sfFirst').value = s ? s.FirstName : '';
+      document.getElementById('sfLast').value = s ? s.LastName : '';
+      document.getElementById('sfGrade').value = s ? s.Grade : '';
+      document.getElementById('sfRoom').value = s ? s.Room : '';
+      document.getElementById('sfStatus').value = s ? s.Status : 'กำลังศึกษา';
+      document.getElementById('sfParent').value = s ? s.ParentName : '';
+      document.getElementById('sfPhone').value = s ? s.ParentPhone : '';
+      document.getElementById('sfCode').value = s ? (s.AccessCode || '') : '';
+      openModal('modalStudentForm');
+    }
+
+    async function submitStudentForm() {
+      const payload = {
+        studentId: document.getElementById('sfId').value.trim(),
+        number: document.getElementById('sfNum').value.trim(),
+        prefix: document.getElementById('sfPrefix').value.trim(),
+        firstName: document.getElementById('sfFirst').value.trim(),
+        lastName: document.getElementById('sfLast').value.trim(),
+        grade: document.getElementById('sfGrade').value.trim(),
+        room: document.getElementById('sfRoom').value.trim(),
+        status: document.getElementById('sfStatus').value,
+        parentName: document.getElementById('sfParent').value.trim(),
+        parentPhone: document.getElementById('sfPhone').value.trim(),
+        accessCode: document.getElementById('sfCode').value.trim()
+      };
+      showLoader('กำลังบันทึกข้อมูลนักเรียน...');
+      try {
+        await runGas('saveStudent', STATE.token, payload);
+        closeModal('modalStudentForm');
+        toast('บันทึกข้อมูลนักเรียนสำเร็จ', 'ok');
+        await loadAdminStudents();
+        await refreshBootstrapLists();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    function handleStudentExcelUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
+          const json = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '' });
+          if (!json.length) return toast('ไม่พบข้อมูลในไฟล์', 'err');
+          STATE.pendingStudentImport = json;
+          const box = document.getElementById('studentImportPreview');
+          box.classList.remove('hidden');
+          box.innerHTML = `
+            <div class="helper-box">
+              <b>ไฟล์ "${esc(file.name)}" อ่านได้ ${json.length} แถว</b>
+              <button class="btn btn-primary btn-sm" style="margin-left:8px;" onclick="confirmStudentExcelImport()">✅ ยืนยันนำเข้า</button>
+              <button class="btn btn-outline btn-sm" onclick="STATE.pendingStudentImport=[];document.getElementById('studentImportPreview').classList.add('hidden');">ยกเลิก</button>
+            </div>`;
+        } catch (err) {
+          toast('อ่านไฟล์ไม่สำเร็จ: ' + err.message, 'err');
+        }
+        event.target.value = '';
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    async function confirmStudentExcelImport() {
+      showLoader('กำลังนำเข้ารายชื่อนักเรียน...');
+      try {
+        const res = await runGas('importStudentsBulk', STATE.token, STATE.pendingStudentImport, 'MERGE');
+        STATE.pendingStudentImport = [];
+        document.getElementById('studentImportPreview').classList.add('hidden');
+        toast(`นำเข้าสำเร็จ! เพิ่มใหม่ ${res.added}, อัปเดต ${res.updated}`, 'ok');
+        await loadAdminStudents();
+        await refreshBootstrapLists();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // --- 4.3 External Menu Links ---
+    async function loadAdminLinks() {
+      try {
+        STATE.menuLinks = await runGas('getMenuLinks', STATE.token);
+        renderMenuLinks();
+        const tbody = document.getElementById('adminLinksBody');
+        tbody.innerHTML = STATE.menuLinks.length ? STATE.menuLinks.map(l => `
+          <tr>
+            <td>${l.sortOrder}</td>
+            <td><b>${esc(ICON_MAP[l.icon] || l.icon)} ${esc(l.title)}</b><div style="font-size:12px;color:var(--muted);word-break:break-all;">${esc(l.url)}</div></td>
+            <td><span class="badge b-TEACHER">${esc(l.targetRole)}</span></td>
+            <td class="text-center" style="white-space:nowrap;">
+              <button class="btn btn-outline btn-sm" onclick="editMenuLink('${esc(l.id)}')">แก้ไข</button>
+              <button class="btn btn-danger btn-sm" onclick="removeMenuLink('${esc(l.id)}')">ลบ</button>
+            </td>
+          </tr>`).join('') : '<tr><td colspan="4" class="empty-state">ยังไม่มีเมนูเว็บไซต์</td></tr>';
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function editMenuLink(id) {
+      const l = STATE.menuLinks.find(x => x.id === id);
+      if (!l) return;
+      document.getElementById('linkFormTitle').textContent = '✏️ แก้ไขเมนูเว็บไซต์';
+      document.getElementById('lnkId').value = l.id;
+      document.getElementById('lnkTitle').value = l.title;
+      document.getElementById('lnkUrl').value = l.url;
+      document.getElementById('lnkIcon').value = l.icon;
+      document.getElementById('lnkRole').value = l.targetRole;
+      document.getElementById('lnkOrder').value = l.sortOrder;
+      document.getElementById('lnkNewTab').checked = l.openNewTab;
+      document.getElementById('lnkActive').checked = l.active;
+    }
+
+    function resetLinkForm() {
+      document.getElementById('linkFormTitle').textContent = '➕ เพิ่มเว็บไซต์ลงแถบเมนู';
+      document.getElementById('lnkId').value = '';
+      document.getElementById('lnkTitle').value = '';
+      document.getElementById('lnkUrl').value = '';
+      document.getElementById('lnkIcon').value = '🌐';
+      document.getElementById('lnkRole').value = 'ALL';
+      document.getElementById('lnkOrder').value = '10';
+      document.getElementById('lnkNewTab').checked = true;
+      document.getElementById('lnkActive').checked = true;
+    }
+
+    async function submitMenuLink() {
+      showLoader('กำลังบันทึกเมนูเว็บไซต์...');
+      try {
+        await runGas('saveMenuLink', STATE.token, {
+          id: document.getElementById('lnkId').value,
+          title: document.getElementById('lnkTitle').value.trim(),
+          url: document.getElementById('lnkUrl').value.trim(),
+          icon: document.getElementById('lnkIcon').value.trim(),
+          targetRole: document.getElementById('lnkRole').value,
+          sortOrder: document.getElementById('lnkOrder').value,
+          openNewTab: document.getElementById('lnkNewTab').checked,
+          active: document.getElementById('lnkActive').checked
+        });
+        resetLinkForm();
+        toast('บันทึกเมนูเว็บไซต์สำเร็จ', 'ok');
+        await loadAdminLinks();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    async function removeMenuLink(id) {
+      if (!confirm('ยืนยันการลบเมนูเว็บไซต์นี้?')) return;
+      showLoader('กำลังลบเมนู...');
+      try {
+        await runGas('deleteMenuLink', STATE.token, id);
+        toast('ลบเมนูเรียบร้อยแล้ว', 'ok');
+        await loadAdminLinks();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // --- 4.4 Behavior Rules ---
+    async function loadAdminRules() {
+      try {
+        const all = await runGas('getBehaviorRules', true);
+        STATE.rules = all.filter(r => r.Active);
+        const tbody = document.getElementById('adminRulesBody');
+        tbody.innerHTML = all.map(r => `
+          <tr style="${r.Active ? '' : 'opacity:0.55;'}">
+            <td><span class="badge b-${r.Type}">${r.Type === 'ADD' ? 'เพิ่ม' : 'ตัด'}</span></td>
+            <td><b>${esc(r.Title)}</b><div style="font-size:12px;color:var(--muted);">${esc(r.Category)} ${r.Description ? '• ' + esc(r.Description) : ''}</div></td>
+            <td class="text-right ${r.Type === 'ADD' ? 'score-plus' : 'score-minus'}">${r.Type === 'ADD' ? '+' : '-'}${r.Points}</td>
+            <td class="text-center"><button class="btn btn-outline btn-sm" onclick='editRule(${JSON.stringify(r).replace(/'/g, "&#39;")})'>แก้ไข</button></td>
+          </tr>`).join('');
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    function editRule(r) {
+      document.getElementById('ruleFormTitle').textContent = '✏️ แก้ไขเกณฑ์คะแนน';
+      document.getElementById('rlId').value = r.RuleID;
+      document.getElementById('rlType').value = r.Type;
+      document.getElementById('rlPoints').value = r.Points;
+      document.getElementById('rlCategory').value = r.Category;
+      document.getElementById('rlTitle').value = r.Title;
+      document.getElementById('rlDesc').value = r.Description || '';
+      document.getElementById('rlActive').checked = Boolean(r.Active);
+    }
+
+    function resetRuleForm() {
+      document.getElementById('ruleFormTitle').textContent = '➕ เพิ่มเกณฑ์คะแนนพฤติกรรม';
+      document.getElementById('rlId').value = '';
+      document.getElementById('rlType').value = 'DEDUCT';
+      document.getElementById('rlPoints').value = '5';
+      document.getElementById('rlCategory').value = '';
+      document.getElementById('rlTitle').value = '';
+      document.getElementById('rlDesc').value = '';
+      document.getElementById('rlActive').checked = true;
+    }
+
+    async function submitRule() {
+      showLoader('กำลังบันทึกเกณฑ์...');
+      try {
+        await runGas('saveBehaviorRule', STATE.token, {
+          ruleId: document.getElementById('rlId').value,
+          type: document.getElementById('rlType').value,
+          points: document.getElementById('rlPoints').value,
+          category: document.getElementById('rlCategory').value.trim(),
+          title: document.getElementById('rlTitle').value.trim(),
+          description: document.getElementById('rlDesc').value.trim(),
+          active: document.getElementById('rlActive').checked
+        });
+        resetRuleForm();
+        toast('บันทึกเกณฑ์เรียบร้อยแล้ว', 'ok');
+        await loadAdminRules();
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // --- 4.5 Settings & Theme ---
+    function bindColorInputs() {
+      [['setColPrimary', 'setColPrimaryTxt'], ['setColDark', 'setColDarkTxt'], ['setColSec', 'setColSecTxt'], ['setColAccent', 'setColAccentTxt'], ['setColBg', 'setColBgTxt']]
+        .forEach(([pickId, txtId]) => {
+          document.getElementById(pickId).addEventListener('input', e => {
+            document.getElementById(txtId).value = e.target.value.toUpperCase();
+          });
+        });
+    }
+
+    function syncColorPick(pickId, val) {
+      if (/^#[0-9A-Fa-f]{6}$/.test(val.trim())) document.getElementById(pickId).value = val.trim();
+    }
+
+    function setColorPair(pickId, txtId, hex) {
+      document.getElementById(pickId).value = hex;
+      document.getElementById(txtId).value = hex;
+    }
+
+    function fillSettingsForm() {
+      const s = STATE.settings;
+      document.getElementById('setSystemName').value = s.SYSTEM_NAME || '';
+      document.getElementById('setSchoolName').value = s.SCHOOL_NAME || '';
+      document.getElementById('setSubTitle').value = s.SUB_TITLE || '';
+      document.getElementById('setDevName').value = s.DEVELOPER_NAME || '';
+      document.getElementById('setYear').value = s.ACADEMIC_YEAR || '2569';
+      document.getElementById('setSem').value = s.SEMESTER || '2';
+      document.getElementById('setLogoUrl').value = s.LOGO_URL_RAW || s.LOGO_URL || '';
+      document.getElementById('setContact').value = s.CONTACT_INFO || '';
+      document.getElementById('setInitScore').value = s.INITIAL_SCORE || 100;
+      document.getElementById('setWarnScore').value = s.PASS_SCORE_WARNING || 70;
+      document.getElementById('setCritScore').value = s.PASS_SCORE_CRITICAL || 50;
+      document.getElementById('setShowNames').value = s.PUBLIC_SHOW_STUDENT_NAMES ? 'TRUE' : 'FALSE';
+      setColorPair('setColPrimary', 'setColPrimaryTxt', s.PRIMARY_COLOR || '#5D3A1A');
+      setColorPair('setColDark', 'setColDarkTxt', s.PRIMARY_DARK || '#3B230E');
+      setColorPair('setColSec', 'setColSecTxt', s.SECONDARY_COLOR || '#F5B800');
+      setColorPair('setColAccent', 'setColAccentTxt', s.ACCENT_COLOR || '#C98A00');
+      setColorPair('setColBg', 'setColBgTxt', s.BG_COLOR || '#FFFBF0');
+    }
+
+    function applyKswDefaultColors() {
+      setColorPair('setColPrimary', 'setColPrimaryTxt', '#5D3A1A');
+      setColorPair('setColDark', 'setColDarkTxt', '#3B230E');
+      setColorPair('setColSec', 'setColSecTxt', '#F5B800');
+      setColorPair('setColAccent', 'setColAccentTxt', '#C98A00');
+      setColorPair('setColBg', 'setColBgTxt', '#FFFBF0');
+      toast('ตั้งค่าสีน้ำตาล-เหลืองเรียบร้อย กดบันทึกเพื่อใช้งานจริง');
+    }
+
+    async function submitSettings() {
+      const payload = {
+        SYSTEM_NAME: document.getElementById('setSystemName').value.trim(),
+        SCHOOL_NAME: document.getElementById('setSchoolName').value.trim(),
+        SUB_TITLE: document.getElementById('setSubTitle').value.trim(),
+        DEVELOPER_NAME: document.getElementById('setDevName').value.trim(),
+        ACADEMIC_YEAR: document.getElementById('setYear').value.trim(),
+        SEMESTER: document.getElementById('setSem').value,
+        LOGO_URL: document.getElementById('setLogoUrl').value.trim(),
+        CONTACT_INFO: document.getElementById('setContact').value.trim(),
+        INITIAL_SCORE: document.getElementById('setInitScore').value,
+        PASS_SCORE_WARNING: document.getElementById('setWarnScore').value,
+        PASS_SCORE_CRITICAL: document.getElementById('setCritScore').value,
+        PUBLIC_SHOW_STUDENT_NAMES: document.getElementById('setShowNames').value,
+        PRIMARY_COLOR: document.getElementById('setColPrimaryTxt').value.trim(),
+        PRIMARY_DARK: document.getElementById('setColDarkTxt').value.trim(),
+        SECONDARY_COLOR: document.getElementById('setColSecTxt').value.trim(),
+        ACCENT_COLOR: document.getElementById('setColAccentTxt').value.trim(),
+        BG_COLOR: document.getElementById('setColBgTxt').value.trim()
+      };
+      showLoader('กำลังบันทึกการตั้งค่า...');
+      try {
+        const updated = await runGas('saveSettings', STATE.token, payload);
+        STATE.settings = updated;
+        applyThemeSettings(updated);
+        toast('บันทึกการตั้งค่าและอัปเดตธีมเรียบร้อยแล้ว', 'ok');
+      } catch (err) {
+        toast(err.message, 'err');
+      } finally {
+        hideLoader();
+      }
+    }
+
+    // --- 4.6 Audit Logs ---
+    async function loadAuditLogs() {
+      try {
+        const rows = await runGas('getAuditLogs', STATE.token, 100);
+        document.getElementById('auditLogsBody').innerHTML = rows.length
+          ? rows.map(r => `<tr><td>${esc(r.Timestamp)}</td><td>${esc(r.ActorName)}</td><td><code>${esc(r.Action)}</code></td><td>${esc(r.Target)}</td><td>${esc(r.Details)}</td></tr>`).join('')
+          : '<tr><td colspan="5" class="empty-state">ยังไม่มีประวัติการใช้งาน</td></tr>';
+      } catch (err) {
+        toast(err.message, 'err');
+      }
+    }
+
+    async function refreshBootstrapLists() {
+      try {
+        const boot = await runGas('getPublicBootstrap');
+        STATE.classList = boot.classList || [];
+        STATE.gradeList = boot.gradeList || [];
+        populateFilters();
+      } catch (e) {}
+    }
+  </script>
+</body>
+</html>
