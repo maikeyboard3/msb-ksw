@@ -1,33 +1,819 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ระบบบันทึกพฤติกรรมนักเรียน - โรงเรียนโคกสะอาดวิทยาคม</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>ระบบบันทึกพฤติกรรมนักเรียน</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
+    :root {
+      --primary: #5D3A1A;
+      --primary-dark: #3B230E;
+      --secondary: #F5B800;
+      --accent: #C98A00;
+      --bg: #FFFBF0;
+      --surface: #FFFFFF;
+      --surface-soft: #FFF7DF;
+      --text: #2B1D12;
+      --muted: #6E5A49;
+      --border: #E8D9C0;
+      --success: #15803D;
+      --success-bg: #DCFCE7;
+      --danger: #B91C1C;
+      --danger-bg: #FEE2E2;
+      --warning: #B45309;
+      --warning-bg: #FEF3C7;
+      --info: #1D4ED8;
+      --info-bg: #DBEAFE;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(59, 35, 14, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    a { color: var(--primary); text-decoration: none; }
+    .hidden { display: none !important; }
+    .text-right { text-align: right; }
+    .text-center { text-align: center; }
+    .text-muted { color: var(--muted); }
+    .text-success { color: var(--success); font-weight: 600; }
+    .text-danger { color: var(--danger); font-weight: 600; }
+    .text-warning { color: var(--warning); font-weight: 600; }
+    .fw-bold { font-weight: 700; }
+    .mt-1 { margin-top: 6px; }
+    .mt-2 { margin-top: 12px; }
+    .mt-3 { margin-top: 18px; }
+    .mb-1 { margin-bottom: 6px; }
+    .mb-2 { margin-bottom: 12px; }
+    .mb-3 { margin-bottom: 18px; }
+
+    /* ===== LAYOUT & CARDS ===== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 18px 16px 40px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+      border-bottom: 2px solid var(--surface-soft);
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .flex { display: flex; align-items: center; }
+    .flex-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .flex-wrap { flex-wrap: wrap; }
+    .gap-sm { gap: 8px; }
+    .gap-md { gap: 14px; }
+
+    /* ===== KPI CARDS ===== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--secondary);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-card.kpi-primary { border-top-color: var(--primary); }
+    .kpi-card.kpi-success { border-top-color: var(--success); }
+    .kpi-card.kpi-danger { border-top-color: var(--danger); }
+    .kpi-card.kpi-warning { border-top-color: var(--warning); }
+
+    .kpi-label {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .kpi-val {
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 4px;
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* ===== BUTTONS & FORMS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-dark); }
+    .btn-secondary { background: var(--secondary); color: var(--primary-dark); }
+    .btn-secondary:hover:not(:disabled) { background: var(--accent); color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-success:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-danger:hover:not(:disabled) { filter: brightness(0.92); }
+    .btn-outline { background: var(--surface); color: var(--primary); border-color: var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); border-color: var(--accent); }
+    .btn-sm { padding: 5px 10px; font-size: 13px; border-radius: 6px; }
+    .btn-block { width: 100%; }
+
+    .form-group { margin-bottom: 12px; }
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+    }
+
+    .form-control {
       width: 100%;
-      height: 100%;
+      padding: 9px 12px;
+      border: 1px solid #D5C3A5;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+      background: #fff;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(245, 184, 0, 0.22);
+    }
+
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: flex-end;
+      background: var(--surface-soft);
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .filter-bar .form-group {
+      margin-bottom: 0;
+      min-width: 135px;
+      flex: 1 1 140px;
+    }
+
+    /* ===== TABLES & BADGES ===== */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+      background: #fff;
+    }
+
+    table.data-table th {
+      background: var(--primary);
+      color: #FFE999;
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 10px;
+      white-space: nowrap;
+    }
+
+    table.data-table td {
+      padding: 9px 10px;
+      border-top: 1px solid #EFE4D2;
+      vertical-align: middle;
+    }
+
+    table.data-table tbody tr:hover { background: #FFFDF6; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-EXCELLENT, .badge-ADD, .badge-ACTIVE { background: var(--success-bg); color: var(--success); }
+    .badge-NORMAL { background: var(--warning-bg); color: #92400E; }
+    .badge-WARNING { background: #FFEDD5; color: #9A3412; }
+    .badge-CRITICAL, .badge-DEDUCT { background: var(--danger-bg); color: var(--danger); }
+    .badge-VOIDED { background: #E5E7EB; color: #4B5563; text-decoration: line-through; }
+    .badge-role { background: var(--secondary); color: var(--primary-dark); }
+    .badge-info { background: var(--info-bg); color: var(--info); }
+
+    /* ===== LOGIN SCREEN ===== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      background: radial-gradient(circle at top, #FFF3C4 0%, var(--bg) 55%, #F7EBD5 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 450px;
+      background: var(--surface);
+      border-radius: 18px;
+      box-shadow: 0 14px 40px rgba(59, 35, 14, 0.14);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .login-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      padding: 26px 22px 22px;
+      text-align: center;
+      border-bottom: 5px solid var(--secondary);
+    }
+
+    .login-logo {
+      width: 74px;
+      height: 74px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 3px solid var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      color: var(--secondary);
       overflow: hidden;
     }
-    iframe {
+
+    .login-logo img {
       width: 100%;
       height: 100%;
+      object-fit: cover;
+      background: #fff;
+    }
+
+    .login-header h1 { font-size: 20px; font-weight: 700; margin-bottom: 4px; }
+    .login-header .school-name { font-size: 16px; color: var(--secondary); font-weight: 600; }
+    .login-header .sub-title { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+    .login-body { padding: 22px; }
+
+    .portal-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-soft);
+      padding: 5px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 18px;
+    }
+
+    .portal-tab {
       border: none;
-      display: block;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      transition: all 0.15s;
+    }
+
+    .portal-tab i { font-size: 16px; }
+    .portal-tab.active {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(93, 58, 26, 0.25);
+    }
+
+    .password-wrap { position: relative; }
+    .password-toggle {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 4px;
+    }
+
+    .alert-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .alert-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #FECACA; }
+    .alert-info { background: var(--surface-soft); color: var(--primary-dark); border: 1px solid var(--border); }
+
+    .demo-box {
+      margin-top: 16px;
+      background: #FFFDF5;
+      border: 1px dashed var(--accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .demo-box summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    /* ===== TOPBAR & NAVIGATION ===== */
+    .topbar {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-bottom: 4px solid var(--secondary);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.14);
+    }
+
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-box { display: flex; align-items: center; gap: 10px; }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.15);
+      border: 2px solid var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--secondary);
+      font-size: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .brand-logo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+    .brand-title { font-size: 16px; font-weight: 700; line-height: 1.2; }
+    .brand-sub { font-size: 12px; color: var(--secondary); }
+
+    .portal-switcher {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.22);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .portal-pill {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.82);
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .portal-pill.active {
+      background: var(--secondary);
+      color: var(--primary-dark);
+    }
+
+    .user-box { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .user-meta { text-align: right; line-height: 1.25; }
+    .user-name { font-size: 14px; font-weight: 600; }
+    .user-role { font-size: 11px; color: #FFE58F; }
+
+    .topbar-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .topbar-btn:hover { background: rgba(255, 255, 255, 0.22); }
+
+    /* External links & subnav */
+    .ext-links-bar {
+      background: #FFF6D6;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ext-links-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .ext-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary-dark);
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+
+    .ext-link-chip:hover { background: var(--secondary); border-color: var(--accent); }
+
+    .subnav {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(59, 35, 14, 0.04);
+    }
+
+    .subnav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+    }
+
+    .nav-btn {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+    }
+
+    .nav-btn:hover { background: var(--surface-soft); color: var(--primary); }
+    .nav-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    /* ===== CHARTS, PICKERS & ADMIN TABS ===== */
+    .chart-wrap { position: relative; height: 270px; width: 100%; }
+
+    .student-picker-list {
+      max-height: 310px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .student-picker-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      border-bottom: 1px solid #F3E9D8;
+      cursor: pointer;
+      gap: 10px;
+    }
+
+    .student-picker-item:hover { background: var(--surface-soft); }
+    .student-picker-item.selected { background: #FEF3C7; }
+
+    .selected-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--primary);
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .chip button {
+      border: none;
+      background: transparent;
+      color: var(--secondary);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .admin-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+
+    .admin-tab {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--primary);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .admin-tab.active {
+      background: var(--secondary);
+      color: var(--primary-dark);
+      border-color: var(--accent);
+    }
+
+    /* ===== STUDENT HERO CARD ===== */
+    .student-hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 20px;
+      border-bottom: 5px solid var(--secondary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .score-circle {
+      width: 104px;
+      height: 104px;
+      border-radius: 50%;
+      background: #fff;
+      border: 5px solid var(--secondary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      flex-shrink: 0;
+    }
+
+    .score-circle .num { font-size: 32px; font-weight: 700; line-height: 1; }
+    .score-circle .lbl { font-size: 11px; color: var(--muted); }
+
+    /* ===== MODALS, LOADING & TOAST ===== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(30, 18, 8, 0.58);
+      z-index: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-header {
+      background: var(--primary);
+      color: #fff;
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 3px solid var(--secondary);
+    }
+
+    .modal-header h3 { font-size: 16px; font-weight: 700; }
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    .modal-body { padding: 18px; overflow-y: auto; }
+    .modal-footer {
+      padding: 12px 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      background: #FFFDF8;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(255, 251, 240, 0.8);
+      z-index: 1200;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      backdrop-filter: blur(2px);
+    }
+
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .toast-container {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 1300;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 360px;
+    }
+
+    .toast {
+      background: var(--primary-dark);
+      color: #fff;
+      padding: 11px 15px;
+      border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border-left: 5px solid var(--secondary);
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast.toast-success { border-left-color: #22C55E; }
+    .toast.toast-error { background: #7F1D1D; border-left-color: #FCA5A5; }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+
+    .app-footer {
+      text-align: center;
+      padding: 16px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner { justify-content: center; }
+      .user-meta { text-align: center; }
+      .kpi-val { font-size: 24px; }
     }
   </style>
 </head>
 <body>
-  <iframe
-    src="https://script.google.com/macros/s/AKfycbye0-UZyNrINOtM-MnPwH4DorTC1DqZJAp3fcvg7c-koB2_EFe1WTpiHjOnpYFXUZFS/exec"
-    allow="camera; microphone; geolocation"
-    allowfullscreen>
-  </iframe>
-</body>
-</html>
   <!-- Loading Overlay -->
   <div id="loadingOverlay" class="loading-overlay hidden">
     <div class="spinner"></div>
@@ -118,6 +904,10 @@
         </div>
 
         <div class="user-box">
+          <button type="button" id="liveSyncBadge" class="topbar-btn" onclick="checkLiveSyncNow(true)" title="คลิกเพื่อตรวจสอบและอัปเดตข้อมูลล่าสุดทันที">
+            <span id="liveSyncDot" style="width:8px;height:8px;border-radius:50%;background:#22C55E;display:inline-block;"></span>
+            <span id="liveSyncLabel" style="font-size:12px;">ซิงค์อัตโนมัติ</span>
+          </button>
           <div class="user-meta">
             <div id="topUserName" class="user-name">-</div>
             <div id="topUserRole" class="user-role">-</div>
@@ -933,15 +1723,25 @@
           </div>
         </div>
 
-        <!-- Admin Tab 3: External Sync -->
+        <!-- Admin Tab 3: External Sync & Linked Sheet -->
         <div id="adminTabSync" class="card hidden">
           <div class="card-header">
-            <div class="card-title"><i class="fa-solid fa-cloud-arrow-down"></i> ซิงค์รายชื่อนักเรียนจาก Google Sheet ภายนอก</div>
+            <div class="card-title"><i class="fa-solid fa-cloud-arrow-down"></i> ลิงก์ข้อมูล Google Sheet & ซิงค์อัตโนมัติแบบพื้นหลัง</div>
+            <div class="flex gap-sm flex-wrap">
+              <button type="button" id="btnOpenMainSheet" class="btn btn-outline btn-sm" onclick="openMainDatabaseSheet()">
+                <i class="fa-solid fa-table"></i> เปิดชีตฐานข้อมูลหลัก
+              </button>
+              <button type="button" id="btnOpenLinkedSheet" class="btn btn-secondary btn-sm hidden" onclick="openLinkedExternalSheet()">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> เปิดชีตที่ลิงก์อยู่
+              </button>
+            </div>
           </div>
-          <div class="alert-box alert-info">
+
+          <div id="linkedSheetStatusBanner" class="alert-box alert-info">
             <i class="fa-solid fa-circle-info"></i>
-            <div>ไฟล์ต้นทางต้องแชร์สิทธิ์ให้บัญชีที่ Deploy สคริปต์เปิดอ่านได้ และควรมีหัวตารางภาษาไทย/อังกฤษ เช่น <code>รหัสนักเรียน</code>, <code>ชื่อ-สกุล</code> (หรือ <code>ชื่อ</code>/<code>นามสกุล</code>), <code>ชั้น</code>, <code>ห้อง</code> หรือ <code>ชั้น/ห้อง</code>, <code>เลขที่</code></div>
+            <div>กำลังตรวจสอบสถานะการลิงก์ Google Sheet...</div>
           </div>
+
           <div class="grid-3">
             <div class="form-group" style="grid-column: span 2;">
               <label class="form-label" for="syncSheetUrl">ลิงก์ URL หรือ Spreadsheet ID ของ Google Sheet ต้นทาง</label>
@@ -952,16 +1752,45 @@
               <input type="text" id="syncSheetTab" class="form-control" placeholder="Sheet1" value="Sheet1">
             </div>
           </div>
+
+          <div class="grid-3 mb-2">
+            <div class="form-group">
+              <label class="form-label" for="syncMode">โหมดการซิงค์รายชื่อ</label>
+              <select id="syncMode" class="form-control">
+                <option value="MERGE">MERGE — เพิ่ม/อัปเดตเฉพาะที่มีในต้นทาง</option>
+                <option value="REPLACE_SYNC">REPLACE_SYNC — คนที่หายจากต้นทางเปลี่ยนเป็น "ย้าย"</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="syncAutoInterval">รอบการซิงค์พื้นหลังอัตโนมัติ</label>
+              <select id="syncAutoInterval" class="form-control">
+                <option value="5">ทุก 5 นาที</option>
+                <option value="10" selected>ทุก 10 นาที</option>
+                <option value="15">ทุก 15 นาที</option>
+                <option value="30">ทุก 30 นาที</option>
+                <option value="60">ทุก 1 ชั่วโมง</option>
+              </select>
+            </div>
+            <div class="form-group" style="display:flex;align-items:flex-end;padding-bottom:6px;">
+              <label style="cursor:pointer;font-size:14px;font-weight:600;color:var(--primary);display:flex;align-items:center;gap:8px;">
+                <input type="checkbox" id="syncAutoEnabled" style="width:18px;height:18px;">
+                เปิดซิงค์พื้นหลังอัตโนมัติ
+              </label>
+            </div>
+          </div>
+
           <div class="flex gap-sm flex-wrap align-center mb-3">
-            <select id="syncMode" class="form-control" style="max-width:340px;">
-              <option value="MERGE">MERGE — เพิ่ม/อัปเดตเฉพาะที่มีในต้นทาง (ไม่เปลี่ยนสถานะคนอื่น)</option>
-              <option value="REPLACE_SYNC">REPLACE_SYNC — คนที่หายจากต้นทางเปลี่ยนสถานะเป็น "ย้าย"</option>
-            </select>
+            <button type="button" class="btn btn-primary" onclick="handleSaveLinkedSheet(true)">
+              <i class="fa-solid fa-link"></i> บันทึกลิงก์และซิงค์ทันที
+            </button>
+            <button type="button" class="btn btn-outline" onclick="handleSaveLinkedSheet(false)">
+              <i class="fa-solid fa-floppy-disk"></i> บันทึกเฉพาะตั้งค่าลิงก์
+            </button>
             <button type="button" class="btn btn-outline" onclick="handlePreviewSync()">
               <i class="fa-solid fa-eye"></i> ตรวจสอบตัวอย่างก่อนซิงค์
             </button>
             <button type="button" class="btn btn-success" onclick="handleRunSync()">
-              <i class="fa-solid fa-arrows-rotate"></i> เริ่มซิงค์ข้อมูลทันที
+              <i class="fa-solid fa-arrows-rotate"></i> ซิงค์ด้วยตนเองตอนนี้
             </button>
           </div>
           <div id="syncResultBox" class="hidden"></div>
@@ -2043,9 +2872,11 @@ let teacherDropdownLoaded = false;
       else if (state.user.role === 'EXECUTIVE') startPortal = 'EXECUTIVE';
       else if (!isAdminUser()) startPortal = 'TEACHER';
       switchPortal(startPortal, true);
+      startLiveBackgroundSync();
     }
 
     function forceResetToLogin(reasonMsg) {
+      stopLiveBackgroundSync();
       state.token = '';
       state.user = null;
       state.overview = null;
@@ -3646,6 +4477,7 @@ let teacherDropdownLoaded = false;
       if (state.settings.EXTERNAL_STUDENT_SHEET_NAME) {
         $('syncSheetTab').value = state.settings.EXTERNAL_STUDENT_SHEET_NAME;
       }
+      loadLinkedSheetConfig();
     }
 
     async function handlePreviewSync() {
@@ -4099,6 +4931,332 @@ let teacherDropdownLoaded = false;
       }
     });
 
+/* =====================================================================
+     * LINKED SHEET CONTROLS (ADMIN) & BACKGROUND LIVE SYNC (ALL ROLES)
+     * ===================================================================== */
+    const LIVE_SYNC_INTERVAL_MS = 20000; // ตรวจข้อมูลใหม่พื้นหลังทุก 20 วินาที
+    let liveSyncTimer = null;
+    let liveSyncBusy = false;
+    let lastSyncSignature = '';
+    let pendingSyncRefresh = false;
+    let linkedSheetInfo = null;
+
+    function updateLiveSyncBadge(status, timeText) {
+      const dot = $('liveSyncDot');
+      const label = $('liveSyncLabel');
+      if (!dot || !label) return;
+      if (status === 'syncing') {
+        dot.style.background = '#F5B800';
+        label.textContent = 'กำลังอัปเดต...';
+      } else if (status === 'error') {
+        dot.style.background = '#EF4444';
+        label.textContent = 'รอเชื่อมต่อใหม่';
+      } else {
+        dot.style.background = '#22C55E';
+        label.textContent = timeText ? ('อัปเดต ' + timeText) : 'ซิงค์อัตโนมัติ';
+      }
+    }
+
+    function startLiveBackgroundSync() {
+      stopLiveBackgroundSync();
+      if (!state.token) return;
+      lastSyncSignature = '';
+      pendingSyncRefresh = false;
+      updateLiveSyncBadge('ok', '');
+      checkLiveSyncNow(false);
+      liveSyncTimer = setInterval(function () {
+        if (document.visibilityState === 'visible') {
+          checkLiveSyncNow(false);
+        }
+      }, LIVE_SYNC_INTERVAL_MS);
+    }
+
+    function stopLiveBackgroundSync() {
+      if (liveSyncTimer) {
+        clearInterval(liveSyncTimer);
+        liveSyncTimer = null;
+      }
+      liveSyncBusy = false;
+      lastSyncSignature = '';
+      pendingSyncRefresh = false;
+    }
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.visibilityState === 'visible' && state.token) {
+        checkLiveSyncNow(false);
+      }
+    });
+
+    function hasOpenModalOrBusyForm_() {
+      if (document.querySelector('.modal-backdrop:not(.hidden)')) return true;
+      const activeEl = document.activeElement;
+      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'TEXTAREA' || activeEl.tagName === 'SELECT')) {
+        if (state.currentView === 'viewAdmin' && state.adminActiveTab === 'settings') return true;
+      }
+      return false;
+    }
+
+    async function checkLiveSyncNow(isManual) {
+      if (!state.token || liveSyncBusy) return;
+      liveSyncBusy = true;
+      if (isManual) updateLiveSyncBadge('syncing');
+
+      try {
+        const res = await callServer('getLiveSyncSignature', state.token);
+        if (!res || !res.signature) return;
+
+        // รอบแรกเก็บลายเซ็นตั้งต้นไว้เปรียบเทียบ
+        if (!lastSyncSignature) {
+          lastSyncSignature = res.signature;
+          updateLiveSyncBadge('ok', res.serverTime);
+          if (isManual) {
+            await refreshActiveViewSilently();
+            toast('ข้อมูลเป็นเวอร์ชันล่าสุดแล้ว', 'success');
+          }
+          return;
+        }
+
+        const changed = res.signature !== lastSyncSignature;
+        if (changed || pendingSyncRefresh || isManual) {
+          lastSyncSignature = res.signature;
+          if (!isManual && hasOpenModalOrBusyForm_()) {
+            // เลื่อนการรีเฟรชไปทำทันทีที่ปิด Modal เพื่อไม่ให้ทับข้อมูลที่กำลังกรอก
+            pendingSyncRefresh = true;
+            updateLiveSyncBadge('ok', res.serverTime);
+            return;
+          }
+          pendingSyncRefresh = false;
+          updateLiveSyncBadge('syncing');
+          await refreshActiveViewSilently();
+          updateLiveSyncBadge('ok', res.serverTime);
+          if (changed) {
+            toast('อัปเดตข้อมูลล่าสุดจากระบบเรียบร้อยแล้ว');
+          } else if (isManual) {
+            toast('ซิงค์ข้อมูลล่าสุดเรียบร้อยแล้ว', 'success');
+          }
+        } else {
+          updateLiveSyncBadge('ok', res.serverTime);
+        }
+      } catch (err) {
+        updateLiveSyncBadge('error');
+        if (isManual) toast(err.message, 'error');
+      } finally {
+        liveSyncBusy = false;
+      }
+    }
+
+    async function refreshActiveViewSilently() {
+      if (!state.token) return;
+
+      // 1. อัปเดต Metadata กลาง (ธีม, ปีการศึกษา, ห้องเรียน, เกณฑ์คะแนน, เมนูลิงก์)
+      try {
+        const [bs, links] = await Promise.all([
+          callServer('getPortalBootstrap', state.token),
+          callServer('getMenuLinks', state.token, false).catch(() => null)
+        ]);
+        if (bs) {
+          if (bs.settings) applyBranding(bs.settings);
+          if (bs.classList) state.classList = bs.classList;
+          if (bs.gradeList) state.gradeList = bs.gradeList;
+          if (bs.behaviorRules) state.behaviorRules = bs.behaviorRules;
+          populateGlobalDropdowns();
+        }
+        if (Array.isArray(links)) {
+          state.menuLinks = links;
+          renderExternalLinks();
+        }
+      } catch (e) {}
+
+      // 2. อัปเดตเฉพาะหน้าจอที่ผู้ใช้งานฝ่ายนั้นกำลังเปิดอยู่ (ไม่ขึ้น Loading Overlay)
+      try {
+        if (state.currentView === 'viewDashboard') {
+          const scope = $('dashScope').value;
+          const data = await callServer('getOverviewDashboard', {
+            scope: scope,
+            grade: scope === 'GRADE' ? $('dashGrade').value : '',
+            classRoom: scope === 'CLASS' ? $('dashClass').value : '',
+            academicYear: $('dashYear').value.trim(),
+            semester: $('dashSemester').value,
+            dateFrom: $('dashDateFrom').value,
+            dateTo: $('dashDateTo').value
+          }, state.token);
+          if (data) {
+            state.overview = data;
+            renderDashboard(data);
+          }
+        } else if (state.currentView === 'viewRecord') {
+          const list = await callServer('searchStudents', state.token, {
+            classRoom: $('recFilterClass').value || 'ALL',
+            keyword: ($('recFilterKeyword').value || '').trim(),
+            status: 'กำลังศึกษา',
+            academicYear: $('recYear').value.trim() || state.settings.ACADEMIC_YEAR,
+            semester: $('recSemester').value || state.settings.SEMESTER
+          });
+          state.pickerStudents = list || [];
+          renderRecordStudentPicker();
+        } else if (state.currentView === 'viewStudents') {
+          const list = await callServer('searchStudents', state.token, {
+            keyword: ($('stuSearchKeyword').value || '').trim(),
+            grade: $('stuSearchGrade').value || 'ALL',
+            classRoom: $('stuSearchClass').value || 'ALL',
+            status: $('stuSearchStatus').value || 'กำลังศึกษา',
+            academicYear: $('stuSearchYear').value.trim(),
+            semester: $('stuSearchSemester').value
+          });
+          renderStudentsDirectory(list || []);
+        } else if (state.currentView === 'viewLogs') {
+          const list = await callServer('getBehaviorLogs', state.token, {
+            keyword: ($('logFilterKeyword').value || '').trim(),
+            classRoom: $('logFilterClass').value || 'ALL',
+            type: $('logFilterType').value || 'ALL',
+            status: $('logFilterStatus').value || 'ACTIVE',
+            academicYear: $('logFilterYear').value.trim(),
+            semester: $('logFilterSemester').value,
+            dateFrom: $('logFilterFrom').value,
+            dateTo: $('logFilterTo').value,
+            limit: parseInt($('logFilterLimit').value, 10) || 200
+          });
+          renderLogsHistory(list || []);
+        } else if (state.currentView === 'viewRules') {
+          renderRulesView();
+        } else if (state.currentView === 'viewStudentPortal') {
+          const res = await callServer(
+            'getMyStudentDashboard',
+            state.token,
+            $('stuHeroYear').value.trim(),
+            $('stuHeroSemester').value
+          );
+          if (res && res.profile) {
+            if (res.behaviorRules) state.behaviorRules = res.behaviorRules;
+            state.studentProfile = res.profile;
+            renderStudentPortal(res.profile);
+          }
+        } else if (state.currentView === 'viewAdmin') {
+          if (state.adminActiveTab === 'teachers') {
+            state.adminTeachers = (await callServer('getTeachersList', state.token)) || [];
+            renderAdminTeachers();
+          } else if (state.adminActiveTab === 'students') {
+            state.adminStudents = (await callServer('searchStudents', state.token, {
+              keyword: ($('admStuKeyword').value || '').trim(),
+              classRoom: $('admStuClass').value || 'ALL',
+              status: $('admStuStatus').value || 'ALL',
+              academicYear: state.settings.ACADEMIC_YEAR,
+              semester: state.settings.SEMESTER
+            })) || [];
+            renderAdminStudents();
+          } else if (state.adminActiveTab === 'rules') {
+            state.adminRules = (await callServer('getBehaviorRules', true, state.token)) || [];
+            state.behaviorRules = state.adminRules.filter(r => r.Active);
+            renderAdminRules();
+          } else if (state.adminActiveTab === 'links') {
+            state.adminLinks = (await callServer('getMenuLinks', state.token, true)) || [];
+            renderAdminLinks();
+          } else if (state.adminActiveTab === 'sync') {
+            await loadLinkedSheetConfig(true);
+          }
+        }
+      } catch (e) {}
+    }
+
+    // เมื่อปิด Modal แล้วมีข้อมูลรอซิงค์ ให้รีเฟรชทันที
+    const _origCloseModal = closeModal;
+    closeModal = function (id) {
+      _origCloseModal(id);
+      if (pendingSyncRefresh && !hasOpenModalOrBusyForm_()) {
+        pendingSyncRefresh = false;
+        refreshActiveViewSilently();
+      }
+    };
+
+    async function loadLinkedSheetConfig(isSilent) {
+      if (!isAdminUser()) return;
+      try {
+        const cfg = await callServer('getLinkedSheetConfig', state.token);
+        if (!cfg) return;
+        linkedSheetInfo = cfg;
+
+        if (!isSilent || !$('syncSheetUrl').value) {
+          if (cfg.externalUrl) $('syncSheetUrl').value = cfg.externalUrl;
+          if (cfg.externalTabName) $('syncSheetTab').value = cfg.externalTabName;
+          if (cfg.syncMode) $('syncMode').value = cfg.syncMode;
+          if (cfg.intervalMinutes) $('syncAutoInterval').value = String(cfg.intervalMinutes);
+          $('syncAutoEnabled').checked = Boolean(cfg.autoSyncEnabled);
+        }
+
+        const openExtBtn = $('btnOpenLinkedSheet');
+        if (openExtBtn) openExtBtn.classList.toggle('hidden', !safeUrl(cfg.externalUrl));
+
+        const banner = $('linkedSheetStatusBanner');
+        if (banner) {
+          const statusBadge = cfg.autoSyncEnabled
+            ? `<span class="badge badge-ACTIVE">ซิงค์พื้นหลังอัตโนมัติ: เปิด (ทุก ${cfg.intervalMinutes} นาที)</span>`
+            : `<span class="badge badge-VOIDED">ซิงค์พื้นหลังอัตโนมัติ: ปิด</span>`;
+          const lastLine = cfg.lastSyncAt
+            ? `<div class="mt-1"><b>ซิงค์ล่าสุด:</b> ${escHtml(cfg.lastSyncAt)} — ${escHtml(cfg.lastSyncSummary || '-')}</div>`
+            : `<div class="mt-1 text-muted">ยังไม่เคยรันการซิงค์อัตโนมัติ (การแก้ข้อมูลในชีตฐานข้อมูลหลักจะอัปเดตให้ทุกฝ่ายอัตโนมัติภายใน 20 วินาทีอยู่แล้ว)</div>`;
+          banner.innerHTML = `
+            <i class="fa-solid fa-link"></i>
+            <div>
+              <div><b>ฐานข้อมูลหลัก:</b> ${escHtml(cfg.mainSheetName || 'Google Sheet')} ${statusBadge}</div>
+              ${lastLine}
+            </div>`;
+        }
+      } catch (err) {
+        if (!isSilent) toast(err.message, 'error');
+      }
+    }
+
+    async function handleSaveLinkedSheet(runNow) {
+      const payload = {
+        externalUrl: $('syncSheetUrl').value.trim(),
+        externalTabName: $('syncSheetTab').value.trim() || 'Sheet1',
+        syncMode: $('syncMode').value,
+        autoSyncEnabled: $('syncAutoEnabled').checked,
+        intervalMinutes: parseInt($('syncAutoInterval').value, 10) || 10,
+        runNow: Boolean(runNow)
+      };
+
+      if (payload.autoSyncEnabled && !payload.externalUrl) {
+        toast('กรุณากรอก URL หรือ Spreadsheet ID ของ Google Sheet ก่อนเปิดซิงค์อัตโนมัติ', 'error');
+        return;
+      }
+
+      showLoading(runNow ? 'กำลังบันทึกลิงก์และซิงค์ข้อมูล...' : 'กำลังบันทึกการตั้งค่าลิงก์...');
+      try {
+        const cfg = await callServer('saveLinkedSheetConfig', state.token, payload);
+        linkedSheetInfo = cfg;
+        await loadLinkedSheetConfig(false);
+        await refreshBootstrapMeta();
+        if (runNow && cfg && cfg.syncReport) {
+          toast(`ผุกลิงก์และซิงค์สำเร็จ (เพิ่ม ${cfg.syncReport.added}, อัปเดต ${cfg.syncReport.updated})`, 'success');
+        } else {
+          toast('บันทึกการลิงก์ Google Sheet เรียบร้อยแล้ว', 'success');
+        }
+      } catch (err) {
+        toast(err.message, 'error');
+      } finally {
+        hideLoading();
+      }
+    }
+
+    function openMainDatabaseSheet() {
+      const url = linkedSheetInfo && safeUrl(linkedSheetInfo.mainSheetUrl);
+      if (!url) {
+        toast('ไม่พบลิงก์ชีตฐานข้อมูลหลัก กรุณาลองรีเฟรชแท็บนี้อีกครั้ง', 'error');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function openLinkedExternalSheet() {
+      const url = safeUrl($('syncSheetUrl').value.trim()) || (linkedSheetInfo && safeUrl(linkedSheetInfo.externalUrl));
+      if (!url) {
+        toast('ยังไม่ได้ระบุ URL ของ Google Sheet ที่จะเปิด', 'error');
+        return;
+      }
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+    
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', initApp);
     } else {
