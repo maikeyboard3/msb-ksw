@@ -196,7 +196,7 @@
         </button>
       </form>
 
-      <p id="loginDevFooter" class="text-center text-[11px] text-stone-400 mt-4">พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม</p>
+          <p id="loginDevFooter" class="text-center text-[11px] text-stone-400 mt-4">พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม</p>
     </div>
   </div>
 
@@ -1452,13 +1452,7 @@
       }
     }
 
-    function fillDemo(role, user, pass) {
-      selectLoginRole(role);
-      document.getElementById('loginUsername').value = user;
-      document.getElementById('loginPassword').value = pass;
-    }
-
-    function handleLogin(e) {
+      function handleLogin(e) {
       e.preventDefault();
       const username = document.getElementById('loginUsername').value.trim();
       const role = APP_STATE.selectedLoginRole;
