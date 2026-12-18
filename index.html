@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 
   <style>
     :root {
@@ -995,36 +996,112 @@
     </div>
   </div>
 
-  <!-- Modal 4: นำเข้ารายชื่อนักเรียนจาก Google Sheet -->
+  <!-- Modal 4: นำเข้ารายชื่อนักเรียน (รองรับไฟล์ Excel .xlsx/.csv และ Google Sheet) -->
   <div id="importSheetModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
-    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
-      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
-        <h3 class="font-bold text-base"><i class="fa-solid fa-file-import mr-2 text-amber-300"></i>นำเข้า/ซิงค์รายชื่อนักเรียน</h3>
+    <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary max-h-[92vh] flex flex-col">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between flex-shrink-0">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-file-import mr-2 text-amber-300"></i>นำเข้ารายชื่อนักเรียน</h3>
         <button onclick="closeModal('importSheetModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
-      <form id="importSheetForm" onsubmit="handleImportSheet(event)" class="p-5 space-y-4">
-        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
-          <div class="font-bold"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> รูปแบบคอลัมน์ไฟล์นักเรียน (แถวที่ 2 เป็นต้นไป):</div>
-          <div class="grid grid-cols-2 gap-1 text-[11px]">
-            <span>• <b>A</b>: รหัสนักเรียน</span><span>• <b>B</b>: คำนำหน้า</span>
-            <span>• <b>C</b>: ชื่อจริง</span><span>• <b>D</b>: นามสกุล</span>
-            <span>• <b>E</b>: ระดับชั้น (ม.1)</span><span>• <b>F</b>: ห้อง (1)</span>
-            <span>• <b>G</b>: เลขที่</span><span>• <b>H</b>: รหัสผ่าน (เว้นได้)</span>
+
+      <div class="p-4 md:p-5 overflow-y-auto flex-1 space-y-4">
+        <!-- แท็บเลือกวิธีนำเข้า -->
+        <div class="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-amber-50 border border-amber-200">
+          <button type="button" id="tabBtnExcel" onclick="switchImportTab('excel')"
+            class="py-2 rounded-xl text-xs font-bold bg-theme-primary text-white shadow-sm transition">
+            <i class="fa-solid fa-file-excel mr-1"></i> อัปโหลดไฟล์ Excel (.xlsx / .csv)
+          </button>
+          <button type="button" id="tabBtnSheet" onclick="switchImportTab('sheet')"
+            class="py-2 rounded-xl text-xs font-bold text-stone-500 hover:text-theme-primary transition">
+            <i class="fa-solid fa-link mr-1"></i> ลิงก์ Google Sheet
+          </button>
+        </div>
+
+        <!-- เลือกระดับชั้นและห้อง (ใช้ร่วมกันเมื่อไฟล์ไม่มีคอลัมน์ชั้น/ห้อง) -->
+        <div class="p-3.5 rounded-2xl bg-amber-50/60 border border-amber-200">
+          <div class="text-xs font-bold text-theme-primary mb-2">
+            <i class="fa-solid fa-door-open text-amber-500 mr-1"></i> ระบุระดับชั้นและห้องเรียนของไฟล์นี้ (สำหรับไฟล์แบบ 3 คอลัมน์ของคุณครู)
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">ระดับชั้น *</label>
+              <select id="importGradeSelect" onchange="updateImportPreviewRoom()" class="cute-input text-sm py-2">
+                <option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option>
+                <option value="ม.4">ม.4</option><option value="ม.5">ม.5</option><option value="ม.6">ม.6</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold mb-1">ห้อง *</label>
+              <input type="text" id="importRoomInput" value="1" oninput="updateImportPreviewRoom()" placeholder="เช่น 1 หรือ 2" class="cute-input text-sm py-2">
+            </div>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ไฟล์ Google Sheet *</label>
-          <input type="text" id="importUrlInput" required placeholder="https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
+
+        <!-- แท็บที่ 1: อัปโหลดไฟล์ Excel จากเครื่อง -->
+        <div id="importPaneExcel" class="space-y-3">
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600">
+            <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>
+            รองรับไฟล์รายชื่อคุณครูแบบ <b>3 คอลัมน์</b> (<code>เลขที่ | เลขประจำตัว | ชื่อ - สกุล</code> แม้ผสานเซลล์หัวตาราง 5 แถว) และแบบ <b>8 คอลัมน์</b> พร้อมคงเลข <code>0</code> นำหน้ารหัสและแยกคำนำหน้าให้อัตโนมัติ
+          </div>
+
+          <label class="block border-2 border-dashed border-amber-400 hover:border-theme-primary bg-amber-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
+            <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-500 mb-2 block"></i>
+            <span class="text-sm font-bold text-theme-primary block">คลิกเลือกไฟล์ .xlsx, .xls หรือ .csv</span>
+            <span class="text-[11px] text-stone-500">เลือกได้จากทั้งคอมพิวเตอร์และมือถือ</span>
+            <input type="file" id="importExcelFile" accept=".xlsx,.xls,.csv" onchange="handleExcelFileSelect(event)" class="hidden">
+          </label>
+
+          <!-- ตารางตัวอย่างตรวจสอบรายชื่อก่อนนำเข้า -->
+          <div id="importPreviewBox" class="hidden space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-emerald-700"><i class="fa-solid fa-list-check mr-1"></i>ตรวจสอบข้อมูลก่อนบันทึก (<span id="importPreviewCount">0</span> คน)</span>
+              <button type="button" onclick="clearExcelPreview()" class="text-rose-600 underline text-[11px]">ล้างไฟล์</button>
+            </div>
+            <div class="overflow-auto max-h-56 rounded-2xl border border-stone-200">
+              <table class="w-full text-[11px] text-left">
+                <thead class="bg-amber-50 text-theme-primary sticky top-0">
+                  <tr>
+                    <th class="py-2 px-2 text-center">เลขที่</th>
+                    <th class="py-2 px-2">รหัส</th>
+                    <th class="py-2 px-2">คำนำหน้า</th>
+                    <th class="py-2 px-2">ชื่อ</th>
+                    <th class="py-2 px-2">นามสกุล</th>
+                    <th class="py-2 px-2 text-center">ห้อง</th>
+                  </tr>
+                </thead>
+                <tbody id="importPreviewBody" class="divide-y divide-stone-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('importSheetModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+            <button type="button" id="btnConfirmExcelImport" disabled onclick="handleConfirmExcelImport()"
+              class="flex-1 btn-theme py-2.5 text-sm disabled:opacity-40 disabled:cursor-not-allowed">
+              <i class="fa-solid fa-floppy-disk mr-1"></i> ยืนยันนำเข้ารายชื่อนักเรียน
+            </button>
+          </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างใช้ชีตแรก)</label>
-          <input type="text" id="importSheetNameInput" class="cute-input text-sm">
-        </div>
-        <div class="flex gap-2">
-          <button type="button" onclick="closeModal('importSheetModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
-          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">เชื่อมต่อและนำเข้า</button>
-        </div>
-      </form>
+
+        <!-- แท็บที่ 2: วางลิงก์ Google Sheet -->
+        <form id="importSheetForm" onsubmit="handleImportSheet(event)" class="hidden space-y-3">
+          <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600">
+            รองรับทั้งลิงก์ไฟล์คุณครู <b>3 คอลัมน์</b> (<code>เลขที่ | เลขประจำตัว | ชื่อ - สกุล</code>) และไฟล์มาตรฐาน <b>8 คอลัมน์</b> (อย่าลืมแชร์สิทธิ์ไฟล์ให้บัญชี Google ที่สร้างระบบนี้เข้าถึงได้)
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ไฟล์ Google Sheet *</label>
+            <input type="text" id="importUrlInput" required placeholder="https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างใช้ชีตแรก)</label>
+            <input type="text" id="importSheetNameInput" placeholder="เช่น Sheet1" class="cute-input text-sm">
+          </div>
+          <div class="flex gap-2 pt-1">
+            <button type="button" onclick="closeModal('importSheetModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+            <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">เชื่อมต่อและนำเข้า</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -2212,10 +2289,204 @@
         .addSingleStudent(stu);
     }
 
+    let PENDING_IMPORT_STUDENTS = [];
+
+    function switchImportTab(tab) {
+      const isExcel = tab === 'excel';
+      document.getElementById('importPaneExcel').classList.toggle('hidden', !isExcel);
+      document.getElementById('importSheetForm').classList.toggle('hidden', isExcel);
+      document.getElementById('tabBtnExcel').className = isExcel
+        ? 'py-2 rounded-xl text-xs font-bold bg-theme-primary text-white shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-bold text-stone-500 hover:text-theme-primary transition';
+      document.getElementById('tabBtnSheet').className = !isExcel
+        ? 'py-2 rounded-xl text-xs font-bold bg-theme-primary text-white shadow-sm transition'
+        : 'py-2 rounded-xl text-xs font-bold text-stone-500 hover:text-theme-primary transition';
+    }
+
+    function parseThaiFullNameJS(rawName) {
+      const cleaned = String(rawName || '').replace(/\s+/g, ' ').trim();
+      const rules = [
+        ['เด็กชาย', 'ด.ช.'], ['เด็กหญิง', 'ด.ญ.'], ['นางสาว', 'น.ส.'],
+        ['ด.ช.', 'ด.ช.'], ['ด.ญ.', 'ด.ญ.'], ['น.ส.', 'น.ส.'], ['นาย', 'นาย'], ['นาง', 'นาง']
+      ];
+      let prefix = '';
+      let rest = cleaned;
+      for (const [pat, std] of rules) {
+        if (cleaned.startsWith(pat)) {
+          prefix = std;
+          rest = cleaned.slice(pat.length).trim();
+          break;
+        }
+      }
+      const parts = rest ? rest.split(' ') : [];
+      return { prefix, firstName: parts[0] || '', lastName: parts.slice(1).join(' ') || '' };
+    }
+
+    function parseStudentRowsJS(rows, defaultGrade, defaultRoom) {
+      let mode = '', headerIdx = -1;
+      let colNo = -1, colId = -1, colFull = -1;
+      let colPrefix = -1, colFirst = -1, colLast = -1, colGrade = -1, colRoom = -1, colPass = -1;
+
+      const scanLimit = Math.min(rows.length, 15);
+      for (let r = 0; r < scanLimit; r++) {
+        const norm = (rows[r] || []).map(c => String(c || '').replace(/[\s\-_]/g, ''));
+        const idxId = norm.findIndex(h => h.includes('เลขประจำตัว') || h.includes('รหัสนักเรียน') || h.includes('รหัสประจำตัว'));
+        const idxLast = norm.findIndex(h => h.includes('นามสกุล') || (h.includes('สกุล') && !h.includes('ชื่อ')));
+        const idxFull = norm.findIndex(h => h.includes('ชื่อ') && h.includes('สกุล'));
+        const idxFirst = norm.findIndex(h => h.includes('ชื่อ') && !h.includes('สกุล'));
+
+        if (idxId !== -1 && idxLast !== -1) {
+          mode = 'standard'; headerIdx = r; colId = idxId;
+          colPrefix = norm.findIndex(h => h.includes('คำนำหน้า'));
+          colFirst = idxFirst; colLast = idxLast;
+          colGrade = norm.findIndex(h => h.includes('ระดับชั้น') || h === 'ชั้น');
+          colRoom = norm.findIndex(h => h.includes('ห้อง'));
+          colNo = norm.findIndex(h => h.includes('เลขที่'));
+          colPass = norm.findIndex(h => h.includes('รหัสผ่าน'));
+          break;
+        } else if (idxId !== -1 && idxFull !== -1) {
+          mode = 'teacher'; headerIdx = r;
+          colNo = norm.findIndex(h => h.includes('เลขที่'));
+          colId = idxId; colFull = idxFull;
+          break;
+        }
+      }
+
+      if (!mode) {
+        mode = (rows[0] && rows[0].length >= 6) ? 'standard' : 'teacher';
+        headerIdx = 0;
+        if (mode === 'standard') { colId = 0; colPrefix = 1; colFirst = 2; colLast = 3; colGrade = 4; colRoom = 5; colNo = 6; colPass = 7; }
+        else { colNo = 0; colId = 1; colFull = 2; }
+      }
+
+      const list = [];
+      for (let i = headerIdx + 1; i < rows.length; i++) {
+        const r = rows[i] || [];
+        const studentId = String(r[colId] || '').trim();
+        if (!studentId || !/\d/.test(studentId) || /(รวม|ชาย|หญิง)/.test(studentId)) continue;
+
+        if (mode === 'teacher') {
+          const fullRaw = String(r[colFull] || '').trim();
+          if (!fullRaw) continue;
+          const np = parseThaiFullNameJS(fullRaw);
+          if (!np.firstName) continue;
+          list.push({
+            fromTeacherFormat: true,
+            studentId, prefix: np.prefix, firstName: np.firstName, lastName: np.lastName,
+            grade: defaultGrade, room: defaultRoom,
+            number: colNo !== -1 ? (Number(r[colNo]) || list.length + 1) : list.length + 1,
+            password: studentId
+          });
+        } else {
+          const firstName = colFirst !== -1 ? String(r[colFirst] || '').trim() : '';
+          if (!firstName) continue;
+          const g = colGrade !== -1 ? String(r[colGrade] || '').trim() : '';
+          const rm = colRoom !== -1 ? String(r[colRoom] || '').trim() : '';
+          list.push({
+            fromTeacherFormat: false,
+            studentId,
+            prefix: colPrefix !== -1 ? String(r[colPrefix] || '').trim() : '',
+            firstName,
+            lastName: colLast !== -1 ? String(r[colLast] || '').trim() : '',
+            grade: g || defaultGrade,
+            room: rm || defaultRoom,
+            number: colNo !== -1 ? (Number(r[colNo]) || 0) : 0,
+            password: (colPass !== -1 && String(r[colPass] || '').trim()) ? String(r[colPass]).trim() : studentId
+          });
+        }
+      }
+      return list;
+    }
+
+    function handleExcelFileSelect(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (typeof XLSX === 'undefined') {
+        Swal.fire('โหลดไลบรารีไม่สำเร็จ', 'กรุณาตรวจสอบอินเทอร์เน็ตแล้วรีเฟรชหน้าเว็บ', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', codepage: 65001 });
+          const ws = wb.Sheets[wb.SheetNames[0]];
+          // raw: false เพื่อคงข้อความที่แสดงผล เช่น เลข 0 นำหน้ารหัสนักเรียน 02921
+          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+          const grade = document.getElementById('importGradeSelect').value;
+          const room = document.getElementById('importRoomInput').value.trim() || '1';
+          PENDING_IMPORT_STUDENTS = parseStudentRowsJS(rows, grade, room);
+
+          if (PENDING_IMPORT_STUDENTS.length === 0) {
+            Swal.fire('ไม่พบข้อมูลนักเรียน', 'ตรวจสอบว่าในไฟล์มีคอลัมน์ เลขประจำตัว และ ชื่อ - สกุล', 'warning');
+            clearExcelPreview();
+            return;
+          }
+          renderImportPreview();
+        } catch (err) {
+          Swal.fire('อ่านไฟล์ไม่สำเร็จ', err.message, 'error');
+          clearExcelPreview();
+        }
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
+    function updateImportPreviewRoom() {
+      const grade = document.getElementById('importGradeSelect').value;
+      const room = document.getElementById('importRoomInput').value.trim() || '1';
+      PENDING_IMPORT_STUDENTS.forEach(s => {
+        if (s.fromTeacherFormat) { s.grade = grade; s.room = room; }
+      });
+      if (PENDING_IMPORT_STUDENTS.length > 0) renderImportPreview();
+    }
+
+    function renderImportPreview() {
+      document.getElementById('importPreviewCount').textContent = PENDING_IMPORT_STUDENTS.length;
+      document.getElementById('importPreviewBody').innerHTML = PENDING_IMPORT_STUDENTS.map(s => `
+        <tr class="hover:bg-amber-50/40">
+          <td class="py-1.5 px-2 text-center">${s.number}</td>
+          <td class="py-1.5 px-2 font-mono font-semibold text-theme-primary">${escapeHtml(s.studentId)}</td>
+          <td class="py-1.5 px-2">${escapeHtml(s.prefix)}</td>
+          <td class="py-1.5 px-2 font-medium">${escapeHtml(s.firstName)}</td>
+          <td class="py-1.5 px-2">${escapeHtml(s.lastName)}</td>
+          <td class="py-1.5 px-2 text-center">${escapeHtml(s.grade)}/${escapeHtml(s.room)}</td>
+        </tr>
+      `).join('');
+      document.getElementById('importPreviewBox').classList.remove('hidden');
+      document.getElementById('btnConfirmExcelImport').disabled = false;
+    }
+
+    function clearExcelPreview() {
+      PENDING_IMPORT_STUDENTS = [];
+      document.getElementById('importExcelFile').value = '';
+      document.getElementById('importPreviewBox').classList.add('hidden');
+      document.getElementById('btnConfirmExcelImport').disabled = true;
+    }
+
+    function handleConfirmExcelImport() {
+      if (PENDING_IMPORT_STUDENTS.length === 0) return;
+      const payload = PENDING_IMPORT_STUDENTS.map(({ fromTeacherFormat, ...rest }) => rest);
+
+      showLoading(`กำลังนำเข้าข้อมูลนักเรียน ${payload.length} คน...`);
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('นำเข้าไม่สำเร็จ', res.message, 'error'); return; }
+          clearExcelPreview();
+          closeModal('importSheetModal');
+          Swal.fire('นำเข้าเรียบร้อย!', res.message, 'success');
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .importStudentsBatch(payload);
+    }
+
     function handleImportSheet(e) {
       e.preventDefault();
       const url = document.getElementById('importUrlInput').value.trim();
       const sheetName = document.getElementById('importSheetNameInput').value.trim();
+      const grade = document.getElementById('importGradeSelect').value;
+      const room = document.getElementById('importRoomInput').value.trim() || '1';
 
       showLoading('กำลังนำเข้าข้อมูลนักเรียน...');
       google.script.run
@@ -2227,7 +2498,7 @@
           refreshData(false, false);
         })
         .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
-        .importStudentsFromSheetUrl(url, sheetName);
+        .importStudentsFromSheetUrl(url, sheetName, grade, room);
     }
 
     // =========================================================================
