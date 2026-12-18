@@ -1325,6 +1325,23 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+// แจ้งเตือนมุมขวาบนแบบไม่ขวางการกดใช้งาน
+    const FastToast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1800,
+      timerProgressBar: true
+    });
+
+    let _silentRefreshTimer = null;
+    function scheduleSilentRefresh() {
+      clearTimeout(_silentRefreshTimer);
+      _silentRefreshTimer = setTimeout(() => {
+        refreshData(false, false); // ดึงคะแนนสรุปล่าสุดเงียบๆ โดยไม่ขึ้นจอดำ
+      }, 900);
+    }
+
     // =========================================================================
     // 1. ตั้งค่าธีม + ซิงค์อัตโนมัติ (Auto-Sync ทุก 30 วินาที)
     // =========================================================================
@@ -1597,47 +1614,84 @@
     // =========================================================================
     // 4. ดึงข้อมูล Dashboard (รองรับทั้งกดเองและซิงค์เงียบอัตโนมัติ)
     // =========================================================================
+    // ตัวช่วยแสดงผลข้อมูลลงหน้าจอ (ใช้ร่วมกันทั้งตอนดึงจากแคชและจาก Google Sheets)
+    function applyDashboardToUI_(res, u, isInitial, isSilent) {
+      APP_STATE.data = res;
+      applySettings(res.settings, !isSilent);
+      updateSyncTimestampUI(res.syncedAt);
+
+      if (u.role === 'Student') {
+        renderStudentPortal();
+        if (isInitial) switchView('view-student-home');
+      } else {
+        populateClassFilters();
+        renderDashboard();
+        if (!isSilent) renderRecordFormOptions();
+        renderStudentsList();
+        renderLogsTable();
+        if (u.role === 'Admin') renderUsersManagement();
+        if (isInitial) switchView('view-dashboard');
+      }
+    }
+
+    // ดึงข้อมูล Dashboard แบบ Stale-While-Revalidate (แสดงแคชทันที + ซิงค์ข้อมูลใหม่เบื้องหลัง)
     function refreshData(isInitial = false, isSilent = false) {
       const u = APP_STATE.currentUser;
       if (!u) return;
 
+      const cacheKey = `ksk_dash_cache_${u.role}_${u.id}`;
+      let loadedFromCache = false;
+
+      // 1. ตอนเปิดหน้าเว็บครั้งแรก ให้ดึงข้อมูลเดิมจาก sessionStorage มาแสดงทันที
+      if (isInitial) {
+        try {
+          const cachedStr = sessionStorage.getItem(cacheKey);
+          if (cachedStr) {
+            const cachedData = JSON.parse(cachedStr);
+            if (cachedData && cachedData.success) {
+              applyDashboardToUI_(cachedData, u, true, false);
+              hideLoading(); // ปิดหน้าจอดำทันที ผู้ใช้เห็นข้อมูลและกดใช้งานได้เลย
+              loadedFromCache = true;
+            }
+          }
+        } catch (e) {
+          sessionStorage.removeItem(cacheKey);
+        }
+      }
+
+      // ถ้ามีแคชแสดงอยู่แล้ว ให้ดึงข้อมูลใหม่แบบเงียบๆ (ไม่บังหน้าจอ)
+      const silentMode = isSilent || loadedFromCache;
+
       APP_STATE.isSyncing = true;
       const spinIcon = document.getElementById('manualSyncIcon');
       if (spinIcon) spinIcon.classList.add('fa-spin');
-      if (!isSilent) showLoading('กำลังซิงค์ข้อมูลจาก Google Sheets...');
+      if (!silentMode) showLoading('กำลังซิงค์ข้อมูลจาก Google Sheets...');
 
+      // 2. วิ่งไปดึงข้อมูลล่าสุดจาก Google Sheets มาอัปเดตทับเบื้องหลัง
       google.script.run
         .withSuccessHandler(res => {
           APP_STATE.isSyncing = false;
           if (spinIcon) spinIcon.classList.remove('fa-spin');
-          if (!isSilent) hideLoading();
+          if (!silentMode) hideLoading();
 
           if (!res.success) {
-            if (!isSilent) Swal.fire('ไม่สามารถโหลดข้อมูลได้', res.message, 'error');
+            if (!silentMode) Swal.fire('ไม่สามารถโหลดข้อมูลได้', res.message, 'error');
             return;
           }
 
-          APP_STATE.data = res;
-          applySettings(res.settings, !isSilent);
-          updateSyncTimestampUI(res.syncedAt);
+          // บันทึกข้อมูลล่าสุดเก็บลง sessionStorage ไว้ใช้รอบหน้า
+          try {
+            sessionStorage.setItem(cacheKey, JSON.stringify(res));
+            if (res.settings) sessionStorage.setItem('ksk_behavior_settings', JSON.stringify(res.settings));
+          } catch (e) {}
 
-          if (u.role === 'Student') {
-            renderStudentPortal();
-            if (isInitial) switchView('view-student-home');
-          } else {
-            populateClassFilters();
-            renderDashboard();
-            if (!isSilent) renderRecordFormOptions();
-            renderStudentsList();
-            renderLogsTable();
-            if (u.role === 'Admin') renderUsersManagement();
-            if (isInitial) switchView('view-dashboard');
-          }
+          // หากแสดงหน้าแรกจากแคชไปแล้ว ไม่ต้องดีดกลับหน้า Dashboard เผื่อผู้ใช้กดเปลี่ยนแท็บไปแล้ว
+          applyDashboardToUI_(res, u, isInitial && !loadedFromCache, silentMode);
         })
         .withFailureHandler(err => {
           APP_STATE.isSyncing = false;
           if (spinIcon) spinIcon.classList.remove('fa-spin');
-          if (!isSilent) {
+          if (!silentMode) {
             hideLoading();
             Swal.fire('ผิดพลาด', err.message, 'error');
           }
@@ -2580,6 +2634,23 @@
     // =========================================================================
     // 9. ประวัติพฤติกรรมทั้งหมด + ตั้งค่า
     // =========================================================================
+    // แจ้งเตือนมุมขวาบนแบบไม่ขวางการกดใช้งาน
+    const FastToast = Swal.mixin({
+      toast: true,
+      position: 'top-end',
+      showConfirmButton: false,
+      timer: 1800,
+      timerProgressBar: true
+    });
+
+    let _silentRefreshTimer = null;
+    function scheduleSilentRefresh() {
+      clearTimeout(_silentRefreshTimer);
+      _silentRefreshTimer = setTimeout(() => {
+        refreshData(false, true); // พารามิเตอร์ตัวที่ 2 เป็น true เพื่อซิงค์เงียบๆ ไม่ขึ้นหน้าจอดำ
+      }, 900);
+    }
+
     function renderLogsTable() {
       const kw = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
       const cat = document.getElementById('logCategoryFilter').value;
@@ -2597,7 +2668,7 @@
       }
 
       tbody.innerHTML = filtered.map(l => `
-        <tr class="hover:bg-amber-50/50 transition">
+        <tr data-log-id="${escapeHtml(l.logId)}" class="hover:bg-amber-50/50 transition">
           <td class="py-2.5 px-3 whitespace-nowrap text-stone-500">${escapeHtml(l.date)}</td>
           <td class="py-2.5 px-3">
             <div class="font-bold text-theme-primary">${escapeHtml(l.studentName)}</div>
@@ -2633,15 +2704,35 @@
         confirmButtonColor: '#E11D48'
       }).then(result => {
         if (result.isConfirmed) {
-          showLoading('กำลังลบรายการ...');
+          // 1. ทำให้แถวที่เลือกจางลงทันที (ไม่ขึ้นจอดำ showLoading() ให้ค้าง)
+          const rowEl = document.querySelector(`tr[data-log-id="${logId}"]`);
+          if (rowEl) {
+            rowEl.style.opacity = '0.35';
+            rowEl.style.pointerEvents = 'none';
+          }
+
+          FastToast.fire({ icon: 'info', title: 'กำลังลบรายการ...' });
+
+          // 2. ส่งคำสั่งลบไปที่ Google Sheets เบื้องหลัง
           google.script.run
             .withSuccessHandler(res => {
-              hideLoading();
-              if (!res.success) { Swal.fire('ผิดพลาด', res.message, 'error'); return; }
-              Swal.fire({ icon: 'success', title: 'ลบเรียบร้อย', timer: 1400, showConfirmButton: false });
-              refreshData(false, false);
+              if (!res.success) {
+                if (rowEl) { rowEl.style.opacity = '1'; rowEl.style.pointerEvents = ''; }
+                Swal.fire('ผิดพลาด', res.message, 'error');
+                return;
+              }
+              // ลบแถวออกจากตารางและจากตัวแปรในหน้าเว็บทันที
+              if (rowEl) rowEl.remove();
+              if (APP_STATE.data && Array.isArray(APP_STATE.data.logs)) {
+                APP_STATE.data.logs = APP_STATE.data.logs.filter(l => l.logId !== logId);
+              }
+              FastToast.fire({ icon: 'success', title: 'ลบประวัติเรียบร้อย' });
+              scheduleSilentRefresh(); // อัปเดตยอดคะแนนรวมเงียบๆ เบื้องหลัง
             })
-            .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .withFailureHandler(err => {
+              if (rowEl) { rowEl.style.opacity = '1'; rowEl.style.pointerEvents = ''; }
+              Swal.fire('ผิดพลาด', err.message, 'error');
+            })
             .deleteBehaviorLog(logId);
         }
       });
