@@ -400,12 +400,12 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
             <div>
               <h2 class="text-base md:text-lg font-bold text-theme-primary flex items-center gap-2">
-                <i class="fa-solid fa-chalkboard-user text-amber-500"></i> กำหนดครูที่ปรึกษาประจำแต่ละห้องเรียน
+                <i class="fa-solid fa-chalkboard-user text-amber-500"></i> จัดการห้องเรียนและครูที่ปรึกษา
               </h2>
-              <p class="text-xs text-stone-500">เลือกรายชื่อครูในโรงเรียนระบุเป็นครูที่ปรึกษาประจำห้องได้ทันที (รองรับครูที่ปรึกษาร่วมหลายคน)</p>
+              <p class="text-xs text-stone-500">เพิ่ม-ลบห้องเรียน และเลือกรายชื่อครูระบุเป็นครูที่ปรึกษาประจำแต่ละห้อง</p>
             </div>
-            <button onclick="openAddRoomAdvisorPrompt()" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
-              <i class="fa-solid fa-plus"></i> กำหนดห้องเรียนใหม่
+            <button onclick="openAddClassRoomModal()" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+              <i class="fa-solid fa-plus"></i> เพิ่มห้องเรียน
             </button>
           </div>
           <div id="advisorClassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
@@ -1208,6 +1208,39 @@
     </div>
   </div>
 
+<!-- Modal 8 (NEW): เพิ่มห้องเรียน (เฉพาะแอดมิน) -->
+  <div id="addClassRoomModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-door-open mr-2 text-amber-300"></i>เพิ่มห้องเรียนใหม่</h3>
+        <button onclick="closeModal('addClassRoomModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="addClassRoomForm" onsubmit="handleAddClassRoom(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">ระดับชั้น *</label>
+            <select id="newRoomGrade" class="cute-input text-sm">
+              <option value="ม.1">ม.1</option>
+              <option value="ม.2">ม.2</option>
+              <option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option>
+              <option value="ม.5">ม.5</option>
+              <option value="ม.6">ม.6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">ห้องที่ *</label>
+            <input type="text" id="newRoomNumber" required placeholder="เช่น 1 หรือ 2" class="cute-input text-sm">
+          </div>
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('addClassRoomModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">บันทึกห้องเรียน</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ==================== JAVASCRIPT CONTROLLER ==================== -->
   <script>
     // =========================================================================
@@ -1768,9 +1801,15 @@
             : `<span class="text-[11px] text-rose-500 italic">ยังไม่ระบุครูที่ปรึกษา</span>`;
           return `
             <div class="p-3.5 rounded-2xl border-2 border-amber-100 bg-amber-50/30 flex flex-col justify-between gap-2.5">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-sm text-theme-primary"><i class="fa-solid fa-door-open text-amber-500 mr-1.5"></i>ห้อง ${escapeHtml(c.classRoom)}</span>
-                <span class="text-[10px] text-stone-400">${c.studentCount} คน</span>
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-sm text-theme-primary"><i class="fa-solid fa-door-open text-amber-500 mr-1.5"></i>ห้อง ${escapeHtml(c.classRoom)}</span>
+                  <span class="text-[10px] text-stone-400 ml-1.5">(${c.studentCount} คน)</span>
+                </div>
+                <button onclick="confirmDeleteClassRoom('${escapeHtml(c.classRoom)}', ${c.studentCount})" title="ลบห้องเรียน"
+                  class="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 transition flex items-center justify-center flex-shrink-0">
+                  <i class="fa-solid fa-trash-can text-xs"></i>
+                </button>
               </div>
               <div class="flex flex-wrap gap-1">${advHtml}</div>
               <button onclick="openAssignAdvisorModal('${escapeHtml(c.classRoom)}')"
@@ -1926,18 +1965,55 @@
       });
     }
 
-    function openAddRoomAdvisorPrompt() {
+    function openAddClassRoomModal() {
+      document.getElementById('addClassRoomForm').reset();
+      openModal('addClassRoomModal');
+    }
+
+    function handleAddClassRoom(e) {
+      e.preventDefault();
+      const grade = document.getElementById('newRoomGrade').value;
+      const room = document.getElementById('newRoomNumber').value.trim();
+      if (!room) return;
+
+      showLoading(`กำลังเพิ่มห้องเรียน ${grade}/${room}...`);
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'warning'); return; }
+          closeModal('addClassRoomModal');
+          Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: res.message, timer: 1600, showConfirmButton: false });
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .addClassRoom(grade, room);
+    }
+
+    function confirmDeleteClassRoom(classRoom, studentCount) {
+      const hasStudents = Number(studentCount) > 0;
       Swal.fire({
-        title: 'ระบุชื่อห้องเรียน',
-        input: 'text',
-        inputPlaceholder: 'เช่น ม.1/3 หรือ ม.4/2',
+        title: `ลบห้องเรียน ${classRoom}?`,
+        html: hasStudents
+          ? `<div class="text-sm text-rose-600 font-semibold mb-1">⚠️ ห้องนี้มีนักเรียนอยู่ ${studentCount} คน</div>
+             <div class="text-xs text-stone-600">หากยืนยันลบ รายชื่อนักเรียนทั้ง ${studentCount} คนในห้องนี้จะถูกลบออกด้วย และจะปลดครูที่ปรึกษาของห้องนี้อัตโนมัติ<br>(หากไม่ต้องการลบนักเรียน กรุณากดยกเลิกแล้วย้ายห้องนักเรียนก่อน)</div>`
+          : `<div class="text-xs text-stone-600">ต้องการลบห้องเรียน <b>${escapeHtml(classRoom)}</b> ออกจากระบบใช่หรือไม่?</div>`,
+        icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'ถัดไป (เลือกครู)',
+        confirmButtonText: hasStudents ? 'ยืนยันลบห้องและนักเรียน' : 'ลบห้องเรียน',
         cancelButtonText: 'ยกเลิก',
-        confirmButtonColor: APP_STATE.settings.primary_color
-      }).then(res => {
-        if (res.isConfirmed && res.value && res.value.trim()) {
-          openAssignAdvisorModal(res.value.trim());
+        confirmButtonColor: '#E11D48'
+      }).then(result => {
+        if (result.isConfirmed) {
+          showLoading(`กำลังลบห้องเรียน ${classRoom}...`);
+          google.script.run
+            .withSuccessHandler(res => {
+              hideLoading();
+              if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'error'); return; }
+              Swal.fire({ icon: 'success', title: 'ลบเรียบร้อย!', text: res.message, timer: 1800, showConfirmButton: false });
+              refreshData(false, false);
+            })
+            .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .deleteClassRoom(classRoom, hasStudents);
         }
       });
     }
