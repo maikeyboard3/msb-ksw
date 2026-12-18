@@ -604,6 +604,9 @@
             </h2>
             <div class="flex gap-2">
               <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="ค้นหาชื่อนักเรียน/พฤติกรรม..." class="cute-input text-xs py-2 w-44 sm:w-56">
+              <select id="historyRoomFilter" onchange="renderLogsTable()" class="cute-input text-xs py-2 w-32">
+  <option value="ALL">ทุกห้องเรียน</option>
+</select>
               <select id="logCategoryFilter" onchange="renderLogsTable()" class="cute-input text-xs py-2 w-32">
                 <option value="ALL">ทุกประเภท</option>
                 <option value="Positive">บวก (+)</option>
@@ -1815,11 +1818,20 @@
 
       const stuFilter = document.getElementById('stuClassFilter');
       const recFilter = document.getElementById('recClassFilter');
+      const logRoomFilter = document.getElementById('historyRoomFilter');
+
       const prevStu = stuFilter.value;
       const prevRec = recFilter.value;
+      const prevLogRoom = logRoomFilter ? logRoomFilter.value : 'ALL';
 
       stuFilter.innerHTML = optionsHtml;
       recFilter.innerHTML = optionsHtml;
+      if (logRoomFilter) {
+        logRoomFilter.innerHTML = optionsHtml;
+        if (prevLogRoom && (prevLogRoom === 'ALL' || classes.includes(prevLogRoom))) {
+          logRoomFilter.value = prevLogRoom;
+        }
+      }
 
       const advRaw = APP_STATE.currentUser.advisorClass || '';
       const firstAdv = advRaw.split(',')[0].trim();
@@ -2661,14 +2673,29 @@
       }, 900);
     }
 
+    // ตรวจสิทธิ์: แอดมินจัดการได้ทั้งหมด / ครูจัดการได้เฉพาะรายการที่ตัวเองลง
+    function canManageLog(log) {
+      const user = APP_STATE.currentUser;
+      if (!user || user.role === 'Student') return false;
+      if (user.role === 'Admin') return true;
+
+      const logRecId = String(log.recorderId || '').trim();
+      const userId = String(user.id || user.username || '').trim();
+      if (logRecId && userId) return logRecId === userId;
+
+      return String(log.recorderName || '').trim() === String(user.fullName || '').trim();
+    }
+
     function renderLogsTable() {
       const kw = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
       const cat = document.getElementById('logCategoryFilter').value;
+      const room = document.getElementById('historyRoomFilter')?.value || 'ALL';
 
-      const filtered = APP_STATE.data.logs.filter(l => {
+      const filtered = (APP_STATE.data.logs || []).filter(l => {
+        const matchRoom = room === 'ALL' || String(l.classRoom || '').trim() === room;
         const matchCat = cat === 'ALL' || l.category === cat;
-        const matchKw = !kw || l.studentName.toLowerCase().includes(kw) || l.behaviorTitle.toLowerCase().includes(kw) || l.classRoom.toLowerCase().includes(kw);
-        return matchCat && matchKw;
+        const matchKw = !kw || (l.studentName || '').toLowerCase().includes(kw) || (l.behaviorTitle || '').toLowerCase().includes(kw) || (l.classRoom || '').toLowerCase().includes(kw);
+        return matchRoom && matchCat && matchKw;
       });
 
       const tbody = document.getElementById('logsTableBody');
@@ -2677,33 +2704,43 @@
         return;
       }
 
-      tbody.innerHTML = filtered.map(l => `
-        <tr data-log-id="${escapeHtml(l.logId)}" class="hover:bg-amber-50/50 transition">
-          <td class="py-2.5 px-3 whitespace-nowrap text-stone-500">${escapeHtml(l.date)}</td>
-          <td class="py-2.5 px-3">
-            <div class="font-bold text-theme-primary">${escapeHtml(l.studentName)}</div>
-            <div class="text-[10px] text-stone-400">ห้อง ${escapeHtml(l.classRoom)}</div>
-          </td>
-          <td class="py-2.5 px-3">
-            <div class="font-medium text-stone-800">${escapeHtml(l.behaviorTitle)}</div>
-            ${l.note ? `<div class="text-[10px] text-stone-500">${escapeHtml(l.note)}</div>` : ''}
-          </td>
-          <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <span class="px-2.5 py-0.5 rounded-full font-bold ${l.points >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
-              ${l.points >= 0 ? '+' : ''}${l.points}
-            </span>
-          </td>
-          <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${escapeHtml(l.recorderName)}</td>
-          <td class="py-2.5 px-3 text-center">
-            <button onclick="confirmDeleteLog('${escapeHtml(l.logId)}')" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
-              <i class="fa-solid fa-trash-can"></i>
-            </button>
-          </td>
-        </tr>
-      `).join('');
+      tbody.innerHTML = filtered.map(l => {
+        const actionHtml = canManageLog(l)
+          ? `<div class="flex items-center justify-center gap-1">
+               <button onclick="openEditLogModal('${escapeHtml(l.logId)}')" title="แก้ไข" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+                 <i class="fa-solid fa-pen"></i>
+               </button>
+               <button onclick="confirmDeleteLog('${escapeHtml(l.logId)}')" title="ลบ" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
+                 <i class="fa-solid fa-trash-can"></i>
+               </button>
+             </div>`
+          : `<span class="text-stone-300">-</span>`;
+
+        return `
+          <tr data-log-id="${escapeHtml(l.logId)}" class="hover:bg-amber-50/50 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap text-stone-500">${escapeHtml(l.date)}</td>
+            <td class="py-2.5 px-3">
+              <div class="font-bold text-theme-primary">${escapeHtml(l.studentName)}</div>
+              <div class="text-[10px] text-stone-400">ห้อง ${escapeHtml(l.classRoom)}</div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="font-medium text-stone-800">${escapeHtml(l.behaviorTitle)}</div>
+              ${l.note ? `<div class="text-[10px] text-stone-500">${escapeHtml(l.note)}</div>` : ''}
+            </td>
+            <td class="py-2.5 px-3 text-center whitespace-nowrap">
+              <span class="px-2.5 py-0.5 rounded-full font-bold ${l.points >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${l.points >= 0 ? '+' : ''}${l.points}
+              </span>
+            </td>
+            <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${escapeHtml(l.recorderName)}</td>
+            <td class="py-2.5 px-3 text-center">${actionHtml}</td>
+          </tr>
+        `;
+      }).join('');
     }
 
     function confirmDeleteLog(logId) {
+      const user = APP_STATE.currentUser || {};
       Swal.fire({
         title: 'ยืนยันการลบรายการ?',
         text: 'คะแนนของนักเรียนจะถูกคำนวณกลับโดยอัตโนมัติ',
@@ -2714,7 +2751,6 @@
         confirmButtonColor: '#E11D48'
       }).then(result => {
         if (result.isConfirmed) {
-          // 1. ทำให้แถวที่เลือกจางลงทันที (ไม่ขึ้นจอดำ showLoading() ให้ค้าง)
           const rowEl = document.querySelector(`tr[data-log-id="${logId}"]`);
           if (rowEl) {
             rowEl.style.opacity = '0.35';
@@ -2723,7 +2759,6 @@
 
           FastToast.fire({ icon: 'info', title: 'กำลังลบรายการ...' });
 
-          // 2. ส่งคำสั่งลบไปที่ Google Sheets เบื้องหลัง
           google.script.run
             .withSuccessHandler(res => {
               if (!res.success) {
@@ -2731,19 +2766,18 @@
                 Swal.fire('ผิดพลาด', res.message, 'error');
                 return;
               }
-              // ลบแถวออกจากตารางและจากตัวแปรในหน้าเว็บทันที
               if (rowEl) rowEl.remove();
               if (APP_STATE.data && Array.isArray(APP_STATE.data.logs)) {
                 APP_STATE.data.logs = APP_STATE.data.logs.filter(l => l.logId !== logId);
               }
               FastToast.fire({ icon: 'success', title: 'ลบประวัติเรียบร้อย' });
-              scheduleSilentRefresh(); // อัปเดตยอดคะแนนรวมเงียบๆ เบื้องหลัง
+              scheduleSilentRefresh();
             })
             .withFailureHandler(err => {
               if (rowEl) { rowEl.style.opacity = '1'; rowEl.style.pointerEvents = ''; }
               Swal.fire('ผิดพลาด', err.message, 'error');
             })
-            .deleteBehaviorLog(logId);
+            .deleteBehaviorLog(logId, user.role, user.id, user.fullName);
         }
       });
     }
@@ -2865,6 +2899,123 @@
 
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+    function openEditLogModal(logId) {
+      const allLogs = (APP_STATE.data && APP_STATE.data.logs) ? APP_STATE.data.logs : [];
+      const log = allLogs.find(l => String(l.logId) === String(logId));
+      if (!log) return;
+
+      if (!canManageLog(log)) {
+        Swal.fire('ไม่มีสิทธิ์แก้ไข', 'คุณสามารถแก้ไขได้เฉพาะรายการที่ตนเองเป็นผู้บันทึกเท่านั้น', 'warning');
+        return;
+      }
+
+      const pts = Number(log.points) || 0;
+      document.getElementById('editLogId').value = log.logId;
+      document.getElementById('editLogStudentInfo').textContent = `${log.studentName || ''} (${log.classRoom || ''})`;
+      document.getElementById('editLogType').value = pts >= 0 ? 'positive' : 'negative';
+      document.getElementById('editLogPoints').value = Math.abs(pts);
+      document.getElementById('editLogTitle').value = log.behaviorTitle || '';
+      document.getElementById('editLogNote').value = log.note || '';
+
+      openModal('editLogModal');
+    }
+
+    function closeEditLogModal() {
+      closeModal('editLogModal');
+    }
+
+    function handleUpdateBehaviorLog(e) {
+      e.preventDefault();
+      const logId = document.getElementById('editLogId').value;
+      const type = document.getElementById('editLogType').value;
+      const absPts = Math.abs(Number(document.getElementById('editLogPoints').value) || 0);
+      const behaviorTitle = document.getElementById('editLogTitle').value.trim();
+      const note = document.getElementById('editLogNote').value.trim();
+
+      if (!behaviorTitle || absPts <= 0) {
+        Swal.fire('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อพฤติกรรมและคะแนนมากกว่า 0', 'warning');
+        return;
+      }
+
+      const signedPoints = type === 'negative' ? -absPts : absPts;
+      const user = APP_STATE.currentUser || {};
+      const btn = document.getElementById('btnSaveEditLog');
+      btn.disabled = true;
+      btn.textContent = 'กำลังบันทึก...';
+
+      google.script.run
+        .withSuccessHandler(res => {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกการแก้ไข';
+          if (!res || !res.success) {
+            Swal.fire('แก้ไขไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+            return;
+          }
+          closeEditLogModal();
+          FastToast.fire({ icon: 'success', title: 'แก้ไขประวัติเรียบร้อย' });
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'บันทึกการแก้ไข';
+          Swal.fire('เกิดข้อผิดพลาด', err.message, 'error');
+        })
+        .updateBehaviorLog({
+          logId,
+          behaviorTitle,
+          points: signedPoints,
+          note,
+          actorRole: user.role,
+          actorId: user.id,
+          actorName: user.fullName
+        });
+    }
   </script>
+  <!-- Modal แก้ไขประวัติพฤติกรรม -->
+<div id="editLogModal" class="fixed inset-0 z-50 hidden bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+    <div class="px-5 py-4 bg-gradient-to-r from-amber-500 to-orange-500 text-white flex justify-between items-center">
+      <h3 class="font-bold text-base">แก้ไขประวัติพฤติกรรม</h3>
+      <button type="button" onclick="closeEditLogModal()" class="text-white/90 hover:text-white text-xl leading-none">&times;</button>
+    </div>
+    <form onsubmit="handleUpdateBehaviorLog(event)" class="p-5 space-y-3">
+      <input type="hidden" id="editLogId">
+
+      <div class="p-3 rounded-xl bg-amber-50 border border-amber-100 text-sm">
+        <div class="text-xs text-slate-500">นักเรียน</div>
+        <div id="editLogStudentInfo" class="font-bold text-slate-800"></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ประเภท *</label>
+          <select id="editLogType" class="cute-input text-sm" required>
+            <option value="positive">เพิ่มคะแนน (+)</option>
+            <option value="negative">หักคะแนน (-)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">จำนวนคะแนน *</label>
+          <input type="number" id="editLogPoints" min="1" required class="cute-input text-sm font-mono" placeholder="เช่น 5">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">ชื่อพฤติกรรม *</label>
+        <input type="text" id="editLogTitle" required class="cute-input text-sm" placeholder="ระบุพฤติกรรม">
+      </div>
+
+      <div>
+        <label class="block text-xs font-semibold mb-1">หมายเหตุ (ถ้ามี)</label>
+        <input type="text" id="editLogNote" class="cute-input text-sm" placeholder="รายละเอียดเพิ่มเติม">
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2">
+        <button type="button" onclick="closeEditLogModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-semibold hover:bg-slate-200">ยกเลิก</button>
+        <button type="submit" id="btnSaveEditLog" class="px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600">บันทึกการแก้ไข</button>
+      </div>
+    </form>
+  </div>
+</div>
 </body>
 </html>
