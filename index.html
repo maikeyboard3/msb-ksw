@@ -1325,23 +1325,6 @@
       return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
-// แจ้งเตือนมุมขวาบนแบบไม่ขวางการกดใช้งาน
-    const FastToast = Swal.mixin({
-      toast: true,
-      position: 'top-end',
-      showConfirmButton: false,
-      timer: 1800,
-      timerProgressBar: true
-    });
-
-    let _silentRefreshTimer = null;
-    function scheduleSilentRefresh() {
-      clearTimeout(_silentRefreshTimer);
-      _silentRefreshTimer = setTimeout(() => {
-        refreshData(false, false); // ดึงคะแนนสรุปล่าสุดเงียบๆ โดยไม่ขึ้นจอดำ
-      }, 900);
-    }
-
     // =========================================================================
     // 1. ตั้งค่าธีม + ซิงค์อัตโนมัติ (Auto-Sync ทุก 30 วินาที)
     // =========================================================================
