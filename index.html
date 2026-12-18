@@ -196,31 +196,6 @@
         </button>
       </form>
 
-      <!-- กล่องบัญชีทดสอบ -->
-      <div class="mt-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900">
-        <div class="font-semibold mb-1.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-key text-amber-500"></i> บัญชีสำหรับเข้าใช้งาน / ทดสอบ:
-        </div>
-        <div class="space-y-1 text-[11px] leading-relaxed">
-          <div class="flex justify-between">
-            <span>🎓 <b>นักเรียน:</b> <code>67001</code> / <code>67001</code></span>
-            <button type="button" onclick="fillDemo('Student','67001','67001')" class="underline text-amber-700 font-semibold">กรอก</button>
-          </div>
-          <div class="flex justify-between">
-            <span>👩‍🏫 <b>ครู:</b> <code>teacher1</code> / <code>1234</code></span>
-            <button type="button" onclick="fillDemo('Teacher','teacher1','1234')" class="underline text-amber-700 font-semibold">กรอก</button>
-          </div>
-          <div class="flex justify-between">
-            <span>🏫 <b>ผู้บริหาร:</b> <code>director</code> / <code>1234</code></span>
-            <button type="button" onclick="fillDemo('Executive','director','1234')" class="underline text-amber-700 font-semibold">กรอก</button>
-          </div>
-          <div class="flex justify-between">
-            <span>🛡️ <b>แอดมิน:</b> <code>KSW</code> / <code>3033100113</code></span>
-            <button type="button" onclick="fillDemo('Admin','KSW','3033100113')" class="underline text-amber-700 font-semibold">กรอก</button>
-          </div>
-        </div>
-      </div>
-
       <p id="loginDevFooter" class="text-center text-[11px] text-stone-400 mt-4">พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม</p>
     </div>
   </div>
@@ -1463,9 +1438,9 @@
       const inp = document.getElementById('loginUsername');
       const map = {
         Student: ['รหัสนักเรียน', 'กรอกรหัสนักเรียน เช่น 67001'],
-        Teacher: ['ชื่อผู้ใช้งาน (คุณครู)', 'กรอกชื่อผู้ใช้ เช่น teacher1'],
-        Executive: ['ชื่อผู้ใช้งาน (ผู้บริหาร)', 'กรอกชื่อผู้ใช้ เช่น director'],
-        Admin: ['ชื่อผู้ดูแลระบบ (แอดมิน)', 'กรอกชื่อผู้ใช้ เช่น KSW']
+        Teacher: ['ชื่อผู้ใช้งาน (คุณครู)', 'กรอกชื่อผู้ใช้'],
+        Executive: ['ชื่อผู้ใช้งาน (ผู้บริหาร)', 'กรอกชื่อผู้ใช้'],
+        Admin: ['ชื่อผู้ดูแลระบบ (แอดมิน)', 'กรอกชื่อผู้ใช้']
       };
       lbl.textContent = map[role][0];
       inp.placeholder = map[role][1];
