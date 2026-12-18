@@ -5,52 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>ระบบบันทึกพฤติกรรมนักเรียน</title>
 
-  <!-- Google Fonts: Prompt (ฟอนต์ไทยอ่านง่าย โค้งมน น่ารัก) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-
-  <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-
-  <!-- Chart.js สำหรับกราฟภาพรวม -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-
-  <!-- SweetAlert2 สำหรับหน้าต่างแจ้งเตือนสวยงาม -->
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
   <style>
     :root {
-      --primary: #5D4037;      /* สีน้ำตาลประจำโรงเรียน */
-      --secondary: #FFC107;    /* สีเหลืองประจำโรงเรียน */
-      --accent: #FFF8E1;       /* สีพื้นหลังครีมอ่อน */
-      --primary-light: #8D6E63;
+      --primary: #5D4037;
+      --secondary: #FFC107;
+      --accent: #FFF8E1;
       --text-dark: #3E2723;
     }
 
-    * {
-      font-family: 'Prompt', sans-serif;
-      box-sizing: border-box;
-    }
+    * { font-family: 'Prompt', sans-serif; box-sizing: border-box; }
 
     body {
       background-color: var(--accent);
       color: var(--text-dark);
       min-height: 100vh;
       margin: 0;
-      padding-bottom: 80px; /* เผื่อพื้นที่แถบเมนูมือถือ */
+      padding-bottom: 84px;
     }
+    @media (min-width: 768px) { body { padding-bottom: 24px; } }
 
-    @media (min-width: 768px) {
-      body {
-        padding-bottom: 24px;
-      }
-    }
-
-    /* พื้นหลังลายจุดน่ารักๆ */
     .cute-bg {
       background-color: var(--accent);
       background-image: radial-gradient(rgba(93, 64, 55, 0.08) 1.5px, transparent 1.5px);
@@ -60,14 +41,11 @@
     .bg-theme-primary { background-color: var(--primary) !important; }
     .text-theme-primary { color: var(--primary) !important; }
     .border-theme-primary { border-color: var(--primary) !important; }
-
     .bg-theme-secondary { background-color: var(--secondary) !important; }
     .text-theme-secondary { color: var(--secondary) !important; }
     .border-theme-secondary { border-color: var(--secondary) !important; }
-
     .bg-theme-accent { background-color: var(--accent) !important; }
 
-    /* การ์ดโค้งมนสไตล์น่ารัก */
     .cute-card {
       background: #ffffff;
       border-radius: 1.25rem;
@@ -75,13 +53,11 @@
       box-shadow: 0 6px 20px rgba(93, 64, 55, 0.06);
       transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
-
     .cute-card-hover:hover {
       transform: translateY(-2px);
       box-shadow: 0 10px 24px rgba(93, 64, 55, 0.12);
     }
 
-    /* ปุ่มหลักสไตล์ 3D นุ่มนวล */
     .btn-theme {
       background-color: var(--primary);
       color: #ffffff;
@@ -90,14 +66,8 @@
       transition: all 0.2s ease;
       box-shadow: 0 4px 0 rgba(0, 0, 0, 0.2);
     }
-    .btn-theme:hover {
-      filter: brightness(1.1);
-      transform: translateY(-1px);
-    }
-    .btn-theme:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2);
-    }
+    .btn-theme:hover { filter: brightness(1.1); transform: translateY(-1px); }
+    .btn-theme:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(0, 0, 0, 0.2); }
 
     .btn-secondary-theme {
       background-color: var(--secondary);
@@ -107,12 +77,8 @@
       transition: all 0.2s ease;
       box-shadow: 0 4px 0 rgba(93, 64, 55, 0.2);
     }
-    .btn-secondary-theme:hover {
-      filter: brightness(1.05);
-      transform: translateY(-1px);
-    }
+    .btn-secondary-theme:hover { filter: brightness(1.05); transform: translateY(-1px); }
 
-    /* แท็บเมนู */
     .nav-pill.active {
       background-color: var(--secondary);
       color: var(--text-dark);
@@ -120,17 +86,13 @@
       box-shadow: 0 3px 10px rgba(255, 193, 7, 0.35);
     }
 
-    .mobile-tab.active {
-      color: var(--primary);
-      font-weight: 600;
-    }
+    .mobile-tab.active { color: var(--primary); font-weight: 600; }
     .mobile-tab.active .tab-icon-wrap {
       background-color: var(--secondary);
       color: var(--text-dark);
       transform: translateY(-4px);
     }
 
-    /* ปรับแต่ง Input */
     .cute-input {
       width: 100%;
       padding: 0.65rem 0.9rem;
@@ -147,33 +109,19 @@
       background-color: #ffffff;
     }
 
-    /* แอนิเมชันโหลด */
-    .loader-bounce {
-      animation: bounce 0.8s infinite alternate;
-    }
-    @keyframes bounce {
-      from { transform: translateY(0); }
-      to { transform: translateY(-10px); }
-    }
+    .loader-bounce { animation: bounce 0.8s infinite alternate; }
+    @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-10px); } }
+    .fade-in { animation: fadeIn 0.25s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
 
-    .fade-in {
-      animation: fadeIn 0.3s ease-in-out;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Scrollbar น่ารัก */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #FFF8E1; }
     ::-webkit-scrollbar-thumb { background: #BCAAA4; border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: var(--primary); }
   </style>
 </head>
 <body class="cute-bg">
 
-  <!-- ==================== หน้าจอโหลดข้อมูล ==================== -->
+  <!-- หน้าจอโหลดข้อมูล -->
   <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/40 backdrop-blur-sm hidden">
     <div class="bg-white px-8 py-6 rounded-3xl shadow-2xl flex flex-col items-center border-4 border-theme-secondary">
       <div class="w-14 h-14 rounded-full bg-theme-accent flex items-center justify-center mb-3 loader-bounce">
@@ -183,15 +131,13 @@
     </div>
   </div>
 
-  <!-- ==================== 1. หน้าเข้าสู่ระบบ (LOGIN) ==================== -->
+  <!-- ==================== 1. หน้าเข้าสู่ระบบ (4 สิทธิ์) ==================== -->
   <div id="loginScreen" class="min-h-screen flex flex-col items-center justify-center p-4">
     <div class="w-full max-w-md cute-card p-6 md:p-8 relative overflow-hidden">
-      <!-- แถบตกแต่งด้านบนการ์ด -->
       <div class="absolute top-0 left-0 right-0 h-3 bg-theme-primary"></div>
       <div class="absolute top-3 left-0 right-0 h-1.5 bg-theme-secondary"></div>
 
-      <!-- โลโก้และชื่อโรงเรียน -->
-      <div class="text-center mt-3 mb-6">
+      <div class="text-center mt-3 mb-5">
         <div class="w-24 h-24 mx-auto rounded-full p-2 bg-theme-accent border-4 border-theme-secondary shadow-md flex items-center justify-center overflow-hidden mb-3">
           <img id="loginLogo" src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png" alt="Logo" class="w-full h-full object-contain">
         </div>
@@ -199,36 +145,39 @@
         <p id="loginSchoolName" class="text-sm text-amber-800/80 font-medium mt-1">โรงเรียนโคกสะอาดวิทยาคม</p>
       </div>
 
-      <!-- เลือกประเภทผู้ใช้งาน -->
+      <!-- เลือกสิทธิ์เข้าสู่ระบบ 4 กลุ่ม -->
       <div class="mb-5">
         <label class="block text-xs font-semibold text-stone-500 mb-2 text-center">เลือกสิทธิ์เข้าสู่ระบบ</label>
-        <div class="grid grid-cols-3 gap-2">
+        <div class="grid grid-cols-4 gap-1.5">
           <button type="button" onclick="selectLoginRole('Student')" data-role="Student"
-            class="role-tab-btn flex flex-col items-center py-3 px-2 rounded-2xl border-2 transition-all">
-            <i class="fa-solid fa-user-graduate text-xl mb-1"></i>
-            <span class="text-xs font-semibold">นักเรียน</span>
+            class="role-tab-btn flex flex-col items-center py-2.5 px-1 rounded-2xl border-2 transition-all">
+            <i class="fa-solid fa-user-graduate text-lg mb-1"></i>
+            <span class="text-[11px] font-semibold">นักเรียน</span>
           </button>
           <button type="button" onclick="selectLoginRole('Teacher')" data-role="Teacher"
-            class="role-tab-btn flex flex-col items-center py-3 px-2 rounded-2xl border-2 transition-all">
-            <i class="fa-solid fa-chalkboard-user text-xl mb-1"></i>
-            <span class="text-xs font-semibold">ครู</span>
+            class="role-tab-btn flex flex-col items-center py-2.5 px-1 rounded-2xl border-2 transition-all">
+            <i class="fa-solid fa-chalkboard-user text-lg mb-1"></i>
+            <span class="text-[11px] font-semibold">ครู</span>
           </button>
           <button type="button" onclick="selectLoginRole('Executive')" data-role="Executive"
-            class="role-tab-btn flex flex-col items-center py-3 px-2 rounded-2xl border-2 transition-all">
-            <i class="fa-solid fa-user-tie text-xl mb-1"></i>
-            <span class="text-xs font-semibold">ผู้บริหาร</span>
+            class="role-tab-btn flex flex-col items-center py-2.5 px-1 rounded-2xl border-2 transition-all">
+            <i class="fa-solid fa-user-tie text-lg mb-1"></i>
+            <span class="text-[11px] font-semibold">ผู้บริหาร</span>
+          </button>
+          <button type="button" onclick="selectLoginRole('Admin')" data-role="Admin"
+            class="role-tab-btn flex flex-col items-center py-2.5 px-1 rounded-2xl border-2 transition-all">
+            <i class="fa-solid fa-shield-halved text-lg mb-1"></i>
+            <span class="text-[11px] font-semibold">แอดมิน</span>
           </button>
         </div>
       </div>
 
-      <!-- ฟอร์มกรอกข้อมูลล็อกอิน -->
       <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
         <div>
           <label id="loginUserLabel" class="block text-sm font-medium text-theme-primary mb-1">รหัสนักเรียน</label>
           <div class="relative">
             <i class="fa-solid fa-id-card absolute left-3.5 top-3.5 text-stone-400"></i>
-            <input type="text" id="loginUsername" required placeholder="กรอกรหัสนักเรียน เช่น 67001"
-              class="cute-input pl-10">
+            <input type="text" id="loginUsername" required placeholder="กรอกรหัสนักเรียน" class="cute-input pl-10">
           </div>
         </div>
 
@@ -236,8 +185,7 @@
           <label class="block text-sm font-medium text-theme-primary mb-1">รหัสผ่าน</label>
           <div class="relative">
             <i class="fa-solid fa-lock absolute left-3.5 top-3.5 text-stone-400"></i>
-            <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน"
-              class="cute-input pl-10">
+            <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="cute-input pl-10">
           </div>
         </div>
 
@@ -247,58 +195,67 @@
         </button>
       </form>
 
-      <!-- กล่องแนะนำบัญชีทดสอบ (ข้อมูลจำลอง) -->
-      <div class="mt-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900">
+      <!-- กล่องบัญชีทดสอบ -->
+      <div class="mt-5 p-3.5 rounded-2xl bg-amber-50 border border-amber-200/80 text-xs text-amber-900">
         <div class="font-semibold mb-1.5 flex items-center gap-1.5">
-          <i class="fa-solid fa-sparkles text-amber-500"></i> บัญชีจำลองสำหรับทดสอบระบบ:
+          <i class="fa-solid fa-key text-amber-500"></i> บัญชีสำหรับเข้าใช้งาน / ทดสอบ:
         </div>
         <div class="space-y-1 text-[11px] leading-relaxed">
           <div class="flex justify-between">
-            <span>🎓 <b>นักเรียน:</b> รหัส <code>67001</code> / รหัสผ่าน <code>67001</code></span>
+            <span>🎓 <b>นักเรียน:</b> <code>67001</code> / <code>67001</code></span>
             <button type="button" onclick="fillDemo('Student','67001','67001')" class="underline text-amber-700 font-semibold">กรอก</button>
           </div>
           <div class="flex justify-between">
-            <span>👩‍🏫 <b>ครู:</b> ชื่อ <code>teacher1</code> / รหัสผ่าน <code>1234</code></span>
+            <span>👩‍🏫 <b>ครู:</b> <code>teacher1</code> / <code>1234</code></span>
             <button type="button" onclick="fillDemo('Teacher','teacher1','1234')" class="underline text-amber-700 font-semibold">กรอก</button>
           </div>
           <div class="flex justify-between">
-            <span>🏫 <b>ผู้บริหาร:</b> ชื่อ <code>admin</code> / รหัสผ่าน <code>1234</code></span>
-            <button type="button" onclick="fillDemo('Executive','admin','1234')" class="underline text-amber-700 font-semibold">กรอก</button>
+            <span>🏫 <b>ผู้บริหาร:</b> <code>director</code> / <code>1234</code></span>
+            <button type="button" onclick="fillDemo('Executive','director','1234')" class="underline text-amber-700 font-semibold">กรอก</button>
+          </div>
+          <div class="flex justify-between">
+            <span>🛡️ <b>แอดมิน:</b> <code>KSW</code> / <code>3033100113</code></span>
+            <button type="button" onclick="fillDemo('Admin','KSW','3033100113')" class="underline text-amber-700 font-semibold">กรอก</button>
           </div>
         </div>
       </div>
 
-      <!-- ชื่อผู้พัฒนา -->
-      <p id="loginDevFooter" class="text-center text-[11px] text-stone-400 mt-5">
-        พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม
-      </p>
+      <p id="loginDevFooter" class="text-center text-[11px] text-stone-400 mt-4">พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม</p>
     </div>
   </div>
 
   <!-- ==================== 2. หน้าหลักของระบบ (MAIN APP) ==================== -->
   <div id="mainApp" class="hidden min-h-screen flex flex-col">
 
-    <!-- แถบด้านบน (Top Header) -->
+    <!-- Header -->
     <header class="bg-theme-primary text-white shadow-md sticky top-0 z-30 border-b-4 border-theme-secondary">
-      <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-3 min-w-0">
-          <div class="w-11 h-11 rounded-full bg-white p-1 flex-shrink-0 border-2 border-theme-secondary overflow-hidden shadow">
+      <div class="max-w-6xl mx-auto px-3 md:px-4 py-2.5 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 md:w-11 md:h-11 rounded-full bg-white p-1 flex-shrink-0 border-2 border-theme-secondary overflow-hidden shadow">
             <img id="navLogo" src="" alt="Logo" class="w-full h-full object-contain">
           </div>
           <div class="min-w-0">
             <h1 id="navSystemName" class="text-sm md:text-base font-bold truncate leading-tight">ระบบบันทึกพฤติกรรมนักเรียน</h1>
-            <p id="navSchoolName" class="text-[11px] text-amber-200 truncate">โรงเรียนโคกสะอาดวิทยาคม</p>
+            <div class="flex items-center gap-2">
+              <p id="navSchoolName" class="text-[11px] text-amber-200 truncate">โรงเรียนโคกสะอาดวิทยาคม</p>
+              <!-- สถานะซิงค์อัตโนมัติ -->
+              <button onclick="toggleAutoSync()" id="syncStatusBadge" title="คลิกเพื่อเปิด/ปิดการซิงค์อัตโนมัติกับ Google Sheets"
+                class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[10px] text-emerald-200 transition">
+                <span id="syncDot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="syncStatusText">ซิงค์อัตโนมัติ</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-shrink-0">
+        <div class="flex items-center gap-1.5 md:gap-2 flex-shrink-0">
           <div class="hidden sm:block text-right mr-1">
             <div id="navUserName" class="text-xs font-semibold leading-tight">-</div>
             <div id="navUserRole" class="text-[10px] text-amber-200">-</div>
           </div>
-          <button onclick="refreshData()" title="รีเฟรชข้อมูล"
+          <button onclick="refreshData(false)" title="ซิงค์ข้อมูลจาก Google Sheets ทันที"
             class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
-            <i class="fa-solid fa-arrows-rotate text-sm"></i>
+            <i id="manualSyncIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
           </button>
           <button onclick="logout()" title="ออกจากระบบ"
             class="px-3 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-900 font-semibold text-xs flex items-center gap-1.5 transition shadow-sm">
@@ -308,36 +265,35 @@
         </div>
       </div>
 
-      <!-- เมนูสำหรับหน้าจอคอมพิวเตอร์ / แท็บเล็ต -->
+      <!-- เมนู Desktop -->
       <div class="hidden md:block bg-black/15">
-        <div id="desktopNav" class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto">
-          <!-- สร้างด้วย JS ตามสิทธิ์ผู้ใช้ -->
-        </div>
+        <div id="desktopNav" class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2 overflow-x-auto"></div>
       </div>
     </header>
 
-    <!-- พื้นที่เนื้อหาหลัก -->
+    <!-- เนื้อหาหลัก -->
     <main class="max-w-6xl w-full mx-auto px-3 md:px-4 py-5 flex-1">
 
-      <!-- แถบต้อนรับบนมือถือ -->
-      <div class="sm:hidden cute-card px-4 py-2.5 mb-4 flex items-center justify-between bg-white">
-        <div class="flex items-center gap-2.5">
-          <div class="w-8 h-8 rounded-full bg-theme-secondary/30 text-theme-primary flex items-center justify-center">
+      <!-- แถบต้อนรับบนมือถือ + สถานะซิงค์ -->
+      <div class="sm:hidden cute-card px-3.5 py-2.5 mb-4 flex items-center justify-between bg-white">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-8 h-8 rounded-full bg-theme-secondary/30 text-theme-primary flex items-center justify-center flex-shrink-0">
             <i class="fa-solid fa-face-smile-beam"></i>
           </div>
-          <div>
-            <div id="mobileUserName" class="text-xs font-bold text-theme-primary">-</div>
-            <div id="mobileUserRole" class="text-[10px] text-stone-500">-</div>
+          <div class="min-w-0">
+            <div id="mobileUserName" class="text-xs font-bold text-theme-primary truncate">-</div>
+            <div id="mobileSyncText" class="text-[10px] text-emerald-600 flex items-center gap-1">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ซิงค์อัตโนมัติ
+            </div>
           </div>
         </div>
-        <span id="mobileRoleBadge" class="text-[10px] px-2.5 py-1 rounded-full bg-theme-accent text-theme-primary font-semibold border border-amber-200">-</span>
+        <span id="mobileRoleBadge" class="text-[10px] px-2.5 py-1 rounded-full bg-theme-accent text-theme-primary font-semibold border border-amber-200 flex-shrink-0">-</span>
       </div>
 
       <!-- ================================================================= -->
-      <!-- VIEW A: ภาพรวมโรงเรียนและระดับชั้น (ผู้บริหาร & ครู) -->
+      <!-- VIEW A: ภาพรวมโรงเรียนและระดับชั้น -->
       <!-- ================================================================= -->
       <section id="view-dashboard" class="app-view hidden fade-in space-y-5">
-        <!-- การ์ดสถิติ 4 ช่อง -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
           <div class="cute-card p-4 flex items-center gap-3">
             <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl flex-shrink-0">
@@ -374,13 +330,12 @@
               <i class="fa-solid fa-heart-pulse"></i>
             </div>
             <div>
-              <div class="text-xs text-stone-500">ต้องดูแลใกล้ชิด (&lt;70)</div>
+              <div class="text-xs text-stone-500">ดูแลใกล้ชิด (&lt;70)</div>
               <div id="statRiskCount" class="text-2xl font-bold text-rose-600">0</div>
             </div>
           </div>
         </div>
 
-        <!-- กราฟภาพรวม -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="cute-card p-5">
             <h3 class="font-bold text-sm text-theme-primary mb-3 flex items-center gap-2">
@@ -401,12 +356,11 @@
           </div>
         </div>
 
-        <!-- ตารางสรุปรายห้องเรียน + นักเรียนที่ต้องดูแลใกล้ชิด -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="cute-card p-5 lg:col-span-2">
             <div class="flex items-center justify-between mb-3">
               <h3 class="font-bold text-sm text-theme-primary flex items-center gap-2">
-                <i class="fa-solid fa-chalkboard text-amber-500"></i> สรุปภาพรวมรายชั้นเรียน
+                <i class="fa-solid fa-chalkboard text-amber-500"></i> สรุปภาพรวมรายชั้นเรียนและครูที่ปรึกษา
               </h3>
               <span class="text-xs text-stone-400">คลิกห้องเพื่อดูรายชื่อ</span>
             </div>
@@ -414,16 +368,15 @@
               <table class="w-full text-sm text-left">
                 <thead>
                   <tr class="bg-amber-50 text-theme-primary text-xs">
-                    <th class="py-2.5 px-3 rounded-l-xl">ห้องเรียน</th>
-                    <th class="py-2.5 px-3 text-center">จำนวน (คน)</th>
-                    <th class="py-2.5 px-3 text-center">คะแนนเฉลี่ย</th>
-                    <th class="py-2.5 px-3 text-center">ดี (+)</th>
-                    <th class="py-2.5 px-3 text-center">หัก (-)</th>
-                    <th class="py-2.5 px-3 text-center rounded-r-xl">กลุ่มเสี่ยง</th>
+                    <th class="py-2.5 px-3 rounded-l-xl">ห้องเรียน / ครูที่ปรึกษา</th>
+                    <th class="py-2.5 px-2 text-center">นักเรียน</th>
+                    <th class="py-2.5 px-2 text-center">เฉลี่ย</th>
+                    <th class="py-2.5 px-2 text-center">ดี (+)</th>
+                    <th class="py-2.5 px-2 text-center">หัก (-)</th>
+                    <th class="py-2.5 px-2 text-center rounded-r-xl">กลุ่มเสี่ยง</th>
                   </tr>
                 </thead>
-                <tbody id="classSummaryTableBody" class="divide-y divide-stone-100 text-xs">
-                </tbody>
+                <tbody id="classSummaryTableBody" class="divide-y divide-stone-100 text-xs"></tbody>
               </table>
             </div>
           </div>
@@ -432,14 +385,82 @@
             <h3 class="font-bold text-sm text-rose-700 mb-3 flex items-center gap-2">
               <i class="fa-solid fa-bell text-rose-500"></i> นักเรียนที่ควรดูแลใกล้ชิด
             </h3>
-            <div id="riskStudentsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1">
-            </div>
+            <div id="riskStudentsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW B: บันทึกพฤติกรรมนักเรียน (ผู้บริหาร & ครู) -->
+      <!-- VIEW U (NEW): จัดการครู ผู้บริหาร และครูที่ปรึกษา (เฉพาะ Admin KSW) -->
+      <!-- ================================================================= -->
+      <section id="view-users" class="app-view hidden fade-in space-y-5">
+        <!-- ส่วนที่ 1: กำหนดครูที่ปรึกษาประจำแต่ละห้องเรียน -->
+        <div class="cute-card p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-base md:text-lg font-bold text-theme-primary flex items-center gap-2">
+                <i class="fa-solid fa-chalkboard-user text-amber-500"></i> กำหนดครูที่ปรึกษาประจำแต่ละห้องเรียน
+              </h2>
+              <p class="text-xs text-stone-500">เลือกรายชื่อครูในโรงเรียนระบุเป็นครูที่ปรึกษาประจำห้องได้ทันที (รองรับครูที่ปรึกษาร่วมหลายคน)</p>
+            </div>
+            <button onclick="openAddRoomAdvisorPrompt()" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5 self-start sm:self-auto">
+              <i class="fa-solid fa-plus"></i> กำหนดห้องเรียนใหม่
+            </button>
+          </div>
+          <div id="advisorClassGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+
+        <!-- ส่วนที่ 2: จัดการรายชื่อครูและผู้บริหาร -->
+        <div class="cute-card p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base md:text-lg font-bold text-theme-primary flex items-center gap-2">
+                <i class="fa-solid fa-users-gear text-amber-500"></i> จัดการรายชื่อครูและผู้บริหาร
+              </h2>
+              <p class="text-xs text-stone-500">เพิ่ม แก้ไขเปลี่ยนชื่อ รหัสผ่าน ตำแหน่ง และสิทธิ์ของครูหรือผู้บริหาร ซิงค์ตรงกับชีต Users</p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="openUserModal()" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-user-plus"></i> เพิ่มครู / ผู้บริหาร
+              </button>
+              <button onclick="openModal('importTeachersModal')" class="btn-theme px-3.5 py-2 text-xs flex items-center gap-1.5">
+                <i class="fa-solid fa-file-excel"></i> นำเข้าครูจาก Google Sheet
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="sm:col-span-2 relative">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-sm"></i>
+              <input type="text" id="userSearchInput" oninput="renderUsersManagement()" placeholder="ค้นหาชื่อครู ผู้บริหาร หรือชื่อผู้ใช้..." class="cute-input pl-10 text-sm">
+            </div>
+            <select id="userRoleFilter" onchange="renderUsersManagement()" class="cute-input text-sm">
+              <option value="ALL">ทุกตำแหน่ง</option>
+              <option value="Teacher">คุณครู</option>
+              <option value="Executive">ผู้บริหาร</option>
+              <option value="Admin">ผู้ดูแลระบบ (แอดมิน)</option>
+            </select>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-amber-50 text-theme-primary text-xs">
+                  <th class="py-2.5 px-3 rounded-l-xl">ชื่อ-นามสกุล / ตำแหน่ง</th>
+                  <th class="py-2.5 px-3">สิทธิ์</th>
+                  <th class="py-2.5 px-3">ชื่อผู้ใช้ / รหัสผ่าน</th>
+                  <th class="py-2.5 px-3">ครูที่ปรึกษาห้อง</th>
+                  <th class="py-2.5 px-3 text-center rounded-r-xl">จัดการ</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody" class="divide-y divide-stone-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- VIEW B: บันทึกพฤติกรรมนักเรียน -->
       <!-- ================================================================= -->
       <section id="view-record" class="app-view hidden fade-in">
         <div class="max-w-2xl mx-auto cute-card p-5 md:p-7">
@@ -449,12 +470,11 @@
             </div>
             <div>
               <h2 class="text-lg font-bold text-theme-primary">บันทึกพฤติกรรมนักเรียน</h2>
-              <p class="text-xs text-stone-500">เลือกนักเรียนและเกณฑ์พฤติกรรม คะแนนจะอัปเดตทั้งระบบทันที</p>
+              <p class="text-xs text-stone-500">เลือกนักเรียนและเกณฑ์พฤติกรรม คะแนนจะอัปเดตและซิงค์ทั้งระบบทันที</p>
             </div>
           </div>
 
           <form id="recordForm" onsubmit="handleAddBehaviorLog(event)" class="space-y-4">
-            <!-- กรองห้องและเลือกนักเรียน -->
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label class="block text-xs font-semibold text-theme-primary mb-1">เลือกห้องเรียน</label>
@@ -470,7 +490,6 @@
               </div>
             </div>
 
-            <!-- การ์ดแสดงคะแนนปัจจุบันของนักเรียนที่เลือก -->
             <div id="recStudentPreview" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
               <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-full bg-theme-primary text-amber-300 flex items-center justify-center font-bold text-sm">
@@ -487,7 +506,6 @@
               </div>
             </div>
 
-            <!-- ประเภทพฤติกรรม -->
             <div>
               <label class="block text-xs font-semibold text-theme-primary mb-1.5">ประเภทพฤติกรรม</label>
               <div class="grid grid-cols-2 gap-3">
@@ -502,7 +520,6 @@
               </div>
             </div>
 
-            <!-- เลือกรายการเกณฑ์ -->
             <div>
               <label class="block text-xs font-semibold text-theme-primary mb-1">เลือกรายการพฤติกรรมตามเกณฑ์ *</label>
               <select id="recTypeSelect" onchange="onSelectBehaviorType()" class="cute-input text-sm">
@@ -510,7 +527,6 @@
               </select>
             </div>
 
-            <!-- หัวข้อพฤติกรรม + คะแนน + วันที่ -->
             <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
               <div class="sm:col-span-2">
                 <label class="block text-xs font-semibold text-theme-primary mb-1">ชื่อพฤติกรรมที่บันทึก *</label>
@@ -539,7 +555,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW C: รายชื่อนักเรียน & นำเข้าไฟล์ Google Sheet (ผู้บริหาร & ครู) -->
+      <!-- VIEW C: รายชื่อนักเรียน & นำเข้าไฟล์ Google Sheet -->
       <!-- ================================================================= -->
       <section id="view-students" class="app-view hidden fade-in space-y-4">
         <div class="cute-card p-4 md:p-5">
@@ -548,7 +564,7 @@
               <h2 class="text-lg font-bold text-theme-primary flex items-center gap-2">
                 <i class="fa-solid fa-address-book text-amber-500"></i> ข้อมูลนักเรียนรายบุคคล
               </h2>
-              <p class="text-xs text-stone-500">คลิกที่การ์ดนักเรียนเพื่อดูประวัติพฤติกรรมอย่างละเอียด</p>
+              <p class="text-xs text-stone-500">คลิกที่การ์ดนักเรียนเพื่อดูประวัติพฤติกรรม (แอดมินสามารถกดแก้ไขหรือลบชื่อได้)</p>
             </div>
             <div class="flex flex-wrap gap-2">
               <button onclick="openModal('addStudentModal')" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5">
@@ -560,7 +576,6 @@
             </div>
           </div>
 
-          <!-- ช่องค้นหาและตัวกรองห้อง -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div class="sm:col-span-2 relative">
               <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-stone-400 text-sm"></i>
@@ -574,13 +589,11 @@
           </div>
         </div>
 
-        <!-- รายการนักเรียนแบบการ์ด (ดูง่ายทั้งมือถือและคอม) -->
-        <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
-        </div>
+        <div id="studentsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW D: ประวัติการบันทึกพฤติกรรมทั้งหมด (ผู้บริหาร & ครู) -->
+      <!-- VIEW D: ประวัติการบันทึกพฤติกรรมทั้งหมด -->
       <!-- ================================================================= -->
       <section id="view-logs" class="app-view hidden fade-in space-y-4">
         <div class="cute-card p-4 md:p-5">
@@ -610,15 +623,14 @@
                   <th class="py-2.5 px-3 text-center rounded-r-xl">จัดการ</th>
                 </tr>
               </thead>
-              <tbody id="logsTableBody" class="divide-y divide-stone-100 text-xs">
-              </tbody>
+              <tbody id="logsTableBody" class="divide-y divide-stone-100 text-xs"></tbody>
             </table>
           </div>
         </div>
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW E: ตั้งค่าระบบ (สำหรับผู้บริหาร) -->
+      <!-- VIEW E: ตั้งค่าระบบ (เฉพาะผู้ดูแลระบบ Admin KSW) -->
       <!-- ================================================================= -->
       <section id="view-settings" class="app-view hidden fade-in">
         <div class="max-w-2xl mx-auto cute-card p-5 md:p-7">
@@ -662,7 +674,6 @@
               </div>
             </div>
 
-            <!-- เลือกสีธีม -->
             <div class="grid grid-cols-3 gap-3 p-4 rounded-2xl bg-amber-50/70 border border-amber-200">
               <div>
                 <label class="block text-[11px] font-semibold text-theme-primary mb-1">สีหลัก (น้ำตาล)</label>
@@ -705,11 +716,10 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- VIEW F: หน้าหลักฝั่งนักเรียน (คะแนนส่วนตัว & ประวัติ) -->
+      <!-- VIEW F, G, H: ฝั่งนักเรียน -->
       <!-- ================================================================= -->
       <section id="view-student-home" class="app-view hidden fade-in space-y-5">
-        <!-- การ์ดคะแนนส่วนตัว -->
-        <div class="cute-card p-6 bg-gradient-to-br from-white to-amber-50 relative overflow-hidden">
+        <div class="cute-card p-6 bg-gradient-to-br from-white to-amber-50">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
             <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
               <div class="w-20 h-20 rounded-full bg-theme-primary text-amber-300 border-4 border-theme-secondary flex items-center justify-center text-3xl shadow-md">
@@ -719,6 +729,7 @@
                 <div id="myStatusBadge" class="inline-block text-xs px-3 py-0.5 rounded-full font-semibold mb-1.5">-</div>
                 <h2 id="myFullName" class="text-xl font-bold text-theme-primary">-</h2>
                 <p id="myClassRoom" class="text-xs text-stone-500">-</p>
+                <p id="myAdvisorLine" class="text-xs text-amber-800 font-medium mt-1"></p>
               </div>
             </div>
 
@@ -734,19 +745,14 @@
           </div>
         </div>
 
-        <!-- ประวัติพฤติกรรมของฉัน -->
         <div class="cute-card p-5">
           <h3 class="font-bold text-base text-theme-primary mb-4 flex items-center gap-2">
             <i class="fa-solid fa-book-open text-amber-500"></i> สมุดบันทึกพฤติกรรมของฉัน
           </h3>
-          <div id="myLogsContainer" class="space-y-3">
-          </div>
+          <div id="myLogsContainer" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW G: ภาพรวมชั้นเรียนและโรงเรียน (ฝั่งนักเรียน) -->
-      <!-- ================================================================= -->
       <section id="view-student-overview" class="app-view hidden fade-in space-y-5">
         <div class="grid grid-cols-3 gap-3">
           <div class="cute-card p-4 text-center">
@@ -767,14 +773,10 @@
           <h3 class="font-bold text-sm text-theme-primary mb-3 flex items-center gap-2">
             <i class="fa-solid fa-ranking-star text-amber-500"></i> ภาพรวมคะแนนเฉลี่ยทุกห้องเรียนในโรงเรียน
           </h3>
-          <div id="stuClassSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          </div>
+          <div id="stuClassSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
       </section>
 
-      <!-- ================================================================= -->
-      <!-- VIEW H: เกณฑ์คะแนนพฤติกรรม (ฝั่งนักเรียน) -->
-      <!-- ================================================================= -->
       <section id="view-student-rules" class="app-view hidden fade-in grid grid-cols-1 md:grid-cols-2 gap-4">
         <div class="cute-card p-5">
           <h3 class="font-bold text-base text-emerald-700 mb-3 flex items-center gap-2">
@@ -789,24 +791,20 @@
           <div id="rulesNegList" class="space-y-2.5"></div>
         </div>
       </section>
-
     </main>
 
-    <!-- ท้ายเว็บแสดงชื่อผู้พัฒนา -->
     <footer class="text-center text-xs text-stone-500 py-4 px-4">
       <span id="appDevFooter">พัฒนาโดย โรงเรียนโคกสะอาดวิทยาคม</span>
     </footer>
 
-    <!-- แถบเมนูด้านล่างสำหรับมือถือ (Mobile Bottom Bar) -->
-    <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-amber-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-30 flex justify-around items-center py-1.5 px-1">
-      <!-- สร้างด้วย JS ตามสิทธิ์ -->
-    </nav>
+    <!-- แถบเมนูมือถือ -->
+    <nav id="mobileNav" class="md:hidden fixed bottom-0 left-0 right-0 bg-white border-t-2 border-amber-200 shadow-[0_-4px_15px_rgba(0,0,0,0.06)] z-30 flex justify-around items-center py-1.5 px-1"></nav>
   </div>
 
-  <!-- ==================== MODALS (หน้าต่างป๊อปอัป) ==================== -->
+  <!-- ==================== MODALS ==================== -->
 
-  <!-- Modal 1: ดูรายละเอียดนักเรียนรายบุคคล -->
-  <div id="studentDetailModal" class="fixed inset-0 z-40 hidden bg-black/50 backdrop-blur-xs flex items-center justify-center p-3">
+  <!-- Modal 1: รายละเอียดนักเรียนรายบุคคล -->
+  <div id="studentDetailModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border-4 border-theme-secondary">
       <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -843,21 +841,30 @@
           <h4 class="text-xs font-bold text-theme-primary mb-2 flex items-center gap-1.5">
             <i class="fa-solid fa-list-check text-amber-500"></i> ประวัติการบันทึกพฤติกรรม
           </h4>
-          <div id="modalStuLogs" class="space-y-2 max-h-60 overflow-y-auto pr-1">
-          </div>
+          <div id="modalStuLogs" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
         </div>
       </div>
 
-      <div class="p-3.5 bg-stone-50 border-t flex justify-end gap-2">
-        <button onclick="closeModal('studentDetailModal')" class="px-4 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-200">ปิดหน้าต่าง</button>
-        <button id="modalQuickRecordBtn" class="btn-theme px-4 py-2 text-xs flex items-center gap-1.5">
-          <i class="fa-solid fa-plus-circle"></i> บันทึกพฤติกรรมคนนี้
-        </button>
+      <div class="p-3.5 bg-stone-50 border-t flex flex-wrap items-center justify-between gap-2">
+        <div id="adminStudentActions" class="hidden flex gap-1.5">
+          <button id="modalEditStuBtn" class="px-3 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-pen"></i> แก้ไขชื่อ/ข้อมูล
+          </button>
+          <button id="modalDeleteStuBtn" class="px-3 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-1">
+            <i class="fa-solid fa-trash"></i> ลบ
+          </button>
+        </div>
+        <div class="flex gap-2 ml-auto">
+          <button onclick="closeModal('studentDetailModal')" class="px-3.5 py-2 rounded-xl text-xs font-semibold text-stone-600 hover:bg-stone-200">ปิด</button>
+          <button id="modalQuickRecordBtn" class="btn-theme px-4 py-2 text-xs flex items-center gap-1.5">
+            <i class="fa-solid fa-plus-circle"></i> บันทึกพฤติกรรม
+          </button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Modal 2: เพิ่มนักเรียนรายบุคคล -->
+  <!-- Modal 2: เพิ่มนักเรียนใหม่ -->
   <div id="addStudentModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
       <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
@@ -894,12 +901,8 @@
           <div>
             <label class="block text-xs font-semibold mb-1">ระดับชั้น *</label>
             <select id="addStuGrade" class="cute-input text-sm">
-              <option value="ม.1">ม.1</option>
-              <option value="ม.2">ม.2</option>
-              <option value="ม.3">ม.3</option>
-              <option value="ม.4">ม.4</option>
-              <option value="ม.5">ม.5</option>
-              <option value="ม.6">ม.6</option>
+              <option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option><option value="ม.5">ม.5</option><option value="ม.6">ม.6</option>
             </select>
           </div>
           <div>
@@ -912,8 +915,8 @@
           </div>
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">รหัสผ่านนักเรียน (เว้นว่างไว้เพื่อใช้รหัสนักเรียน)</label>
-          <input type="text" id="addStuPass" placeholder="ค่าเริ่มต้นคือรหัสนักเรียน" class="cute-input text-sm">
+          <label class="block text-xs font-semibold mb-1">รหัสผ่านนักเรียน (เว้นว่างใช้รหัสนักเรียน)</label>
+          <input type="text" id="addStuPass" class="cute-input text-sm">
         </div>
         <div class="pt-2 flex gap-2">
           <button type="button" onclick="closeModal('addStudentModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
@@ -923,43 +926,206 @@
     </div>
   </div>
 
-  <!-- Modal 3: นำเข้ารายชื่อนักเรียนจาก Google Sheet ภายนอก -->
+  <!-- Modal 3 (NEW): แก้ไขชื่อและข้อมูลนักเรียน (เฉพาะแอดมิน) -->
+  <div id="editStudentModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-user-pen mr-2 text-amber-300"></i>แก้ไขข้อมูลนักเรียน</h3>
+        <button onclick="closeModal('editStudentModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="editStudentForm" onsubmit="handleUpdateStudent(event)" class="p-5 space-y-3">
+        <input type="hidden" id="editStuOrigId">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">รหัสนักเรียน *</label>
+            <input type="text" id="editStuId" required class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">คำนำหน้า *</label>
+            <select id="editStuPrefix" class="cute-input text-sm">
+              <option value="ด.ช.">ด.ช.</option>
+              <option value="ด.ญ.">ด.ญ.</option>
+              <option value="นาย">นาย</option>
+              <option value="น.ส.">น.ส.</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">ชื่อจริง *</label>
+            <input type="text" id="editStuFirst" required class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">นามสกุล *</label>
+            <input type="text" id="editStuLast" required class="cute-input text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold mb-1">ระดับชั้น *</label>
+            <select id="editStuGrade" class="cute-input text-sm">
+              <option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option><option value="ม.5">ม.5</option><option value="ม.6">ม.6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">ห้อง *</label>
+            <input type="text" id="editStuRoom" required class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">เลขที่ *</label>
+            <input type="number" id="editStuNumber" required class="cute-input text-sm">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">รหัสผ่านเข้าระบบ *</label>
+            <input type="text" id="editStuPass" required class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">คะแนนตั้งต้น</label>
+            <input type="number" id="editStuBaseScore" required class="cute-input text-sm">
+          </div>
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('editStudentModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">บันทึกการแก้ไข</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 4: นำเข้ารายชื่อนักเรียนจาก Google Sheet -->
   <div id="importSheetModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
       <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
-        <h3 class="font-bold text-base"><i class="fa-solid fa-file-import mr-2 text-amber-300"></i>นำเข้า/ซิงค์รายชื่อจาก Google Sheet</h3>
+        <h3 class="font-bold text-base"><i class="fa-solid fa-file-import mr-2 text-amber-300"></i>นำเข้า/ซิงค์รายชื่อนักเรียน</h3>
         <button onclick="closeModal('importSheetModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
       </div>
       <form id="importSheetForm" onsubmit="handleImportSheet(event)" class="p-5 space-y-4">
         <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
-          <div class="font-bold"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> รูปแบบคอลัมน์ในไฟล์ Google Sheet ต้นทาง (เริ่มข้อมูลที่แถว 2):</div>
+          <div class="font-bold"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> รูปแบบคอลัมน์ไฟล์นักเรียน (แถวที่ 2 เป็นต้นไป):</div>
           <div class="grid grid-cols-2 gap-1 text-[11px]">
-            <span>• คอลัมน์ <b>A</b>: รหัสนักเรียน</span>
-            <span>• คอลัมน์ <b>B</b>: คำนำหน้า</span>
-            <span>• คอลัมน์ <b>C</b>: ชื่อจริง</span>
-            <span>• คอลัมน์ <b>D</b>: นามสกุล</span>
-            <span>• คอลัมน์ <b>E</b>: ระดับชั้น (เช่น ม.1)</span>
-            <span>• คอลัมน์ <b>F</b>: ห้อง (เช่น 1)</span>
-            <span>• คอลัมน์ <b>G</b>: เลขที่</span>
-            <span>• คอลัมน์ <b>H</b>: รหัสผ่าน (เว้นได้)</span>
+            <span>• <b>A</b>: รหัสนักเรียน</span><span>• <b>B</b>: คำนำหน้า</span>
+            <span>• <b>C</b>: ชื่อจริง</span><span>• <b>D</b>: นามสกุล</span>
+            <span>• <b>E</b>: ระดับชั้น (ม.1)</span><span>• <b>F</b>: ห้อง (1)</span>
+            <span>• <b>G</b>: เลขที่</span><span>• <b>H</b>: รหัสผ่าน (เว้นได้)</span>
           </div>
-          <p class="text-[11px] text-rose-700 pt-1">* อย่าลืมแชร์ไฟล์ต้นทางให้บัญชี Google ที่สร้างระบบนี้สามารถเข้าดูได้</p>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ของไฟล์ Google Sheet *</label>
-          <input type="text" id="importUrlInput" required placeholder="วางลิงก์ https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
         </div>
         <div>
-          <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างจะใช้ชีตแรกอัตโนมัติ)</label>
-          <input type="text" id="importSheetNameInput" placeholder="เช่น รายชื่อนักเรียน หรือเว้นว่าง" class="cute-input text-sm">
+          <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ไฟล์ Google Sheet *</label>
+          <input type="text" id="importUrlInput" required placeholder="https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
         </div>
-
-        <div class="flex gap-2 pt-1">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างใช้ชีตแรก)</label>
+          <input type="text" id="importSheetNameInput" class="cute-input text-sm">
+        </div>
+        <div class="flex gap-2">
           <button type="button" onclick="closeModal('importSheetModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
-          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm flex items-center justify-center gap-2">
-            <i class="fa-solid fa-cloud-arrow-down"></i> เชื่อมต่อและนำเข้าข้อมูล
-          </button>
+          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">เชื่อมต่อและนำเข้า</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 5 (NEW): เพิ่ม/แก้ไขข้อมูลครูและผู้บริหาร -->
+  <div id="userFormModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
+        <h3 id="userModalTitle" class="font-bold text-base"><i class="fa-solid fa-user-plus mr-2 text-amber-300"></i>เพิ่มครู / ผู้บริหาร</h3>
+        <button onclick="closeModal('userFormModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="userForm" onsubmit="handleSaveUser(event)" class="p-5 space-y-3">
+        <input type="hidden" id="uFormId">
+        <div>
+          <label class="block text-xs font-semibold mb-1">ประเภทสิทธิ์ผู้ใช้งาน *</label>
+          <select id="uFormRole" onchange="toggleUserAdvisorField()" class="cute-input text-sm">
+            <option value="Teacher">คุณครู (Teacher)</option>
+            <option value="Executive">ผู้บริหาร (Executive)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ชื่อ-นามสกุล (รวมคำนำหน้า) *</label>
+          <input type="text" id="uFormFullName" required placeholder="เช่น นายสมศักดิ์ ใจดี" class="cute-input text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ตำแหน่ง *</label>
+          <input type="text" id="uFormPosition" required placeholder="เช่น ครู คศ.2 / ผู้อำนวยการโรงเรียน" class="cute-input text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1">ชื่อผู้ใช้ (Username) *</label>
+            <input type="text" id="uFormUsername" required placeholder="เช่น teacher01" class="cute-input text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1">รหัสผ่าน *</label>
+            <input type="text" id="uFormPassword" required placeholder="เช่น 1234" class="cute-input text-sm">
+          </div>
+        </div>
+        <div id="uFormAdvisorWrap">
+          <label class="block text-xs font-semibold mb-1">ครูที่ปรึกษาประจำห้อง (ใส่ได้หลายห้องคั่นด้วย , หรือใส่ ไม่มี)</label>
+          <input type="text" id="uFormAdvisorClass" placeholder="เช่น ม.1/1 หรือ ไม่มี" class="cute-input text-sm">
+        </div>
+        <div class="pt-2 flex gap-2">
+          <button type="button" onclick="closeModal('userFormModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">บันทึกข้อมูลบุคลากร</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 6 (NEW): เลือกรายชื่อครูระบุเป็นครูที่ปรึกษาห้องเรียน -->
+  <div id="assignAdvisorModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary max-h-[85vh] flex flex-col">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base"><i class="fa-solid fa-chalkboard-user mr-2 text-amber-300"></i>เลือกครูที่ปรึกษา</h3>
+          <p id="assignAdvModalSub" class="text-xs text-amber-200">ห้องเรียน -</p>
+        </div>
+        <button onclick="closeModal('assignAdvisorModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-4 overflow-y-auto flex-1 space-y-2">
+        <input type="hidden" id="assignAdvClassRoom">
+        <p class="text-xs text-stone-500 mb-2">ติ๊กเลือกคุณครูที่ต้องการกำหนดให้เป็นครูที่ปรึกษาของห้องนี้:</p>
+        <div id="assignAdvTeacherChecklist" class="space-y-2"></div>
+      </div>
+      <div class="p-3.5 bg-stone-50 border-t flex gap-2">
+        <button type="button" onclick="closeModal('assignAdvisorModal')" class="px-4 py-2 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+        <button type="button" onclick="handleSaveClassAdvisors()" class="flex-1 btn-theme py-2 text-sm">บันทึกครูที่ปรึกษา</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal 7 (NEW): นำเข้ารายชื่อคุณครูจาก Google Sheet -->
+  <div id="importTeachersModal" class="fixed inset-0 z-40 hidden bg-black/50 flex items-center justify-center p-3">
+    <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden border-4 border-theme-secondary">
+      <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-file-excel mr-2 text-amber-300"></i>นำเข้ารายชื่อคุณครูจาก Google Sheet</h3>
+        <button onclick="closeModal('importTeachersModal')" class="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="importTeachersForm" onsubmit="handleImportTeachers(event)" class="p-5 space-y-4">
+        <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1.5">
+          <div class="font-bold"><i class="fa-solid fa-circle-info text-amber-600 mr-1"></i> รูปแบบคอลัมน์ในไฟล์รายชื่อครู (เริ่มข้อมูลที่แถวที่ 2):</div>
+          <div class="grid grid-cols-2 gap-1 text-[11px]">
+            <span>• <b>A</b>: ชื่อ-นามสกุล (เช่น นายสมชาย ใจดี)</span>
+            <span>• <b>B</b>: ชื่อผู้ใช้ (Username)</span>
+            <span>• <b>C</b>: รหัสผ่าน (เว้นได้ = 1234)</span>
+            <span>• <b>D</b>: ตำแหน่ง</span>
+            <span>• <b>E</b>: ห้องที่ปรึกษา (เช่น ม.1/1)</span>
+            <span>• <b>F</b>: สิทธิ์ (Teacher / Executive)</span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ไฟล์ Google Sheet รายชื่อครู *</label>
+          <input type="text" id="importTeacherUrlInput" required placeholder="https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างใช้ชีตแรก)</label>
+          <input type="text" id="importTeacherSheetNameInput" class="cute-input text-sm">
+        </div>
+        <div class="flex gap-2">
+          <button type="button" onclick="closeModal('importTeachersModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
+          <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">นำเข้าข้อมูลคุณครู</button>
         </div>
       </form>
     </div>
@@ -967,6 +1133,9 @@
 
   <!-- ==================== JAVASCRIPT CONTROLLER ==================== -->
   <script>
+    // =========================================================================
+    // [สำคัญ] วางลิงก์ Web App URL จาก Google Apps Script ของคุณที่นี่ (ลงท้ายด้วย /exec)
+    // =========================================================================
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwORzyF94L-dVl1yNmVNvtLcgsnAIZckPPS7SAHQai5sxNUVx7UX_iEujRqPAWZx8kx2A/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
@@ -987,7 +1156,7 @@
                   .then(async (res) => {
                     const text = await res.text();
                     try { return JSON.parse(text); }
-                    catch (err) { throw new Error('เชื่อมต่อ API ไม่สำเร็จ กรุณาเช็กลิงก์ /exec และสิทธิ์ Anyone'); }
+                    catch (err) { throw new Error('เชื่อมต่อ API ไม่สำเร็จ กรุณาตรวจสอบลิงก์ GAS_API_URL และตั้งค่า Deploy เป็นเวอร์ชันใหม่'); }
                   })
                   .then((data) => {
                     if (data && data.__apiError) {
@@ -1007,18 +1176,20 @@
         }
       };
     }
-    // ===============================================================
-    // สถานะกลางของแอปพลิเคชัน
+
+    // สถานะหลักของแอปพลิเคชัน
     let APP_STATE = {
       settings: {},
       currentUser: null,
       selectedLoginRole: 'Student',
       data: null,
       recordCategory: 'Positive',
-      charts: { status: null, classes: null }
+      charts: { status: null, classes: null },
+      autoSyncEnabled: true,
+      autoSyncTimer: null,
+      isSyncing: false
     };
 
-    // เริ่มต้นเมื่อเปิดหน้าเว็บ
     window.addEventListener('DOMContentLoaded', () => {
       selectLoginRole('Student');
       setTodayDateInput();
@@ -1038,28 +1209,61 @@
       document.getElementById('loadingText').textContent = msg;
       document.getElementById('loadingOverlay').classList.remove('hidden');
     }
-
-    function hideLoading() {
-      document.getElementById('loadingOverlay').classList.add('hidden');
-    }
+    function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
 
     function escapeHtml(str) {
-      return String(str || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     // =========================================================================
-    // 1. โหลดการตั้งค่าธีมและตรวจสอบ Session
+    // 1. ตั้งค่าธีม + ซิงค์อัตโนมัติ (Auto-Sync ทุก 30 วินาที)
     // =========================================================================
+    function startAutoSync() {
+      stopAutoSync();
+      if (!APP_STATE.autoSyncEnabled) return;
+      APP_STATE.autoSyncTimer = setInterval(() => {
+        if (APP_STATE.currentUser && !APP_STATE.isSyncing && document.visibilityState === 'visible') {
+          refreshData(false, true); // ซิงค์แบบเงียบ ไม่ขัดจังหวะการใช้งาน
+        }
+      }, 30000);
+    }
+
+    function stopAutoSync() {
+      if (APP_STATE.autoSyncTimer) {
+        clearInterval(APP_STATE.autoSyncTimer);
+        APP_STATE.autoSyncTimer = null;
+      }
+    }
+
+    function toggleAutoSync() {
+      APP_STATE.autoSyncEnabled = !APP_STATE.autoSyncEnabled;
+      const dot = document.getElementById('syncDot');
+      const txt = document.getElementById('syncStatusText');
+      if (APP_STATE.autoSyncEnabled) {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse';
+        txt.textContent = 'ซิงค์อัตโนมัติ';
+        startAutoSync();
+        refreshData(false, true);
+      } else {
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
+        txt.textContent = 'ปิดซิงค์อัตโนมัติ';
+        stopAutoSync();
+      }
+    }
+
+    function updateSyncTimestampUI(timeStr) {
+      if (!timeStr) return;
+      const txt = document.getElementById('syncStatusText');
+      const mob = document.getElementById('mobileSyncText');
+      if (txt && APP_STATE.autoSyncEnabled) txt.textContent = `ซิงค์ล่าสุด ${timeStr}`;
+      if (mob) mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ซิงค์ชีตล่าสุด ${timeStr}`;
+    }
+
     function loadInitialSettings() {
       showLoading('กำลังเตรียมระบบ...');
       google.script.run
         .withSuccessHandler(settings => {
-          applySettings(settings);
-          // ตรวจสอบว่าเคยล็อกอินค้างไว้ในแท็บนี้หรือไม่
+          applySettings(settings, true);
           const savedUser = sessionStorage.getItem('ksk_behavior_user');
           if (savedUser) {
             try {
@@ -1079,46 +1283,32 @@
         .getAppSettings();
     }
 
-    function applySettings(s) {
+    function applySettings(s, populateForm = false) {
       if (!s) return;
       APP_STATE.settings = s;
 
-      // อัปเดตตัวแปรสี CSS ทันที
       const root = document.documentElement;
       if (s.primary_color) root.style.setProperty('--primary', s.primary_color);
       if (s.secondary_color) root.style.setProperty('--secondary', s.secondary_color);
       if (s.accent_color) root.style.setProperty('--accent', s.accent_color);
 
-      // อัปเดตข้อความและโลโก้
       const sysName = s.system_name || 'ระบบบันทึกพฤติกรรมนักเรียน';
       const schoolName = s.school_name || 'โรงเรียนโคกสะอาดวิทยาคม';
       const devName = s.developer_name || 'โรงเรียนโคกสะอาดวิทยาคม';
       const logo = s.logo_url || 'https://cdn-icons-png.flaticon.com/512/2995/2995620.png';
 
       document.title = sysName;
-      ['loginSystemName', 'navSystemName'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = sysName;
-      });
-      ['loginSchoolName', 'navSchoolName'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = schoolName;
-      });
-      ['loginLogo', 'navLogo', 'logoPreviewMini'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.src = logo;
-      });
-      ['loginDevFooter', 'appDevFooter'].forEach(id => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = 'พัฒนาโดย ' + devName;
-      });
+      ['loginSystemName', 'navSystemName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = sysName; });
+      ['loginSchoolName', 'navSchoolName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = schoolName; });
+      ['loginLogo', 'navLogo'].forEach(id => { const el = document.getElementById(id); if (el) el.src = logo; });
+      ['loginDevFooter', 'appDevFooter'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = 'พัฒนาโดย ' + devName; });
 
-      // กรอกค่าลงหน้าตั้งค่า (ถ้ามี)
-      if (document.getElementById('setSystemName')) {
+      if (populateForm && document.getElementById('setSystemName')) {
         document.getElementById('setSystemName').value = sysName;
         document.getElementById('setSchoolName').value = schoolName;
         document.getElementById('setDeveloperName').value = devName;
         document.getElementById('setLogoUrl').value = logo;
+        document.getElementById('logoPreviewMini').src = logo;
         document.getElementById('setPrimaryColor').value = s.primary_color || '#5D4037';
         document.getElementById('setSecondaryColor').value = s.secondary_color || '#FFC107';
         document.getElementById('setAccentColor').value = s.accent_color || '#FFF8E1';
@@ -1134,39 +1324,36 @@
       document.getElementById('hexSecondary').textContent = document.getElementById('setSecondaryColor').value;
       document.getElementById('hexAccent').textContent = document.getElementById('setAccentColor').value;
     }
-
     ['setPrimaryColor', 'setSecondaryColor', 'setAccentColor'].forEach(id => {
       document.getElementById(id).addEventListener('input', updateColorHexLabels);
     });
 
     // =========================================================================
-    // 2. ระบบเข้าสู่ระบบ (Login)
+    // 2. ระบบเข้าสู่ระบบ
     // =========================================================================
     function selectLoginRole(role) {
       APP_STATE.selectedLoginRole = role;
       document.querySelectorAll('.role-tab-btn').forEach(btn => {
         const isActive = btn.dataset.role === role;
-        if (isActive) {
-          btn.classList.add('bg-theme-secondary', 'border-theme-primary', 'text-theme-primary', 'shadow-sm');
-          btn.classList.remove('bg-stone-50', 'border-stone-200', 'text-stone-400');
-        } else {
-          btn.classList.remove('bg-theme-secondary', 'border-theme-primary', 'text-theme-primary', 'shadow-sm');
-          btn.classList.add('bg-stone-50', 'border-stone-200', 'text-stone-400');
-        }
+        btn.classList.toggle('bg-theme-secondary', isActive);
+        btn.classList.toggle('border-theme-primary', isActive);
+        btn.classList.toggle('text-theme-primary', isActive);
+        btn.classList.toggle('shadow-sm', isActive);
+        btn.classList.toggle('bg-stone-50', !isActive);
+        btn.classList.toggle('border-stone-200', !isActive);
+        btn.classList.toggle('text-stone-400', !isActive);
       });
 
       const lbl = document.getElementById('loginUserLabel');
       const inp = document.getElementById('loginUsername');
-      if (role === 'Student') {
-        lbl.textContent = 'รหัสนักเรียน';
-        inp.placeholder = 'กรอกรหัสนักเรียน เช่น 67001';
-      } else if (role === 'Teacher') {
-        lbl.textContent = 'ชื่อผู้ใช้งาน (ครู)';
-        inp.placeholder = 'กรอกชื่อผู้ใช้ เช่น teacher1';
-      } else {
-        lbl.textContent = 'ชื่อผู้ใช้งาน (ผู้บริหาร)';
-        inp.placeholder = 'กรอกชื่อผู้ใช้ เช่น admin';
-      }
+      const map = {
+        Student: ['รหัสนักเรียน', 'กรอกรหัสนักเรียน เช่น 67001'],
+        Teacher: ['ชื่อผู้ใช้งาน (คุณครู)', 'กรอกชื่อผู้ใช้ เช่น teacher1'],
+        Executive: ['ชื่อผู้ใช้งาน (ผู้บริหาร)', 'กรอกชื่อผู้ใช้ เช่น director'],
+        Admin: ['ชื่อผู้ดูแลระบบ (แอดมิน)', 'กรอกชื่อผู้ใช้ เช่น KSW']
+      };
+      lbl.textContent = map[role][0];
+      inp.placeholder = map[role][1];
     }
 
     function fillDemo(role, user, pass) {
@@ -1203,7 +1390,6 @@
     function logout() {
       Swal.fire({
         title: 'ออกจากระบบ?',
-        text: 'คุณต้องการออกจากระบบใช่หรือไม่',
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: 'ออกจากระบบ',
@@ -1211,6 +1397,7 @@
         confirmButtonColor: APP_STATE.settings.primary_color
       }).then(result => {
         if (result.isConfirmed) {
+          stopAutoSync();
           sessionStorage.removeItem('ksk_behavior_user');
           APP_STATE.currentUser = null;
           APP_STATE.data = null;
@@ -1222,39 +1409,42 @@
     }
 
     // =========================================================================
-    // 3. เข้าสู่หน้าหลักและสร้างเมนูตามสิทธิ์
+    // 3. หน้าหลักและเมนูตามสิทธิ์ (แยก Admin ออกจาก Executive ชัดเจน)
     // =========================================================================
     function enterMainApp() {
       const u = APP_STATE.currentUser;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('mainApp').classList.remove('hidden');
 
-      const roleThai = u.role === 'Executive' ? 'ผู้บริหาร' : (u.role === 'Teacher' ? 'ครู' : 'นักเรียน');
+      const roleMap = { Admin: 'ผู้ดูแลระบบ', Executive: 'ผู้บริหาร', Teacher: 'คุณครู', Student: 'นักเรียน' };
+      const roleThai = roleMap[u.role] || u.role;
+
       document.getElementById('navUserName').textContent = u.fullName;
       document.getElementById('navUserRole').textContent = `${roleThai} • ${u.position || ''}`;
       document.getElementById('mobileUserName').textContent = u.fullName;
-      document.getElementById('mobileUserRole').textContent = u.position || roleThai;
       document.getElementById('mobileRoleBadge').textContent = roleThai;
 
       buildNavigation(u.role);
-      refreshData(true);
+      refreshData(true, false);
+      startAutoSync();
     }
 
     function buildNavigation(role) {
       let menuItems = [];
-      if (role === 'Executive') {
+      if (role === 'Admin') {
         menuItems = [
           { id: 'view-dashboard', icon: 'fa-chart-pie', label: 'ภาพรวม' },
+          { id: 'view-users', icon: 'fa-users-gear', label: 'บุคลากร' },
+          { id: 'view-students', icon: 'fa-user-graduate', label: 'นักเรียน' },
           { id: 'view-record', icon: 'fa-pen-to-square', label: 'บันทึก' },
-          { id: 'view-students', icon: 'fa-users', label: 'นักเรียน' },
           { id: 'view-logs', icon: 'fa-clock-rotate-left', label: 'ประวัติ' },
           { id: 'view-settings', icon: 'fa-sliders', label: 'ตั้งค่า' }
         ];
-      } else if (role === 'Teacher') {
+      } else if (role === 'Executive' || role === 'Teacher') {
         menuItems = [
           { id: 'view-dashboard', icon: 'fa-chart-pie', label: 'ภาพรวม' },
-          { id: 'view-record', icon: 'fa-pen-to-square', label: 'บันทึกพฤติกรรม' },
-          { id: 'view-students', icon: 'fa-users', label: 'นักเรียน' },
+          { id: 'view-record', icon: 'fa-pen-to-square', label: 'บันทึก' },
+          { id: 'view-students', icon: 'fa-user-graduate', label: 'นักเรียน' },
           { id: 'view-logs', icon: 'fa-clock-rotate-left', label: 'ประวัติ' }
         ];
       } else {
@@ -1265,25 +1455,20 @@
         ];
       }
 
-      // เมนู Desktop
-      const dNav = document.getElementById('desktopNav');
-      dNav.innerHTML = menuItems.map(m => `
+      document.getElementById('desktopNav').innerHTML = menuItems.map(m => `
         <button onclick="switchView('${m.id}')" data-view="${m.id}"
           class="nav-pill px-4 py-1.5 rounded-xl text-xs text-white/90 hover:bg-white/15 flex items-center gap-2 transition whitespace-nowrap">
-          <i class="fa-solid ${m.icon}"></i>
-          <span>${m.label}</span>
+          <i class="fa-solid ${m.icon}"></i><span>${m.label}</span>
         </button>
       `).join('');
 
-      // เมนู Mobile ด้านล่าง
-      const mNav = document.getElementById('mobileNav');
-      mNav.innerHTML = menuItems.map(m => `
+      document.getElementById('mobileNav').innerHTML = menuItems.map(m => `
         <button onclick="switchView('${m.id}')" data-view="${m.id}"
           class="mobile-tab flex-1 flex flex-col items-center py-1 text-stone-400 transition">
-          <div class="tab-icon-wrap w-9 h-7 rounded-full flex items-center justify-center text-sm transition-all">
+          <div class="tab-icon-wrap w-8 h-7 rounded-full flex items-center justify-center text-xs transition-all">
             <i class="fa-solid ${m.icon}"></i>
           </div>
-          <span class="text-[10px] mt-0.5 truncate max-w-[68px]">${m.label}</span>
+          <span class="text-[9px] mt-0.5 truncate max-w-[56px]">${m.label}</span>
         </button>
       `).join('');
     }
@@ -1294,30 +1479,37 @@
       if (target) target.classList.remove('hidden');
 
       document.querySelectorAll('.nav-pill, .mobile-tab').forEach(btn => {
-        if (btn.dataset.view === viewId) btn.classList.add('active');
-        else btn.classList.remove('active');
+        btn.classList.toggle('active', btn.dataset.view === viewId);
       });
-
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
     // =========================================================================
-    // 4. ดึงข้อมูล Dashboard ทั้งหมดจาก Code.gs
+    // 4. ดึงข้อมูล Dashboard (รองรับทั้งกดเองและซิงค์เงียบอัตโนมัติ)
     // =========================================================================
-    function refreshData(isInitial = false) {
+    function refreshData(isInitial = false, isSilent = false) {
       const u = APP_STATE.currentUser;
       if (!u) return;
 
-      showLoading('กำลังอัปเดตข้อมูลล่าสุด...');
+      APP_STATE.isSyncing = true;
+      const spinIcon = document.getElementById('manualSyncIcon');
+      if (spinIcon) spinIcon.classList.add('fa-spin');
+      if (!isSilent) showLoading('กำลังซิงค์ข้อมูลจาก Google Sheets...');
+
       google.script.run
         .withSuccessHandler(res => {
-          hideLoading();
+          APP_STATE.isSyncing = false;
+          if (spinIcon) spinIcon.classList.remove('fa-spin');
+          if (!isSilent) hideLoading();
+
           if (!res.success) {
-            Swal.fire('ไม่สามารถโหลดข้อมูลได้', res.message, 'error');
+            if (!isSilent) Swal.fire('ไม่สามารถโหลดข้อมูลได้', res.message, 'error');
             return;
           }
+
           APP_STATE.data = res;
-          applySettings(res.settings);
+          applySettings(res.settings, !isSilent);
+          updateSyncTimestampUI(res.syncedAt);
 
           if (u.role === 'Student') {
             renderStudentPortal();
@@ -1325,26 +1517,31 @@
           } else {
             populateClassFilters();
             renderDashboard();
-            renderRecordFormOptions();
+            if (!isSilent) renderRecordFormOptions();
             renderStudentsList();
             renderLogsTable();
+            if (u.role === 'Admin') renderUsersManagement();
             if (isInitial) switchView('view-dashboard');
           }
         })
         .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ผิดพลาด', err.message, 'error');
+          APP_STATE.isSyncing = false;
+          if (spinIcon) spinIcon.classList.remove('fa-spin');
+          if (!isSilent) {
+            hideLoading();
+            Swal.fire('ผิดพลาด', err.message, 'error');
+          }
         })
         .getDashboardData(u.role, u.id);
     }
 
     // =========================================================================
-    // 5. แสดงผลฝั่งผู้บริหาร และ ครู
+    // 5. แสดงผล Dashboard (แสดงครูที่ปรึกษาประจำห้องด้วย)
     // =========================================================================
     function getScoreStatusInfo(score) {
-      if (score >= 90) return { label: 'พฤติกรรมดีเยี่ยม', cls: 'bg-emerald-100 text-emerald-700', bar: 'bg-emerald-500' };
-      if (score >= 70) return { label: 'เฝ้าระวัง', cls: 'bg-amber-100 text-amber-800', bar: 'bg-amber-400' };
-      return { label: 'ต้องดูแลใกล้ชิด', cls: 'bg-rose-100 text-rose-700', bar: 'bg-rose-500' };
+      if (score >= 90) return { label: 'พฤติกรรมดีเยี่ยม', cls: 'bg-emerald-100 text-emerald-700' };
+      if (score >= 70) return { label: 'เฝ้าระวัง', cls: 'bg-amber-100 text-amber-800' };
+      return { label: 'ต้องดูแลใกล้ชิด', cls: 'bg-rose-100 text-rose-700' };
     }
 
     function renderDashboard() {
@@ -1355,38 +1552,40 @@
       document.getElementById('statGoodCount').textContent = schoolSummary.goodCount;
       document.getElementById('statRiskCount').textContent = schoolSummary.riskCount;
 
-      // ตารางสรุปรายห้อง
       const tbody = document.getElementById('classSummaryTableBody');
       if (classSummary.length === 0) {
         tbody.innerHTML = `<tr><td colspan="6" class="text-center py-6 text-stone-400">ยังไม่มีข้อมูลห้องเรียน</td></tr>`;
       } else {
-        tbody.innerHTML = classSummary.map(c => `
-          <tr onclick="jumpToClassStudents('${escapeHtml(c.classRoom)}')" class="hover:bg-amber-50/70 cursor-pointer transition">
-            <td class="py-2.5 px-3 font-bold text-theme-primary">${escapeHtml(c.classRoom)}</td>
-            <td class="py-2.5 px-3 text-center">${c.studentCount}</td>
-            <td class="py-2.5 px-3 text-center">
-              <span class="px-2 py-0.5 rounded-full font-bold ${c.avgScore >= 90 ? 'bg-emerald-100 text-emerald-700' : (c.avgScore >= 70 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')}">
-                ${c.avgScore}
-              </span>
-            </td>
-            <td class="py-2.5 px-3 text-center text-emerald-600 font-semibold">${c.positiveCount}</td>
-            <td class="py-2.5 px-3 text-center text-rose-600 font-semibold">${c.negativeCount}</td>
-            <td class="py-2.5 px-3 text-center">
-              ${c.riskCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">${c.riskCount} คน</span>` : '<span class="text-stone-300">-</span>'}
-            </td>
-          </tr>
-        `).join('');
+        tbody.innerHTML = classSummary.map(c => {
+          const advNames = (c.advisors && c.advisors.length > 0)
+            ? c.advisors.map(a => a.fullName).join(', ')
+            : 'ยังไม่ระบุครูที่ปรึกษา';
+          return `
+            <tr onclick="jumpToClassStudents('${escapeHtml(c.classRoom)}')" class="hover:bg-amber-50/70 cursor-pointer transition">
+              <td class="py-2.5 px-3">
+                <div class="font-bold text-theme-primary">${escapeHtml(c.classRoom)}</div>
+                <div class="text-[10px] text-stone-500"><i class="fa-solid fa-user-tie text-amber-500 mr-1"></i>${escapeHtml(advNames)}</div>
+              </td>
+              <td class="py-2.5 px-2 text-center">${c.studentCount}</td>
+              <td class="py-2.5 px-2 text-center">
+                <span class="px-2 py-0.5 rounded-full font-bold ${c.avgScore >= 90 ? 'bg-emerald-100 text-emerald-700' : (c.avgScore >= 70 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')}">
+                  ${c.avgScore}
+                </span>
+              </td>
+              <td class="py-2.5 px-2 text-center text-emerald-600 font-semibold">${c.positiveCount}</td>
+              <td class="py-2.5 px-2 text-center text-rose-600 font-semibold">${c.negativeCount}</td>
+              <td class="py-2.5 px-2 text-center">
+                ${c.riskCount > 0 ? `<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 font-bold">${c.riskCount}</span>` : '<span class="text-stone-300">-</span>'}
+              </td>
+            </tr>
+          `;
+        }).join('');
       }
 
-      // รายชื่อนักเรียนที่ควรดูแลใกล้ชิด (คะแนน < 90 เรียงจากน้อยไปมาก)
       const riskList = students.filter(s => s.currentScore < 90).sort((a, b) => a.currentScore - b.currentScore);
       const riskEl = document.getElementById('riskStudentsList');
       if (riskList.length === 0) {
-        riskEl.innerHTML = `
-          <div class="text-center py-8 text-emerald-600 text-xs">
-            <i class="fa-solid fa-face-smile-wink text-3xl mb-2 block"></i>
-            เยี่ยมมาก! ไม่มีนักเรียนกลุ่มเสี่ยงในขณะนี้
-          </div>`;
+        riskEl.innerHTML = `<div class="text-center py-8 text-emerald-600 text-xs"><i class="fa-solid fa-face-smile-wink text-3xl mb-2 block"></i>เยี่ยมมาก! ไม่มีนักเรียนกลุ่มเสี่ยง</div>`;
       } else {
         riskEl.innerHTML = riskList.map(s => {
           const st = getScoreStatusInfo(s.currentScore);
@@ -1410,34 +1609,22 @@
     }
 
     function renderDashboardCharts(schoolSummary, classSummary) {
-      // กราฟวงกลมสัดส่วนพฤติกรรม
       if (APP_STATE.charts.status) APP_STATE.charts.status.destroy();
-      const ctx1 = document.getElementById('chartStatusCanvas').getContext('2d');
-      APP_STATE.charts.status = new Chart(ctx1, {
+      APP_STATE.charts.status = new Chart(document.getElementById('chartStatusCanvas').getContext('2d'), {
         type: 'doughnut',
         data: {
           labels: ['พฤติกรรมดี (90+)', 'เฝ้าระวัง (70-89)', 'ดูแลใกล้ชิด (<70)'],
           datasets: [{
             data: [schoolSummary.goodCount, schoolSummary.warningCount, schoolSummary.riskCount],
             backgroundColor: ['#10B981', '#FFC107', '#F43F5E'],
-            borderWidth: 3,
-            borderColor: '#ffffff'
+            borderWidth: 3, borderColor: '#ffffff'
           }]
         },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: {
-            legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } }
-          },
-          cutout: '62%'
-        }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } } }
       });
 
-      // กราฟแท่งคะแนนเฉลี่ยรายห้อง
       if (APP_STATE.charts.classes) APP_STATE.charts.classes.destroy();
-      const ctx2 = document.getElementById('chartClassCanvas').getContext('2d');
-      APP_STATE.charts.classes = new Chart(ctx2, {
+      APP_STATE.charts.classes = new Chart(document.getElementById('chartClassCanvas').getContext('2d'), {
         type: 'bar',
         data: {
           labels: classSummary.map(c => c.classRoom),
@@ -1446,17 +1633,12 @@
             data: classSummary.map(c => c.avgScore),
             backgroundColor: APP_STATE.settings.secondary_color || '#FFC107',
             borderColor: APP_STATE.settings.primary_color || '#5D4037',
-            borderWidth: 2,
-            borderRadius: 10
+            borderWidth: 2, borderRadius: 10
           }]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          scales: {
-            y: { beginAtZero: true, max: 120, ticks: { font: { family: 'Prompt', size: 11 } } },
-            x: { ticks: { font: { family: 'Prompt', size: 11 } } }
-          },
+          responsive: true, maintainAspectRatio: false,
+          scales: { y: { beginAtZero: true, max: 120, ticks: { font: { family: 'Prompt', size: 11 } } }, x: { ticks: { font: { family: 'Prompt', size: 11 } } } },
           plugins: { legend: { display: false } }
         }
       });
@@ -1468,7 +1650,6 @@
       switchView('view-students');
     }
 
-    // ตัวกรองห้องเรียน
     function populateClassFilters() {
       const classes = APP_STATE.data.classSummary.map(c => c.classRoom);
       const optionsHtml = '<option value="ALL">ทุกห้องเรียน</option>' +
@@ -1482,17 +1663,274 @@
       stuFilter.innerHTML = optionsHtml;
       recFilter.innerHTML = optionsHtml;
 
-      // ถ้าเป็นครูประจำชั้น ให้เลือกห้องประจำชั้นเป็นค่าเริ่มต้นครั้งแรก
-      const adv = APP_STATE.currentUser.advisorClass;
+      const advRaw = APP_STATE.currentUser.advisorClass || '';
+      const firstAdv = advRaw.split(',')[0].trim();
+
       if (prevStu && classes.includes(prevStu)) stuFilter.value = prevStu;
-      else if (adv && classes.includes(adv)) stuFilter.value = adv;
+      else if (firstAdv && classes.includes(firstAdv)) stuFilter.value = firstAdv;
 
       if (prevRec && classes.includes(prevRec)) recFilter.value = prevRec;
-      else if (adv && classes.includes(adv)) recFilter.value = adv;
+      else if (firstAdv && classes.includes(firstAdv)) recFilter.value = firstAdv;
     }
 
     // =========================================================================
-    // 6. หน้าบันทึกพฤติกรรม
+    // 6. จัดการบุคลากร (ครู/ผู้บริหาร) และกำหนดครูที่ปรึกษา (Admin KSW)
+    // =========================================================================
+    function renderUsersManagement() {
+      const users = APP_STATE.data.users || [];
+      const classSummary = APP_STATE.data.classSummary || [];
+
+      // ส่วนที่ 1: การ์ดกำหนดครูที่ปรึกษาแต่ละห้องเรียน
+      const advGrid = document.getElementById('advisorClassGrid');
+      if (classSummary.length === 0) {
+        advGrid.innerHTML = `<div class="col-span-full text-center py-6 text-stone-400 text-xs">ยังไม่มีห้องเรียน กดปุ่ม "กำหนดห้องเรียนใหม่" หรือเพิ่มรายชื่อนักเรียนก่อน</div>`;
+      } else {
+        advGrid.innerHTML = classSummary.map(c => {
+          const advHtml = (c.advisors && c.advisors.length > 0)
+            ? c.advisors.map(a => `<span class="inline-block px-2 py-0.5 rounded-lg bg-amber-100 text-theme-primary text-[11px] font-medium">${escapeHtml(a.fullName)}</span>`).join(' ')
+            : `<span class="text-[11px] text-rose-500 italic">ยังไม่ระบุครูที่ปรึกษา</span>`;
+          return `
+            <div class="p-3.5 rounded-2xl border-2 border-amber-100 bg-amber-50/30 flex flex-col justify-between gap-2.5">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-sm text-theme-primary"><i class="fa-solid fa-door-open text-amber-500 mr-1.5"></i>ห้อง ${escapeHtml(c.classRoom)}</span>
+                <span class="text-[10px] text-stone-400">${c.studentCount} คน</span>
+              </div>
+              <div class="flex flex-wrap gap-1">${advHtml}</div>
+              <button onclick="openAssignAdvisorModal('${escapeHtml(c.classRoom)}')"
+                class="w-full py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-theme-primary transition">
+                <i class="fa-solid fa-user-check mr-1"></i> เลือกครูที่ปรึกษา
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ส่วนที่ 2: ตารางรายชื่อครูและผู้บริหาร
+      const kw = (document.getElementById('userSearchInput').value || '').toLowerCase().trim();
+      const roleFilter = document.getElementById('userRoleFilter').value;
+
+      const filtered = users.filter(u => {
+        const matchRole = roleFilter === 'ALL' || u.role === roleFilter;
+        const matchKw = !kw || u.fullName.toLowerCase().includes(kw) || u.username.toLowerCase().includes(kw) || u.position.toLowerCase().includes(kw);
+        return matchRole && matchKw;
+      });
+
+      const tbody = document.getElementById('usersTableBody');
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">ไม่พบรายชื่อบุคลากร</td></tr>`;
+        return;
+      }
+
+      const roleBadges = {
+        Admin: '<span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold">แอดมิน</span>',
+        Executive: '<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold">ผู้บริหาร</span>',
+        Teacher: '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 font-bold">คุณครู</span>'
+      };
+
+      tbody.innerHTML = filtered.map(u => `
+        <tr class="hover:bg-amber-50/50 transition">
+          <td class="py-2.5 px-3">
+            <div class="font-bold text-theme-primary">${escapeHtml(u.fullName)}</div>
+            <div class="text-[10px] text-stone-500">${escapeHtml(u.position)}</div>
+          </td>
+          <td class="py-2.5 px-3 whitespace-nowrap">${roleBadges[u.role] || escapeHtml(u.role)}</td>
+          <td class="py-2.5 px-3">
+            <div class="font-mono text-[11px] font-semibold text-stone-700">${escapeHtml(u.username)}</div>
+            <div class="font-mono text-[10px] text-stone-400">รหัส: ${escapeHtml(u.password)}</div>
+          </td>
+          <td class="py-2.5 px-3 font-medium text-theme-primary">${escapeHtml(u.advisorClass || '-')}</td>
+          <td class="py-2.5 px-3 text-center whitespace-nowrap">
+            <button onclick="openUserModal('${escapeHtml(u.userId)}')" title="แก้ไขข้อมูล"
+              class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition mr-1">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            ${u.role !== 'Admin' ? `
+              <button onclick="confirmDeleteUser('${escapeHtml(u.userId)}', '${escapeHtml(u.fullName)}')" title="ลบรายชื่อ"
+                class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            ` : ''}
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function toggleUserAdvisorField() {
+      const role = document.getElementById('uFormRole').value;
+      document.getElementById('uFormAdvisorWrap').classList.toggle('hidden', role !== 'Teacher');
+    }
+
+    function openUserModal(userId = '') {
+      const roleSelect = document.getElementById('uFormRole');
+      const unameInput = document.getElementById('uFormUsername');
+
+      if (!userId) {
+        document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-2 text-amber-300"></i>เพิ่มครู / ผู้บริหารใหม่';
+        document.getElementById('userForm').reset();
+        document.getElementById('uFormId').value = '';
+        roleSelect.disabled = false;
+        unameInput.readOnly = false;
+        document.getElementById('uFormAdvisorClass').value = 'ไม่มี';
+        toggleUserAdvisorField();
+      } else {
+        const u = (APP_STATE.data.users || []).find(x => x.userId === userId);
+        if (!u) return;
+        document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-pen mr-2 text-amber-300"></i>แก้ไขข้อมูลบุคลากร';
+        document.getElementById('uFormId').value = u.userId;
+        document.getElementById('uFormFullName').value = u.fullName;
+        document.getElementById('uFormPosition').value = u.position;
+        unameInput.value = u.username;
+        document.getElementById('uFormPassword').value = u.password;
+        document.getElementById('uFormAdvisorClass').value = u.advisorClass || 'ไม่มี';
+
+        if (u.role === 'Admin') {
+          roleSelect.innerHTML = '<option value="Admin">ผู้ดูแลระบบ (Admin)</option>';
+          roleSelect.value = 'Admin';
+          roleSelect.disabled = true;
+          unameInput.readOnly = true;
+        } else {
+          roleSelect.innerHTML = '<option value="Teacher">คุณครู (Teacher)</option><option value="Executive">ผู้บริหาร (Executive)</option>';
+          roleSelect.value = u.role;
+          roleSelect.disabled = false;
+          unameInput.readOnly = false;
+        }
+        toggleUserAdvisorField();
+      }
+      openModal('userFormModal');
+    }
+
+    function handleSaveUser(e) {
+      e.preventDefault();
+      const payload = {
+        userId: document.getElementById('uFormId').value,
+        role: document.getElementById('uFormRole').value,
+        fullName: document.getElementById('uFormFullName').value.trim(),
+        position: document.getElementById('uFormPosition').value.trim(),
+        username: document.getElementById('uFormUsername').value.trim(),
+        password: document.getElementById('uFormPassword').value.trim(),
+        advisorClass: document.getElementById('uFormAdvisorClass').value.trim()
+      };
+
+      showLoading('กำลังบันทึกข้อมูลบุคลากร...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'warning'); return; }
+          closeModal('userFormModal');
+          Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: res.message, timer: 1800, showConfirmButton: false });
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .saveUserAccount(payload);
+    }
+
+    function confirmDeleteUser(userId, fullName) {
+      Swal.fire({
+        title: `ลบรายชื่อ ${fullName}?`,
+        text: 'ผู้ใช้นี้จะไม่สามารถล็อกอินเข้าสู่ระบบได้อีก',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ลบรายชื่อ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#E11D48'
+      }).then(result => {
+        if (result.isConfirmed) {
+          showLoading('กำลังลบรายชื่อ...');
+          google.script.run
+            .withSuccessHandler(res => {
+              hideLoading();
+              if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'error'); return; }
+              Swal.fire({ icon: 'success', title: 'ลบเรียบร้อย', timer: 1400, showConfirmButton: false });
+              refreshData(false, false);
+            })
+            .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .deleteUserAccount(userId);
+        }
+      });
+    }
+
+    function openAddRoomAdvisorPrompt() {
+      Swal.fire({
+        title: 'ระบุชื่อห้องเรียน',
+        input: 'text',
+        inputPlaceholder: 'เช่น ม.1/3 หรือ ม.4/2',
+        showCancelButton: true,
+        confirmButtonText: 'ถัดไป (เลือกครู)',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: APP_STATE.settings.primary_color
+      }).then(res => {
+        if (res.isConfirmed && res.value && res.value.trim()) {
+          openAssignAdvisorModal(res.value.trim());
+        }
+      });
+    }
+
+    function openAssignAdvisorModal(classRoom) {
+      const teachers = (APP_STATE.data.users || []).filter(u => u.role === 'Teacher');
+      document.getElementById('assignAdvClassRoom').value = classRoom;
+      document.getElementById('assignAdvModalSub').textContent = `ห้องเรียน ${classRoom}`;
+
+      const box = document.getElementById('assignAdvTeacherChecklist');
+      if (teachers.length === 0) {
+        box.innerHTML = `<div class="text-center py-6 text-xs text-stone-400">ยังไม่มีรายชื่อคุณครูในระบบ กรุณาเพิ่มรายชื่อคุณครูก่อน</div>`;
+      } else {
+        box.innerHTML = teachers.map(t => {
+          const advArr = (t.advisorClass || '').split(',').map(s => s.trim());
+          const checked = advArr.includes(classRoom) ? 'checked' : '';
+          return `
+            <label class="flex items-center justify-between p-3 rounded-2xl border-2 border-stone-100 hover:border-amber-300 bg-stone-50/50 cursor-pointer transition">
+              <div class="flex items-center gap-3">
+                <input type="checkbox" name="advTeacherCheck" value="${escapeHtml(t.userId)}" ${checked} class="w-4 h-4 accent-amber-600 rounded">
+                <div>
+                  <div class="text-xs font-bold text-theme-primary">${escapeHtml(t.fullName)}</div>
+                  <div class="text-[10px] text-stone-500">ปัจจุบันดูแล: ${escapeHtml(t.advisorClass || 'ไม่มี')}</div>
+                </div>
+              </div>
+              <span class="text-[10px] text-stone-400">${escapeHtml(t.position)}</span>
+            </label>
+          `;
+        }).join('');
+      }
+      openModal('assignAdvisorModal');
+    }
+
+    function handleSaveClassAdvisors() {
+      const classRoom = document.getElementById('assignAdvClassRoom').value;
+      const selectedIds = Array.from(document.querySelectorAll('input[name="advTeacherCheck"]:checked')).map(cb => cb.value);
+
+      showLoading('กำลังบันทึกครูที่ปรึกษา...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'error'); return; }
+          closeModal('assignAdvisorModal');
+          Swal.fire({ icon: 'success', title: 'สำเร็จ!', text: res.message, timer: 1800, showConfirmButton: false });
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .assignClassAdvisors(classRoom, selectedIds);
+    }
+
+    function handleImportTeachers(e) {
+      e.preventDefault();
+      const url = document.getElementById('importTeacherUrlInput').value.trim();
+      const sheetName = document.getElementById('importTeacherSheetNameInput').value.trim();
+
+      showLoading('กำลังนำเข้ารายชื่อคุณครูจาก Google Sheet...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('นำเข้าไม่สำเร็จ', res.message, 'error'); return; }
+          closeModal('importTeachersModal');
+          Swal.fire('สำเร็จ!', res.message, 'success');
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .importTeachersFromSheetUrl(url, sheetName);
+    }
+
+    // =========================================================================
+    // 7. หน้าบันทึกพฤติกรรม
     // =========================================================================
     function renderRecordFormOptions() {
       updateRecordStudentDropdown();
@@ -1505,7 +1943,6 @@
       const select = document.getElementById('recStudentSelect');
       select.innerHTML = '<option value="">-- เลือกนักเรียน --</option>' +
         students.map(s => `<option value="${escapeHtml(s.studentId)}">[${escapeHtml(s.classRoom)}] เลขที่ ${s.number} - ${escapeHtml(s.fullName)} (${s.currentScore} คะแนน)</option>`).join('');
-
       if (preselectId) select.value = preselectId;
       showRecordStudentPreview();
     }
@@ -1513,10 +1950,7 @@
     function showRecordStudentPreview() {
       const sid = document.getElementById('recStudentSelect').value;
       const box = document.getElementById('recStudentPreview');
-      if (!sid) {
-        box.classList.add('hidden');
-        return;
-      }
+      if (!sid) { box.classList.add('hidden'); return; }
       const stu = APP_STATE.data.students.find(s => s.studentId === sid);
       if (!stu) return;
       document.getElementById('prevStuName').textContent = stu.fullName;
@@ -1539,10 +1973,8 @@
       }
 
       const types = APP_STATE.data.behaviorTypes.filter(t => t.category === cat);
-      const sel = document.getElementById('recTypeSelect');
-      sel.innerHTML = '<option value="">-- เลือกรายการพฤติกรรม หรือพิมพ์เองด้านล่าง --</option>' +
+      document.getElementById('recTypeSelect').innerHTML = '<option value="">-- เลือกรายการพฤติกรรม หรือพิมพ์เองด้านล่าง --</option>' +
         types.map(t => `<option value="${escapeHtml(t.typeId)}">${escapeHtml(t.title)} (${t.points >= 0 ? '+' : ''}${t.points} คะแนน)</option>`).join('');
-
       document.getElementById('recCustomTitle').value = '';
       document.getElementById('recPoints').value = cat === 'Positive' ? 5 : -5;
     }
@@ -1568,33 +2000,24 @@
         recorderName: APP_STATE.currentUser.fullName
       };
 
-      if (!payload.studentId) {
-        Swal.fire('แจ้งเตือน', 'กรุณาเลือกนักเรียนก่อนบันทึก', 'warning');
-        return;
-      }
+      if (!payload.studentId) { Swal.fire('แจ้งเตือน', 'กรุณาเลือกนักเรียนก่อนบันทึก', 'warning'); return; }
 
       showLoading('กำลังบันทึกพฤติกรรม...');
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
-          if (!res.success) {
-            Swal.fire('บันทึกไม่สำเร็จ', res.message, 'error');
-            return;
-          }
-          Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ!', text: res.message, timer: 2000, showConfirmButton: false });
+          if (!res.success) { Swal.fire('บันทึกไม่สำเร็จ', res.message, 'error'); return; }
+          Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ!', text: res.message, timer: 1800, showConfirmButton: false });
           document.getElementById('recNote').value = '';
           document.getElementById('recTypeSelect').value = '';
-          refreshData(false);
+          refreshData(false, false);
         })
-        .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .addBehaviorLog(payload);
     }
 
     // =========================================================================
-    // 7. หน้ารายชื่อนักเรียน & Modal รายบุคคล & นำเข้า Google Sheet
+    // 8. นักเรียน (ดู / เพิ่ม / แอดมินแก้ไขชื่อ / ลบ / นำเข้า)
     // =========================================================================
     function renderStudentsList() {
       const kw = (document.getElementById('stuSearchInput').value || '').toLowerCase().trim();
@@ -1619,9 +2042,7 @@
             class="cute-card cute-card-hover p-4 cursor-pointer flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-theme-primary flex items-center justify-center font-bold text-sm flex-shrink-0">
-                  ${s.number || '#'}
-                </div>
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-theme-primary flex items-center justify-center font-bold text-sm flex-shrink-0">${s.number || '#'}</div>
                 <div class="min-w-0">
                   <div class="font-bold text-sm text-theme-primary truncate">${escapeHtml(s.fullName)}</div>
                   <div class="text-[11px] text-stone-500">ห้อง ${escapeHtml(s.classRoom)} • รหัส ${escapeHtml(s.studentId)}</div>
@@ -1632,7 +2053,6 @@
                 <div class="text-[10px] text-stone-400">คะแนน</div>
               </div>
             </div>
-
             <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-[11px]">
               <span class="px-2.5 py-0.5 rounded-full font-semibold ${st.cls}">${st.label}</span>
               <div class="flex gap-2.5 font-medium">
@@ -1657,21 +2077,35 @@
       document.getElementById('modalStuNeg').textContent = `-${stu.negativePoints}`;
 
       const logBox = document.getElementById('modalStuLogs');
-      if (stuLogs.length === 0) {
-        logBox.innerHTML = `<div class="text-center py-6 text-xs text-stone-400">ยังไม่มีประวัติการบันทึกพฤติกรรม</div>`;
-      } else {
-        logBox.innerHTML = stuLogs.map(l => `
-          <div class="p-3 rounded-2xl border ${l.points >= 0 ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40'} flex justify-between gap-2">
-            <div>
-              <div class="text-xs font-bold text-theme-primary">${escapeHtml(l.behaviorTitle)}</div>
-              ${l.note ? `<div class="text-[11px] text-stone-600 mt-0.5">หมายเหตุ: ${escapeHtml(l.note)}</div>` : ''}
-              <div class="text-[10px] text-stone-400 mt-1">${escapeHtml(l.date)} • บันทึกโดย ${escapeHtml(l.recorderName)}</div>
+      logBox.innerHTML = stuLogs.length === 0
+        ? `<div class="text-center py-6 text-xs text-stone-400">ยังไม่มีประวัติการบันทึกพฤติกรรม</div>`
+        : stuLogs.map(l => `
+            <div class="p-3 rounded-2xl border ${l.points >= 0 ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40'} flex justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold text-theme-primary">${escapeHtml(l.behaviorTitle)}</div>
+                ${l.note ? `<div class="text-[11px] text-stone-600 mt-0.5">หมายเหตุ: ${escapeHtml(l.note)}</div>` : ''}
+                <div class="text-[10px] text-stone-400 mt-1">${escapeHtml(l.date)} • บันทึกโดย ${escapeHtml(l.recorderName)}</div>
+              </div>
+              <div class="font-extrabold text-sm flex-shrink-0 ${l.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${l.points >= 0 ? '+' : ''}${l.points}
+              </div>
             </div>
-            <div class="font-extrabold text-sm flex-shrink-0 ${l.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${l.points >= 0 ? '+' : ''}${l.points}
-            </div>
-          </div>
-        `).join('');
+          `).join('');
+
+      // แสดงปุ่มแก้ไข/ลบนักเรียนเฉพาะแอดมิน
+      const isAdmin = APP_STATE.currentUser && APP_STATE.currentUser.role === 'Admin';
+      const adminBox = document.getElementById('adminStudentActions');
+      adminBox.classList.toggle('hidden', !isAdmin);
+
+      if (isAdmin) {
+        document.getElementById('modalEditStuBtn').onclick = () => {
+          closeModal('studentDetailModal');
+          openEditStudentModal(stu);
+        };
+        document.getElementById('modalDeleteStuBtn').onclick = () => {
+          closeModal('studentDetailModal');
+          confirmDeleteStudent(stu);
+        };
       }
 
       document.getElementById('modalQuickRecordBtn').onclick = () => {
@@ -1682,6 +2116,73 @@
       };
 
       openModal('studentDetailModal');
+    }
+
+    function openEditStudentModal(stu) {
+      document.getElementById('editStuOrigId').value = stu.studentId;
+      document.getElementById('editStuId').value = stu.studentId;
+      document.getElementById('editStuPrefix').value = stu.prefix || 'ด.ช.';
+      document.getElementById('editStuFirst').value = stu.firstName;
+      document.getElementById('editStuLast').value = stu.lastName;
+      document.getElementById('editStuGrade').value = stu.grade || 'ม.1';
+      document.getElementById('editStuRoom').value = stu.room || '1';
+      document.getElementById('editStuNumber').value = stu.number || 1;
+      document.getElementById('editStuPass').value = stu.password || stu.studentId;
+      document.getElementById('editStuBaseScore').value = stu.baseScore || 100;
+      openModal('editStudentModal');
+    }
+
+    function handleUpdateStudent(e) {
+      e.preventDefault();
+      const stu = {
+        originalStudentId: document.getElementById('editStuOrigId').value,
+        studentId: document.getElementById('editStuId').value.trim(),
+        prefix: document.getElementById('editStuPrefix').value,
+        firstName: document.getElementById('editStuFirst').value.trim(),
+        lastName: document.getElementById('editStuLast').value.trim(),
+        grade: document.getElementById('editStuGrade').value,
+        room: document.getElementById('editStuRoom').value.trim(),
+        number: document.getElementById('editStuNumber').value,
+        password: document.getElementById('editStuPass').value.trim(),
+        baseScore: document.getElementById('editStuBaseScore').value
+      };
+
+      showLoading('กำลังบันทึกการแก้ไขข้อมูลนักเรียน...');
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'warning'); return; }
+          closeModal('editStudentModal');
+          Swal.fire({ icon: 'success', title: 'แก้ไขสำเร็จ!', text: res.message, timer: 1800, showConfirmButton: false });
+          refreshData(false, false);
+        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+        .updateStudent(stu);
+    }
+
+    function confirmDeleteStudent(stu) {
+      Swal.fire({
+        title: `ลบนักเรียน ${stu.fullName}?`,
+        text: 'ข้อมูลนักเรียนจะถูกลบออกจากชีต Students',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ลบข้อมูล',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#E11D48'
+      }).then(result => {
+        if (result.isConfirmed) {
+          showLoading('กำลังลบนักเรียน...');
+          google.script.run
+            .withSuccessHandler(res => {
+              hideLoading();
+              if (!res.success) { Swal.fire('ผิดพลาด', res.message, 'error'); return; }
+              Swal.fire({ icon: 'success', title: 'ลบเรียบร้อย', timer: 1400, showConfirmButton: false });
+              refreshData(false, false);
+            })
+            .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+            .deleteStudent(stu.studentId);
+        }
+      });
     }
 
     function handleAddSingleStudent(e) {
@@ -1701,19 +2202,13 @@
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
-          if (!res.success) {
-            Swal.fire('ไม่สำเร็จ', res.message, 'warning');
-            return;
-          }
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'warning'); return; }
           closeModal('addStudentModal');
           document.getElementById('addStudentForm').reset();
           Swal.fire('สำเร็จ!', res.message, 'success');
-          refreshData(false);
+          refreshData(false, false);
         })
-        .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .addSingleStudent(stu);
     }
 
@@ -1722,27 +2217,21 @@
       const url = document.getElementById('importUrlInput').value.trim();
       const sheetName = document.getElementById('importSheetNameInput').value.trim();
 
-      showLoading('กำลังเชื่อมต่อไปยัง Google Sheet และนำเข้าข้อมูล...');
+      showLoading('กำลังนำเข้าข้อมูลนักเรียน...');
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
-          if (!res.success) {
-            Swal.fire('นำเข้าไม่สำเร็จ', res.message, 'error');
-            return;
-          }
+          if (!res.success) { Swal.fire('นำเข้าไม่สำเร็จ', res.message, 'error'); return; }
           closeModal('importSheetModal');
           Swal.fire('ซิงค์ข้อมูลเรียบร้อย!', res.message, 'success');
-          refreshData(false);
+          refreshData(false, false);
         })
-        .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .importStudentsFromSheetUrl(url, sheetName);
     }
 
     // =========================================================================
-    // 8. หน้าประวัติพฤติกรรมทั้งหมด & การลบ
+    // 9. ประวัติพฤติกรรมทั้งหมด + ตั้งค่า
     // =========================================================================
     function renderLogsTable() {
       const kw = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
@@ -1750,10 +2239,7 @@
 
       const filtered = APP_STATE.data.logs.filter(l => {
         const matchCat = cat === 'ALL' || l.category === cat;
-        const matchKw = !kw ||
-          l.studentName.toLowerCase().includes(kw) ||
-          l.behaviorTitle.toLowerCase().includes(kw) ||
-          l.classRoom.toLowerCase().includes(kw);
+        const matchKw = !kw || l.studentName.toLowerCase().includes(kw) || l.behaviorTitle.toLowerCase().includes(kw) || l.classRoom.toLowerCase().includes(kw);
         return matchCat && matchKw;
       });
 
@@ -1781,8 +2267,7 @@
           </td>
           <td class="py-2.5 px-3 text-stone-500 whitespace-nowrap">${escapeHtml(l.recorderName)}</td>
           <td class="py-2.5 px-3 text-center">
-            <button onclick="confirmDeleteLog('${escapeHtml(l.logId)}')" title="ลบรายการ"
-              class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
+            <button onclick="confirmDeleteLog('${escapeHtml(l.logId)}')" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
               <i class="fa-solid fa-trash-can"></i>
             </button>
           </td>
@@ -1805,25 +2290,16 @@
           google.script.run
             .withSuccessHandler(res => {
               hideLoading();
-              if (!res.success) {
-                Swal.fire('ผิดพลาด', res.message, 'error');
-                return;
-              }
+              if (!res.success) { Swal.fire('ผิดพลาด', res.message, 'error'); return; }
               Swal.fire({ icon: 'success', title: 'ลบเรียบร้อย', timer: 1400, showConfirmButton: false });
-              refreshData(false);
+              refreshData(false, false);
             })
-            .withFailureHandler(err => {
-              hideLoading();
-              Swal.fire('ผิดพลาด', err.message, 'error');
-            })
+            .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
             .deleteBehaviorLog(logId);
         }
       });
     }
 
-    // =========================================================================
-    // 9. หน้าตั้งค่าระบบ (ผู้บริหาร)
-    // =========================================================================
     function resetDefaultSchoolColors() {
       document.getElementById('setPrimaryColor').value = '#5D4037';
       document.getElementById('setSecondaryColor').value = '#FFC107';
@@ -1849,22 +2325,16 @@
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
-          if (!res.success) {
-            Swal.fire('ไม่สำเร็จ', res.message, 'error');
-            return;
-          }
-          applySettings(res.settings);
+          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'error'); return; }
+          applySettings(res.settings, true);
           Swal.fire('บันทึกเรียบร้อย!', 'อัปเดตธีมและการตั้งค่าระบบแล้ว', 'success');
         })
-        .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ผิดพลาด', err.message, 'error');
-        })
+        .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .saveAppSettings(newSettings);
     }
 
     // =========================================================================
-    // 10. แสดงผลฝั่งนักเรียน (Student Portal)
+    // 10. ฝั่งนักเรียน
     // =========================================================================
     function renderStudentPortal() {
       const { myProfile, myClassStat, myLogs, schoolSummary, classSummary, behaviorTypes } = APP_STATE.data;
@@ -1877,39 +2347,36 @@
       document.getElementById('myPosPoints').textContent = myProfile.positivePoints;
       document.getElementById('myNegPoints').textContent = myProfile.negativePoints;
 
+      const advNames = (myClassStat && myClassStat.advisors && myClassStat.advisors.length > 0)
+        ? 'ครูที่ปรึกษา: ' + myClassStat.advisors.map(a => a.fullName).join(', ')
+        : '';
+      document.getElementById('myAdvisorLine').textContent = advNames;
+
       const badge = document.getElementById('myStatusBadge');
       badge.textContent = st.label;
       badge.className = `inline-block text-xs px-3 py-0.5 rounded-full font-semibold mb-1.5 ${st.cls}`;
 
-      // ประวัติพฤติกรรมส่วนตัว
       const logsBox = document.getElementById('myLogsContainer');
-      if (myLogs.length === 0) {
-        logsBox.innerHTML = `
-          <div class="text-center py-8 text-stone-400 text-xs">
-            <i class="fa-solid fa-sparkles text-3xl text-amber-400 mb-2 block"></i>
-            ยังไม่มีรายการบันทึกพฤติกรรม รักษาความดีต่อไปนะ!
-          </div>`;
-      } else {
-        logsBox.innerHTML = myLogs.map(l => `
-          <div class="p-3.5 rounded-2xl border-2 ${l.points >= 0 ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40'} flex items-center justify-between gap-3">
-            <div class="flex items-start gap-3">
-              <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${l.points >= 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}">
-                <i class="fa-solid ${l.points >= 0 ? 'fa-star' : 'fa-circle-exclamation'}"></i>
+      logsBox.innerHTML = myLogs.length === 0
+        ? `<div class="text-center py-8 text-stone-400 text-xs"><i class="fa-solid fa-sparkles text-3xl text-amber-400 mb-2 block"></i>ยังไม่มีรายการบันทึกพฤติกรรม รักษาความดีต่อไปนะ!</div>`
+        : myLogs.map(l => `
+            <div class="p-3.5 rounded-2xl border-2 ${l.points >= 0 ? 'border-emerald-100 bg-emerald-50/40' : 'border-rose-100 bg-rose-50/40'} flex items-center justify-between gap-3">
+              <div class="flex items-start gap-3">
+                <div class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 ${l.points >= 0 ? 'bg-emerald-100 text-emerald-600' : 'bg-rose-100 text-rose-600'}">
+                  <i class="fa-solid ${l.points >= 0 ? 'fa-star' : 'fa-circle-exclamation'}"></i>
+                </div>
+                <div>
+                  <div class="text-sm font-bold text-theme-primary">${escapeHtml(l.behaviorTitle)}</div>
+                  ${l.note ? `<div class="text-xs text-stone-600 mt-0.5">${escapeHtml(l.note)}</div>` : ''}
+                  <div class="text-[11px] text-stone-400 mt-1">${escapeHtml(l.date)} • ครูผู้บันทึก: ${escapeHtml(l.recorderName)}</div>
+                </div>
               </div>
-              <div>
-                <div class="text-sm font-bold text-theme-primary">${escapeHtml(l.behaviorTitle)}</div>
-                ${l.note ? `<div class="text-xs text-stone-600 mt-0.5">${escapeHtml(l.note)}</div>` : ''}
-                <div class="text-[11px] text-stone-400 mt-1">${escapeHtml(l.date)} • ครูผู้บันทึก: ${escapeHtml(l.recorderName)}</div>
+              <div class="text-lg font-extrabold flex-shrink-0 ${l.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
+                ${l.points >= 0 ? '+' : ''}${l.points}
               </div>
             </div>
-            <div class="text-lg font-extrabold flex-shrink-0 ${l.points >= 0 ? 'text-emerald-600' : 'text-rose-600'}">
-              ${l.points >= 0 ? '+' : ''}${l.points}
-            </div>
-          </div>
-        `).join('');
-      }
+          `).join('');
 
-      // หน้าภาพรวมโรงเรียนของนักเรียน
       document.getElementById('stuMyScoreComp').textContent = myProfile.currentScore;
       document.getElementById('stuClassAvgComp').textContent = myClassStat ? myClassStat.avgScore : '-';
       document.getElementById('stuSchoolAvgComp').textContent = schoolSummary.avgScore;
@@ -1933,38 +2400,23 @@
         `;
       }).join('');
 
-      // เกณฑ์คะแนนพฤติกรรม
-      const posRules = behaviorTypes.filter(t => t.category === 'Positive');
-      const negRules = behaviorTypes.filter(t => t.category === 'Negative');
-
-      document.getElementById('rulesPosList').innerHTML = posRules.map(r => `
+      document.getElementById('rulesPosList').innerHTML = behaviorTypes.filter(t => t.category === 'Positive').map(r => `
         <div class="p-3 rounded-2xl bg-emerald-50/60 border border-emerald-100 flex justify-between items-center gap-2">
-          <div>
-            <div class="text-xs font-bold text-stone-800">${escapeHtml(r.title)}</div>
-            <div class="text-[11px] text-stone-500">${escapeHtml(r.description)}</div>
-          </div>
+          <div><div class="text-xs font-bold text-stone-800">${escapeHtml(r.title)}</div><div class="text-[11px] text-stone-500">${escapeHtml(r.description)}</div></div>
           <span class="px-2.5 py-1 rounded-xl bg-emerald-100 text-emerald-700 font-bold text-xs flex-shrink-0">+${r.points}</span>
         </div>
       `).join('');
 
-      document.getElementById('rulesNegList').innerHTML = negRules.map(r => `
+      document.getElementById('rulesNegList').innerHTML = behaviorTypes.filter(t => t.category === 'Negative').map(r => `
         <div class="p-3 rounded-2xl bg-rose-50/60 border border-rose-100 flex justify-between items-center gap-2">
-          <div>
-            <div class="text-xs font-bold text-stone-800">${escapeHtml(r.title)}</div>
-            <div class="text-[11px] text-stone-500">${escapeHtml(r.description)}</div>
-          </div>
+          <div><div class="text-xs font-bold text-stone-800">${escapeHtml(r.title)}</div><div class="text-[11px] text-stone-500">${escapeHtml(r.description)}</div></div>
           <span class="px-2.5 py-1 rounded-xl bg-rose-100 text-rose-700 font-bold text-xs flex-shrink-0">${r.points}</span>
         </div>
       `).join('');
     }
 
-    // ฟังก์ชันเปิด-ปิด Modal
-    function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-    function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
   </script>
 </body>
 </html>
