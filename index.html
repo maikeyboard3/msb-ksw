@@ -967,23 +967,16 @@
 
   <!-- ==================== JAVASCRIPT CONTROLLER ==================== -->
   <script>
-    // ================== ตัวเชื่อม API สำหรับ Vercel ==================
-    // วางลิงก์ Web App URL จาก Apps Script ลงในเครื่องหมายคำพูดด้านล่าง
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwORzyF94L-dVl1yNmVNvtLcgsnAIZckPPS7SAHQai5sxNUVx7UX_iEujRqPAWZx8kx2A/exec';
 
-    // จำลอง google.script.run ให้ทำงานผ่าน fetch อัตโนมัติเมื่อรันบน Vercel
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
       window.google = {
         script: {
           run: (function createRunner(successHandler, failureHandler) {
             return new Proxy({}, {
               get(_, prop) {
-                if (prop === 'withSuccessHandler') {
-                  return (fn) => createRunner(fn, failureHandler);
-                }
-                if (prop === 'withFailureHandler') {
-                  return (fn) => createRunner(successHandler, fn);
-                }
+                if (prop === 'withSuccessHandler') return (fn) => createRunner(fn, failureHandler);
+                if (prop === 'withFailureHandler') return (fn) => createRunner(successHandler, fn);
                 return (...args) => {
                   fetch(GAS_API_URL, {
                     method: 'POST',
@@ -993,11 +986,8 @@
                   })
                   .then(async (res) => {
                     const text = await res.text();
-                    try {
-                      return JSON.parse(text);
-                    } catch (err) {
-                      throw new Error('เชื่อมต่อ API ไม่สำเร็จ กรุณาตรวจสอบลิงก์ GAS_API_URL และตั้งค่าสิทธิ์เป็น "ทุกคน"');
-                    }
+                    try { return JSON.parse(text); }
+                    catch (err) { throw new Error('เชื่อมต่อ API ไม่สำเร็จ กรุณาเช็กลิงก์ /exec และสิทธิ์ Anyone'); }
                   })
                   .then((data) => {
                     if (data && data.__apiError) {
