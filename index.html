@@ -23,9 +23,11 @@
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://script.google.com">
+  <link rel="dns-prefetch" href="https://script.googleusercontent.com">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
 
   <style>
     :root {
@@ -156,57 +158,68 @@
       0%, 80%, 100% { transform: scale(0.6); opacity: 0.4; }
       40% { transform: scale(1.1); opacity: 1; }
     }
+    /* เอฟเฟกต์หน้าโหลดโลโก้โรงเรียน */
+    .logo-loader-ring {
+      animation: logoSpinSlow 2.2s linear infinite;
+    }
+    .logo-loader-ring-rev {
+      animation: logoSpinReverse 3.2s linear infinite;
+    }
+    .logo-loader-ripple {
+      animation: logoRipple 1.8s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+    }
+    .logo-loader-breathe {
+      animation: logoBreathe 1.8s ease-in-out infinite;
+    }
+    .logo-loader-bar {
+      animation: loadBarSlide 1.35s ease-in-out infinite;
+    }
+
+    @keyframes logoSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes logoSpinReverse {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes logoRipple {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      100% { transform: scale(1.42); opacity: 0; }
+    }
+    @keyframes logoBreathe {
+      0%, 100% { transform: scale(1) translateY(0px); }
+      50% { transform: scale(1.06) translateY(-3px); }
+    }
+    @keyframes loadBarSlide {
+      0% { transform: translateX(-100%); width: 45%; }
+      50% { transform: translateX(60%); width: 65%; }
+      100% { transform: translateX(240%); width: 45%; }
+    }
   </style>
 </head>
 <body class="cute-bg">
 
-  <!-- หน้าจอโหลดข้อมูล (การ์ตูนคุณครูน่ารักๆ พื้นหลังโล่ง) -->
-  <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FFF8E1] hidden">
-    <div class="teacher-float mb-3">
-      <svg width="140" height="140" viewBox="0 0 140 140" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <!-- เงาด้านล่าง -->
-        <ellipse cx="70" cy="128" rx="34" ry="6" fill="#5D4037" fill-opacity="0.1"/>
-        <!-- ตัวคุณครู (เสื้อเชิ้ต+เนกไท) -->
-        <path d="M40 122 C40 94, 100 94, 100 122" fill="#5D4037"/>
-        <path d="M58 96 L70 112 L82 96" fill="#FFFFFF"/>
-        <path d="M67 100 L73 100 L75 118 L70 123 L65 118 Z" fill="#FFC107"/>
-        <!-- แขนโบกมือทักทาย -->
-        <g class="teacher-wave">
-          <path d="M92 104 Q112 96 116 78" stroke="#5D4037" stroke-width="11" stroke-linecap="round"/>
-          <circle cx="117" cy="76" r="8" fill="#FFD9B3"/>
-        </g>
-        <!-- แขนซ้ายถือหนังสือ -->
-        <path d="M48 104 Q32 108 38 118" stroke="#5D4037" stroke-width="11" stroke-linecap="round"/>
-        <rect x="24" y="102" width="22" height="18" rx="3" fill="#FFC107" stroke="#5D4037" stroke-width="2"/>
-        <line x1="35" y1="102" x2="35" y2="120" stroke="#5D4037" stroke-width="2"/>
-        <!-- ผมด้านหลัง -->
-        <circle cx="70" cy="58" r="30" fill="#3E2723"/>
-        <!-- ใบหน้า -->
-        <circle cx="70" cy="64" r="24" fill="#FFD9B3"/>
-        <!-- ผมหน้าม้า -->
-        <path d="M46 60 C46 38, 94 38, 94 60 C84 50, 74 54, 70 46 C64 54, 54 50, 46 60 Z" fill="#3E2723"/>
-        <!-- แก้มชมพู -->
-        <ellipse cx="55" cy="71" rx="4.5" ry="2.8" fill="#FF8A80" fill-opacity="0.6"/>
-        <ellipse cx="85" cy="71" rx="4.5" ry="2.8" fill="#FF8A80" fill-opacity="0.6"/>
-        <!-- แว่นตา -->
-        <circle cx="60" cy="65" r="7" fill="white" fill-opacity="0.4" stroke="#5D4037" stroke-width="2.2"/>
-        <circle cx="80" cy="65" r="7" fill="white" fill-opacity="0.4" stroke="#5D4037" stroke-width="2.2"/>
-        <line x1="67" y1="65" x2="73" y2="65" stroke="#5D4037" stroke-width="2.2"/>
-        <!-- ดวงตา -->
-        <circle cx="60" cy="65" r="2.6" fill="#3E2723"/>
-        <circle cx="80" cy="65" r="2.6" fill="#3E2723"/>
-        <circle cx="61" cy="64" r="0.9" fill="white"/>
-        <circle cx="81" cy="64" r="0.9" fill="white"/>
-        <!-- รอยยิ้ม -->
-        <path d="M64 76 Q70 81 76 76" stroke="#5D4037" stroke-width="2.4" stroke-linecap="round" fill="none"/>
-      </svg>
+  <!-- หน้าจอโหลดข้อมูล (โลโก้โรงเรียน + เอฟเฟกต์วงแหวนเรืองแสง) -->
+  <div id="loadingOverlay" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#FFF8E1]/95 backdrop-blur-md hidden">
+    <div class="relative w-32 h-32 flex items-center justify-center mb-5">
+      <!-- คลื่นเรืองแสงแผ่ออกรอบโลโก้ -->
+      <div class="absolute inset-2 rounded-full bg-theme-secondary/35 logo-loader-ripple"></div>
+      <!-- วงแหวนสีทองหมุนตามเข็ม -->
+      <div class="absolute inset-0 rounded-full border-4 border-transparent border-t-theme-secondary border-r-theme-primary logo-loader-ring"></div>
+      <!-- วงแหวนเส้นประหมุนทวนเข็ม -->
+      <div class="absolute inset-2.5 rounded-full border-2 border-dashed border-amber-400/70 logo-loader-ring-rev"></div>
+      <!-- โลโก้โรงเรียนตรงกลาง -->
+      <div class="relative w-22 h-22 w-[88px] h-[88px] rounded-full bg-white p-2 shadow-xl border-2 border-amber-200 flex items-center justify-center overflow-hidden logo-loader-breathe">
+        <img id="loadingLogo" src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png" alt="Logo" class="w-full h-full object-contain">
+      </div>
     </div>
 
-    <p id="loadingText" class="text-base font-semibold text-theme-primary tracking-wide">กำลังเตรียมระบบ...</p>
-    <div class="flex items-center gap-2 mt-2">
-      <span class="load-dot w-2.5 h-2.5 rounded-full bg-theme-secondary"></span>
-      <span class="load-dot w-2.5 h-2.5 rounded-full bg-theme-secondary"></span>
-      <span class="load-dot w-2.5 h-2.5 rounded-full bg-theme-secondary"></span>
+    <p id="loadingText" class="text-sm md:text-base font-bold text-theme-primary tracking-wide">กำลังซิงค์ข้อมูลจาก Google Sheets...</p>
+
+    <!-- แถบโหลดวิ่งลื่นๆ -->
+    <div class="w-44 h-1.5 bg-amber-200/80 rounded-full overflow-hidden mt-3 shadow-inner">
+      <div class="h-full rounded-full bg-gradient-to-r from-theme-primary via-theme-secondary to-theme-primary logo-loader-bar"></div>
     </div>
   </div>
 
@@ -1428,26 +1441,28 @@
     }
 
     function loadInitialSettings() {
-      showLoading('กำลังเตรียมระบบ...');
+      // ดึงธีมและโลโก้จากแคชเครื่องมาแสดงทันที
+      try {
+        const cachedSettings = localStorage.getItem('ksk_behavior_settings');
+        if (cachedSettings) applySettings(JSON.parse(cachedSettings), true);
+      } catch (e) {}
+
+      // ถ้าล็อกอินค้างไว้ ให้เข้าหน้าหลักทันที
+      const savedUser = sessionStorage.getItem('ksk_behavior_user');
+      if (savedUser) {
+        try {
+          APP_STATE.currentUser = JSON.parse(savedUser);
+          enterMainApp();
+          return;
+        } catch (e) {
+          sessionStorage.removeItem('ksk_behavior_user');
+        }
+      }
+
+      // อัปเดตการตั้งค่าเบื้องหลังเงียบๆ โดยไม่ขึ้นหน้าโหลดบัง
       google.script.run
-        .withSuccessHandler(settings => {
-          applySettings(settings, true);
-          const savedUser = sessionStorage.getItem('ksk_behavior_user');
-          if (savedUser) {
-            try {
-              APP_STATE.currentUser = JSON.parse(savedUser);
-              enterMainApp();
-              return;
-            } catch (e) {
-              sessionStorage.removeItem('ksk_behavior_user');
-            }
-          }
-          hideLoading();
-        })
-        .withFailureHandler(err => {
-          hideLoading();
-          Swal.fire('ข้อผิดพลาด', 'ไม่สามารถเชื่อมต่อฐานข้อมูลได้: ' + err.message, 'error');
-        })
+        .withSuccessHandler(settings => applySettings(settings, true))
+        .withFailureHandler(err => console.warn('Sync settings skipped:', err))
         .getAppSettings();
     }
 
@@ -1468,7 +1483,8 @@
       document.title = sysName;
       ['loginSystemName', 'navSystemName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = sysName; });
       ['loginSchoolName', 'navSchoolName'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = schoolName; });
-      ['loginLogo', 'navLogo'].forEach(id => { const el = document.getElementById(id); if (el) el.src = logo; });
+      ['loginLogo', 'navLogo', 'loadingLogo'].forEach(id => { const el = document.getElementById(id); if (el) el.src = logo; });
+      try { localStorage.setItem('ksk_behavior_settings', JSON.stringify(s)); } catch (e) {}
       ['loginDevFooter', 'appDevFooter'].forEach(id => { const el = document.getElementById(id); if (el) el.textContent = 'พัฒนาโดย ' + devName; });
 
       if (populateForm && document.getElementById('setSystemName')) {
@@ -1686,24 +1702,23 @@
       const cacheKey = `ksk_dash_cache_${u.role}_${u.id}`;
       let loadedFromCache = false;
 
-      // 1. ตอนเปิดหน้าเว็บครั้งแรก ให้ดึงข้อมูลเดิมจาก sessionStorage มาแสดงทันที
+      // 1. ตอนเปิดหน้าเว็บครั้งแรก ให้ดึงข้อมูลเดิมจากเครื่อง (localStorage) มาแสดงทันที
       if (isInitial) {
         try {
-          const cachedStr = sessionStorage.getItem(cacheKey);
+          const cachedStr = localStorage.getItem(cacheKey);
           if (cachedStr) {
             const cachedData = JSON.parse(cachedStr);
             if (cachedData && cachedData.success) {
               applyDashboardToUI_(cachedData, u, true, false);
-              hideLoading(); // ปิดหน้าจอดำทันที ผู้ใช้เห็นข้อมูลและกดใช้งานได้เลย
+              hideLoading();
               loadedFromCache = true;
             }
           }
         } catch (e) {
-          sessionStorage.removeItem(cacheKey);
+          localStorage.removeItem(cacheKey);
         }
       }
 
-      // ถ้ามีแคชแสดงอยู่แล้ว ให้ดึงข้อมูลใหม่แบบเงียบๆ (ไม่บังหน้าจอ)
       const silentMode = isSilent || loadedFromCache;
 
       APP_STATE.isSyncing = true;
@@ -1711,7 +1726,7 @@
       if (spinIcon) spinIcon.classList.add('fa-spin');
       if (!silentMode) showLoading('กำลังซิงค์ข้อมูลจาก Google Sheets...');
 
-      // 2. วิ่งไปดึงข้อมูลล่าสุดจาก Google Sheets มาอัปเดตทับเบื้องหลัง
+      // 2. ดึงข้อมูลล่าสุดจาก Google Sheets มาอัปเดตทับเบื้องหลัง
       google.script.run
         .withSuccessHandler(res => {
           APP_STATE.isSyncing = false;
@@ -1723,13 +1738,11 @@
             return;
           }
 
-          // บันทึกข้อมูลล่าสุดเก็บลง sessionStorage ไว้ใช้รอบหน้า
           try {
-            sessionStorage.setItem(cacheKey, JSON.stringify(res));
-            if (res.settings) sessionStorage.setItem('ksk_behavior_settings', JSON.stringify(res.settings));
+            localStorage.setItem(cacheKey, JSON.stringify(res));
+            if (res.settings) localStorage.setItem('ksk_behavior_settings', JSON.stringify(res.settings));
           } catch (e) {}
 
-          // หากแสดงหน้าแรกจากแคชไปแล้ว ไม่ต้องดีดกลับหน้า Dashboard เผื่อผู้ใช้กดเปลี่ยนแท็บไปแล้ว
           applyDashboardToUI_(res, u, isInitial && !loadedFromCache, silentMode);
         })
         .withFailureHandler(err => {
