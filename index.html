@@ -368,8 +368,8 @@
 
       <div class="text-center mt-3 mb-5">
         <div class="w-32 h-32 mx-auto rounded-full p-1.5 bg-theme-accent border-4 border-theme-secondary shadow-md flex items-center justify-center overflow-hidden mb-3">
-  <img id="loginLogo" src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png" alt="Logo" class="w-full h-full object-contain">
-</div
+          <img id="loginLogo" src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png" alt="Logo" class="w-full h-full object-contain">
+        </div>
         <h1 id="loginSystemName" class="text-xl font-bold text-theme-primary leading-snug">ระบบบันทึกพฤติกรรมนักเรียน</h1>
         <p id="loginSchoolName" class="text-sm text-amber-800/80 font-medium mt-1">โรงเรียนโคกสะอาดวิทยาคม</p>
       </div>
@@ -1510,7 +1510,9 @@
       syncPending: false,
       lastDataHash: '',
       lastSyncAtMs: 0,
-      syncChannel: null
+      syncChannel: null,
+      dataVersion: '',
+      isVersionChecking: false
     };
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1556,14 +1558,13 @@
     function syncNowImmediate(shouldBroadcast = true) {
       if (!APP_STATE.currentUser) return;
       if (shouldBroadcast) broadcastSyncSignal('data');
-      refreshData(false, true, true); // silent=true, force=true ซิงค์ทันทีไม่ขึ้นจอดำทับ
+      refreshData(false, true, true);
     }
 
     function bindInstantSyncListeners() {
       if (_syncListenersBound) return;
       _syncListenersBound = true;
 
-      // รับสัญญาณซิงค์ทันทีเมื่อมีการแก้ไขจากอีกแท็บในเบราว์เซอร์เดียวกัน
       try {
         if (typeof BroadcastChannel !== 'undefined' && !APP_STATE.syncChannel) {
           APP_STATE.syncChannel = new BroadcastChannel('ksk_behavior_sync');
@@ -1589,13 +1590,12 @@
           APP_STATE.autoSyncEnabled &&
           document.visibilityState === 'visible' &&
           !APP_STATE.isSyncing &&
-          Date.now() - APP_STATE.lastSyncAtMs > 2000
+          Date.now() - APP_STATE.lastSyncAtMs > 1500
         ) {
-          refreshData(false, true, false);
+          checkDataVersion();
         }
       };
 
-      // ซิงค์ทันทีเมื่อสลับกลับมาเปิดแอป / แท็บ หรือเมื่อเน็ตกลับมาเชื่อมต่อ
       document.addEventListener('visibilitychange', triggerOnReturn);
       window.addEventListener('focus', triggerOnReturn);
       window.addEventListener('online', () => {
@@ -1603,20 +1603,73 @@
       });
     }
 
+    function getPollIntervalMs_() {
+      const isStudent = APP_STATE.currentUser && APP_STATE.currentUser.role === 'Student';
+      const base = isStudent ? 5000 : 3500;
+      const jitter = Math.floor(Math.random() * 450);
+      return base + jitter;
+    }
+
+    function scheduleNextVersionPoll_() {
+      stopAutoSync();
+      if (!APP_STATE.autoSyncEnabled || !APP_STATE.currentUser) return;
+      APP_STATE.autoSyncTimer = setTimeout(() => {
+        checkDataVersion(() => {
+          scheduleNextVersionPoll_();
+        });
+      }, getPollIntervalMs_());
+    }
+
+    function checkDataVersion(onDone) {
+      if (
+        !APP_STATE.currentUser ||
+        !APP_STATE.autoSyncEnabled ||
+        document.visibilityState !== 'visible' ||
+        APP_STATE.isSyncing ||
+        APP_STATE.isVersionChecking
+      ) {
+        if (onDone) onDone();
+        return;
+      }
+
+      APP_STATE.isVersionChecking = true;
+      google.script.run
+        .withSuccessHandler(res => {
+          APP_STATE.isVersionChecking = false;
+          if (!APP_STATE.currentUser || APP_STATE.isSyncing) {
+            if (onDone) onDone();
+            return;
+          }
+          if (res && res.success && res.version) {
+            const serverVer = String(res.version);
+            if (!APP_STATE.dataVersion) {
+              APP_STATE.dataVersion = serverVer;
+              if (res.syncedAt) updateSyncTimestampUI(res.syncedAt);
+            } else if (serverVer !== String(APP_STATE.dataVersion)) {
+              refreshData(false, true, true);
+            } else if (res.syncedAt) {
+              updateSyncTimestampUI(res.syncedAt);
+            }
+          }
+          if (onDone) onDone();
+        })
+        .withFailureHandler(() => {
+          APP_STATE.isVersionChecking = false;
+          if (onDone) onDone();
+        })
+        .getDataVersion();
+    }
+
     function startAutoSync() {
       stopAutoSync();
       bindInstantSyncListeners();
       if (!APP_STATE.autoSyncEnabled) return;
-      APP_STATE.autoSyncTimer = setInterval(() => {
-        if (APP_STATE.currentUser && !APP_STATE.isSyncing && document.visibilityState === 'visible') {
-          refreshData(false, true, false);
-        }
-      }, 10000); // เช็กอัตโนมัติทุก 10 วินาที (เร็วขึ้นจากเดิม 30 วินาที)
+      scheduleNextVersionPoll_();
     }
 
     function stopAutoSync() {
       if (APP_STATE.autoSyncTimer) {
-        clearInterval(APP_STATE.autoSyncTimer);
+        clearTimeout(APP_STATE.autoSyncTimer);
         APP_STATE.autoSyncTimer = null;
       }
     }
@@ -1634,11 +1687,6 @@
         dot.className = 'w-1.5 h-1.5 rounded-full bg-stone-400';
         txt.textContent = 'ปิดซิงค์อัตโนมัติ';
         stopAutoSync();
-        APP_STATE.syncSeq++;
-        APP_STATE.isSyncing = false;
-        APP_STATE.syncPending = false;
-        APP_STATE.lastDataHash = '';
-        APP_STATE.lastSyncAtMs = 0;
       }
     }
 
@@ -1801,6 +1849,13 @@
       }).then(result => {
         if (result.isConfirmed) {
           stopAutoSync();
+        APP_STATE.syncSeq++;
+        APP_STATE.isSyncing = false;
+        APP_STATE.syncPending = false;
+        APP_STATE.lastDataHash = '';
+        APP_STATE.lastSyncAtMs = 0;
+        APP_STATE.dataVersion = '';
+        APP_STATE.isVersionChecking = false;
           sessionStorage.removeItem('ksk_behavior_user');
           APP_STATE.currentUser = null;
           APP_STATE.data = null;
@@ -1891,18 +1946,32 @@
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (
-      APP_STATE.currentUser &&
-      APP_STATE.autoSyncEnabled &&
-      !APP_STATE.isSyncing &&
-      Date.now() - APP_STATE.lastSyncAtMs > 2000
-    ) {
-      refreshData(false, true, false);
+        APP_STATE.currentUser &&
+        APP_STATE.autoSyncEnabled &&
+        !APP_STATE.isSyncing &&
+        Date.now() - APP_STATE.lastSyncAtMs > 1500
+      ) {
+        checkDataVersion();
+      }
     }
 
     // =========================================================================
     // 4. ดึงข้อมูล Dashboard (รองรับทั้งกดเองและซิงค์เงียบอัตโนมัติ)
     // =========================================================================
-    // ตัวช่วยแสดงผลข้อมูลลงหน้าจอ (ใช้ร่วมกันทั้งตอนดึงจากแคชและจาก Google Sheets)
+    function getDataHash_(d) {
+      if (!d) return '';
+      return JSON.stringify({
+        s: d.schoolSummary,
+        c: d.classSummary,
+        st: d.students,
+        l: d.logs,
+        ml: d.myLogs,
+        mp: d.myProfile,
+        u: d.users,
+        set: d.settings
+      });
+    }
+
     function getDataHash_(d) {
       if (!d) return '';
       return JSON.stringify({
@@ -1933,7 +2002,7 @@
         populateClassFilters();
         renderDashboard();
         if (!isSilent) renderRecordFormOptions();
-        else showRecordStudentPreview(); // อัปเดตคะแนนในตัวอย่างนักเรียนหน้าบันทึกทันทีโดยไม่ล้างช่องที่พิมพ์ค้าง
+        else showRecordStudentPreview();
         renderStudentsList();
         renderLogsTable();
         if (u.role === 'Admin') renderUsersManagement();
@@ -1955,6 +2024,7 @@
             const cachedData = JSON.parse(cachedStr);
             if (cachedData && cachedData.success) {
               APP_STATE.lastDataHash = getDataHash_(cachedData);
+              APP_STATE.dataVersion = cachedData.version ? String(cachedData.version) : '';
               applyDashboardToUI_(cachedData, u, true, false);
               hideLoading();
               loadedFromCache = true;
@@ -1965,7 +2035,6 @@
         }
       }
 
-      // หากกำลังซิงค์อยู่แล้วและไม่ใช่การบังคับซิงค์หลังอัปเดตข้อมูล ให้รอต่อคิวไว้
       if (!force && !isInitial && APP_STATE.isSyncing) {
         APP_STATE.syncPending = true;
         return;
@@ -1987,7 +2056,7 @@
 
       google.script.run
         .withSuccessHandler(res => {
-          if (mySeq !== APP_STATE.syncSeq) return; // ทิ้งผลลัพธ์เก่าที่ตอบมาช้ากว่าคำขอใหม่
+          if (mySeq !== APP_STATE.syncSeq) return;
           APP_STATE.isSyncing = false;
           if (spinIcon) spinIcon.classList.remove('fa-spin');
           if (!silentMode) hideLoading();
@@ -1998,6 +2067,7 @@
           }
 
           APP_STATE.lastSyncAtMs = Date.now();
+          if (res.version) APP_STATE.dataVersion = String(res.version);
           const newHash = getDataHash_(res);
           const isChanged = newHash !== APP_STATE.lastDataHash;
 
@@ -2135,7 +2205,7 @@
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, max: 120, ticks: { font: { family: 'Prompt', size: 11 } } }, x: { ticks: { font: { family: 'Prompt', size: 11 } } } },
+          scales: { y: { beginAtZero: true, max: 120, ticks: { font: { family: 'Prompt', size: 14 } } }, x: { ticks: { font: { family: 'Prompt', size: 14 } } } },
           plugins: { legend: { display: false } }
         }
       });
@@ -2172,11 +2242,11 @@
       const advRaw = APP_STATE.currentUser.advisorClass || '';
       const firstAdv = advRaw.split(',')[0].trim();
 
-      if (prevStu && classes.includes(prevStu)) stuFilter.value = prevStu;
-      else if (firstAdv && classes.includes(firstAdv)) stuFilter.value = firstAdv;
+      if (prevStu && (prevStu === 'ALL' || classes.includes(prevStu))) stuFilter.value = prevStu;
+    else if (firstAdv && classes.includes(firstAdv)) stuFilter.value = firstAdv;
 
-      if (prevRec && classes.includes(prevRec)) recFilter.value = prevRec;
-      else if (firstAdv && classes.includes(firstAdv)) recFilter.value = firstAdv;
+    if (prevRec && (prevRec === 'ALL' || classes.includes(prevRec))) recFilter.value = prevRec;
+    else if (firstAdv && classes.includes(firstAdv)) recFilter.value = firstAdv;
     }
 
     // =========================================================================
