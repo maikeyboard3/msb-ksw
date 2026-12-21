@@ -196,6 +196,143 @@
       50% { transform: translateX(60%); width: 65%; }
       100% { transform: translateX(240%); width: 45%; }
     }
+    /* ===== ปรับตัวหนังสือและเมนูให้ใหญ่ขึ้น อ่านชัดเจน ===== */
+    html {
+      font-size: 16px; /* ถ้าอยากให้ใหญ่ขึ้นอีกทั้งเว็บ เปลี่ยนเป็น 17px หรือ 18px ได้เลย */
+    }
+    body {
+      font-size: 16px;
+      line-height: 1.55;
+      padding-bottom: 98px; /* เผื่อพื้นที่แถบเมนูล่างบนมือถือ */
+    }
+    @media (min-width: 768px) {
+      body { padding-bottom: 28px; }
+    }
+
+    /* ขยายตัวหนังสือขนาดเล็ก (เดิม 9–14px) ให้อ่านง่ายขึ้น */
+    .text-\[9px\],
+    .text-\[10px\] {
+      font-size: 0.8rem !important;   /* ~12.8px */
+      line-height: 1.35 !important;
+    }
+    .text-\[11px\] {
+      font-size: 0.85rem !important;  /* ~13.6px */
+      line-height: 1.4 !important;
+    }
+    .text-xs {
+      font-size: 0.92rem !important;  /* ~14.7px */
+      line-height: 1.45 !important;
+    }
+    .text-sm {
+      font-size: 1rem !important;     /* 16px */
+      line-height: 1.5 !important;
+    }
+
+    /* แถบด้านบน (Header) */
+    header .max-w-6xl {
+      padding-top: 0.75rem !important;
+      padding-bottom: 0.75rem !important;
+    }
+    #navSystemName {
+      font-size: 1.12rem !important;
+    }
+    @media (min-width: 768px) {
+      #navSystemName { font-size: 1.3rem !important; }
+    }
+    #navSchoolName {
+      font-size: 0.88rem !important;
+    }
+    #navUserName {
+      font-size: 0.95rem !important;
+    }
+    #navUserRole {
+      font-size: 0.82rem !important;
+    }
+    #syncStatusBadge {
+      font-size: 0.8rem !important;
+      padding: 0.2rem 0.65rem !important;
+    }
+    button[onclick="refreshData(false)"] {
+      width: 2.65rem !important;
+      height: 2.65rem !important;
+    }
+    #manualSyncIcon {
+      font-size: 1.1rem !important;
+    }
+    button[onclick="logout()"] {
+      height: 2.65rem !important;
+      padding-left: 0.9rem !important;
+      padding-right: 0.9rem !important;
+      font-size: 0.95rem !important;
+    }
+
+    /* เมนูบนคอมพิวเตอร์ (Desktop Nav) */
+    .nav-pill {
+      font-size: 1rem !important;
+      padding: 0.55rem 1.15rem !important;
+      gap: 0.5rem !important;
+      border-radius: 0.9rem !important;
+    }
+    .nav-pill i {
+      font-size: 1.08rem !important;
+    }
+
+    /* เมนูด้านล่างบนมือถือ (Mobile Bottom Nav) */
+    #mobileNav {
+      padding: 0.45rem 0.2rem 0.6rem !important;
+    }
+    .mobile-tab .tab-icon-wrap {
+      width: 2.5rem !important;
+      height: 2rem !important;
+      font-size: 1.08rem !important;
+    }
+    .mobile-tab span {
+      font-size: 0.76rem !important;  /* ~12.2px จากเดิม 9px */
+      font-weight: 500;
+      max-width: none !important;
+      margin-top: 0.2rem !important;
+      line-height: 1.2 !important;
+    }
+    .mobile-tab.active span {
+      font-weight: 700 !important;
+    }
+
+    /* ช่องกรอกข้อมูล และปุ่มกด */
+    .cute-input {
+      font-size: 1rem !important;
+      padding: 0.75rem 1rem !important;
+    }
+    .cute-input.pl-10 {
+      padding-left: 2.65rem !important;
+    }
+    .btn-theme,
+    .btn-secondary-theme {
+      font-size: 0.98rem !important;
+      padding-top: 0.65rem !important;
+      padding-bottom: 0.65rem !important;
+    }
+
+    /* ปุ่มเลือกสิทธิ์หน้าล็อกอิน */
+    .role-tab-btn i {
+      font-size: 1.35rem !important;
+    }
+    .role-tab-btn span {
+      font-size: 0.82rem !important;
+    }
+
+    /* ตารางข้อมูลและปุ่มแก้ไข/ลบให้กดง่ายขึ้น */
+    table th,
+    table td {
+      font-size: 0.92rem !important;
+      padding-top: 0.75rem !important;
+      padding-bottom: 0.75rem !important;
+    }
+    td button.w-7.h-7,
+    #advisorClassGrid button.w-7.h-7 {
+      width: 2.25rem !important;
+      height: 2.25rem !important;
+      font-size: 0.95rem !important;
+    }
   </style>
 </head>
 <body class="cute-bg">
@@ -668,7 +805,7 @@
             <h2 class="text-lg font-bold text-theme-primary flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-amber-500"></i> ประวัติการบันทึกพฤติกรรมทั้งหมด
             </h2>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="ค้นหาชื่อนักเรียน/พฤติกรรม..." class="cute-input text-xs py-2 w-44 sm:w-56">
               <select id="historyRoomFilter" onchange="renderLogsTable()" class="cute-input text-xs py-2 w-32">
   <option value="ALL">ทุกห้องเรียน</option>
@@ -1857,7 +1994,7 @@
             borderWidth: 3, borderColor: '#ffffff'
           }]
         },
-        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 11 } } } } }
+        options: { responsive: true, maintainAspectRatio: false, cutout: '62%', plugins: { legend: { position: 'bottom', labels: { font: { family: 'Prompt', size: 14 } } } } }
       });
 
       if (APP_STATE.charts.classes) APP_STATE.charts.classes.destroy();
