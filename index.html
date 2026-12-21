@@ -1434,10 +1434,16 @@
 
     function updateSyncTimestampUI(timeStr) {
       if (!timeStr) return;
+      const isStudent = APP_STATE.currentUser && APP_STATE.currentUser.role === 'Student';
       const txt = document.getElementById('syncStatusText');
       const mob = document.getElementById('mobileSyncText');
-      if (txt && APP_STATE.autoSyncEnabled) txt.textContent = `ซิงค์ล่าสุด ${timeStr}`;
-      if (mob) mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ซิงค์ชีตล่าสุด ${timeStr}`;
+      if (txt && APP_STATE.autoSyncEnabled) {
+        txt.textContent = isStudent ? `อัพเดทล่าสุด ${timeStr}` : `ซิงค์ล่าสุด ${timeStr}`;
+      }
+      if (mob) {
+        const label = isStudent ? `อัพเดทล่าสุด ${timeStr}` : `ซิงค์ชีตล่าสุด ${timeStr}`;
+        mob.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> ${label}`;
+      }
     }
 
     function loadInitialSettings() {
@@ -1612,6 +1618,11 @@
       document.getElementById('mobileRoleBadge').textContent = roleThai;
 
       buildNavigation(u.role);
+
+      const syncBtn = document.getElementById('manualSyncIcon')?.parentElement;
+      if (syncBtn) {
+        syncBtn.title = u.role === 'Student' ? 'อัพเดทข้อมูล' : 'ซิงค์ข้อมูลจาก Google Sheets ทันที';
+      }
       refreshData(true, false);
       startAutoSync();
     }
@@ -1724,7 +1735,12 @@
       APP_STATE.isSyncing = true;
       const spinIcon = document.getElementById('manualSyncIcon');
       if (spinIcon) spinIcon.classList.add('fa-spin');
-      if (!silentMode) showLoading('กำลังซิงค์ข้อมูลจาก Google Sheets...');
+      if (!silentMode) {
+        const msg = u.role === 'Student'
+          ? 'กำลังอัพเดทข้อมูล...'
+          : 'กำลังซิงค์ข้อมูลจาก Google Sheets...';
+        showLoading(msg);
+      }
 
       // 2. ดึงข้อมูลล่าสุดจาก Google Sheets มาอัปเดตทับเบื้องหลัง
       google.script.run
