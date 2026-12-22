@@ -1248,12 +1248,17 @@
           </div>
         </div>
 
-        <!-- แท็บที่ 1: อัปโหลดไฟล์ Excel จากเครื่อง -->
+       <!-- แท็บที่ 1: อัปโหลดไฟล์ Excel จากเครื่อง -->
         <div id="importPaneExcel" class="space-y-3">
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600">
             <i class="fa-solid fa-circle-check text-emerald-600 mr-1"></i>
-            รองรับไฟล์รายชื่อคุณครูแบบ <b>3 คอลัมน์</b> (<code>เลขที่ | เลขประจำตัว | ชื่อ - สกุล</code> แม้ผสานเซลล์หัวตาราง 5 แถว) และแบบ <b>8 คอลัมน์</b> พร้อมคงเลข <code>0</code> นำหน้ารหัสและแยกคำนำหน้าให้อัตโนมัติ
+            รองรับไฟล์รายชื่อคุณครูแบบ <b>3 คอลัมน์</b> และแบบ <b>8 คอลัมน์</b> หากไฟล์มีหลายแผ่นงานแยกห้อง (เช่น <code>ม.1-1</code>, <code>ม.1-2</code>) ระบบจะแยกห้องตามชื่อแผ่นงานให้อัตโนมัติ
           </div>
+
+          <label class="flex items-center gap-2 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 cursor-pointer text-xs font-semibold text-theme-primary">
+            <input type="checkbox" id="importExcelAllSheetsCheck" checked class="w-4 h-4 accent-amber-600 rounded">
+            <span>นำเข้าทุกแผ่นงานในไฟล์ Excel (แยกห้องอัตโนมัติตามชื่อแผ่นงาน เช่น ม.1-1, ม.2-1)</span>
+          </label>
 
           <label class="block border-2 border-dashed border-amber-400 hover:border-theme-primary bg-amber-50/40 rounded-2xl p-5 text-center cursor-pointer transition">
             <i class="fa-solid fa-cloud-arrow-up text-3xl text-amber-500 mb-2 block"></i>
@@ -1296,18 +1301,26 @@
         </div>
 
         <!-- แท็บที่ 2: วางลิงก์ Google Sheet -->
+        <!-- แท็บที่ 2: วางลิงก์ Google Sheet -->
         <form id="importSheetForm" onsubmit="handleImportSheet(event)" class="hidden space-y-3">
           <div class="p-3 rounded-2xl bg-stone-50 border border-stone-200 text-[11px] text-stone-600">
-            รองรับทั้งลิงก์ไฟล์คุณครู <b>3 คอลัมน์</b> (<code>เลขที่ | เลขประจำตัว | ชื่อ - สกุล</code>) และไฟล์มาตรฐาน <b>8 คอลัมน์</b> (อย่าลืมแชร์สิทธิ์ไฟล์ให้บัญชี Google ที่สร้างระบบนี้เข้าถึงได้)
+            รองรับการนำเข้า<b>หลายห้องพร้อมกัน</b>จากไฟล์ที่แยกแผ่นงานตามห้อง (เช่น แผ่นงานชื่อ <code>ม.1/1</code>, <code>ม.1/2</code>, <code>ม.2/1</code>) อย่าลืมแชร์สิทธิ์ไฟล์ให้บัญชี Google ที่สร้างระบบนี้เข้าถึงได้
           </div>
           <div>
             <label class="block text-xs font-semibold mb-1">ลิงก์ (URL) หรือ ID ไฟล์ Google Sheet *</label>
             <input type="text" id="importUrlInput" required placeholder="https://docs.google.com/spreadsheets/d/..." class="cute-input text-sm">
           </div>
-          <div>
-            <label class="block text-xs font-semibold mb-1">ชื่อชีตในไฟล์ต้นทาง (เว้นว่างใช้ชีตแรก)</label>
-            <input type="text" id="importSheetNameInput" placeholder="เช่น Sheet1" class="cute-input text-sm">
+
+          <label class="flex items-center gap-2 p-3 rounded-xl bg-amber-50 border border-amber-300 cursor-pointer text-xs font-bold text-theme-primary">
+            <input type="checkbox" id="importAllSheetsCheck" checked onchange="toggleImportAllSheets()" class="w-4 h-4 accent-amber-600 rounded">
+            <span>นำเข้าทุกแผ่นงานในไฟล์พร้อมกัน (แยกชั้น/ห้องอัตโนมัติตามชื่อแผ่นงาน)</span>
+          </label>
+
+          <div id="importSheetNameWrap" class="opacity-50">
+            <label class="block text-xs font-semibold mb-1">หรือระบุชื่อแผ่นงานเอง (ใส่หลายห้องได้คั่นด้วย , เช่น ม.1/1, ม.1/2)</label>
+            <input type="text" id="importSheetNameInput" disabled placeholder="เช่น ม.1/1, ม.1/2, ม.2/1 (เว้นว่างใช้แผ่นงานแรก)" class="cute-input text-sm">
           </div>
+
           <div class="flex gap-2 pt-1">
             <button type="button" onclick="closeModal('importSheetModal')" class="px-4 py-2.5 rounded-xl border text-xs font-semibold">ยกเลิก</button>
             <button type="submit" class="flex-1 btn-theme py-2.5 text-sm">เชื่อมต่อและนำเข้า</button>
@@ -3021,6 +3034,33 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
       return list;
     }
 
+    function parseRoomFromSheetNameJS(text) {
+      const s = String(text || '').trim();
+      if (!s) return null;
+      const m1 = s.match(/(ม|ป|อ|M)\.?\s*([1-6])\s*[\/\-_.\s]\s*(\d{1,2})(?!\d)/i);
+      if (m1) {
+        const prefix = m1[1].toUpperCase() === 'M' ? 'ม' : m1[1];
+        return { grade: `${prefix}.${m1[2]}`, room: String(Number(m1[3])) };
+      }
+      const m2 = s.match(/(มัธยมศึกษาปีที่|ประถมศึกษาปีที่)\s*([1-6])\s*[\/\-_.]\s*(\d{1,2})(?!\d)/);
+      if (m2) {
+        const prefix = m2[1].includes('ประถม') ? 'ป' : 'ม';
+        return { grade: `${prefix}.${m2[2]}`, room: String(Number(m2[3])) };
+      }
+      const m3 = s.match(/^\s*([1-6])\s*[\/\-_.]\s*(\d{1,2})\s*$/);
+      if (m3) return { grade: `ม.${m3[1]}`, room: String(Number(m3[2])) };
+      return null;
+    }
+
+    function detectRoomFromTopRowsJS(rows) {
+      const limit = Math.min(rows.length, 6);
+      for (let r = 0; r < limit; r++) {
+        const found = parseRoomFromSheetNameJS((rows[r] || []).join(' '));
+        if (found) return found;
+      }
+      return null;
+    }
+
     function handleExcelFileSelect(event) {
       const file = event.target.files[0];
       if (!file) return;
@@ -3033,19 +3073,44 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
       reader.onload = function(e) {
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', codepage: 65001 });
-          const ws = wb.Sheets[wb.SheetNames[0]];
-          // raw: false เพื่อคงข้อความที่แสดงผล เช่น เลข 0 นำหน้ารหัสนักเรียน 02921
-          const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-          const grade = document.getElementById('importGradeSelect').value;
-          const room = document.getElementById('importRoomInput').value.trim() || '1';
-          PENDING_IMPORT_STUDENTS = parseStudentRowsJS(rows, grade, room);
+          const defaultGrade = document.getElementById('importGradeSelect').value;
+          const defaultRoom = document.getElementById('importRoomInput').value.trim() || '1';
+          const readAll = document.getElementById('importExcelAllSheetsCheck')?.checked && wb.SheetNames.length > 1;
+          const targetNames = readAll ? wb.SheetNames : [wb.SheetNames[0]];
+
+          let combined = [];
+          const importedSheetSummary = [];
+
+          targetNames.forEach(name => {
+            const ws = wb.Sheets[name];
+            const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
+            if (!rows || rows.length <= 1) return;
+
+            const roomInfo = parseRoomFromSheetNameJS(name) || detectRoomFromTopRowsJS(rows);
+            const useGrade = roomInfo ? roomInfo.grade : (readAll ? '' : defaultGrade);
+            const useRoom = roomInfo ? roomInfo.room : (readAll ? '' : defaultRoom);
+
+            const parsed = parseStudentRowsJS(rows, useGrade, useRoom)
+              .filter(s => s.grade && s.room)
+              .map(s => ({ ...s, lockedRoomFromSheet: Boolean(roomInfo || readAll) }));
+
+            if (parsed.length > 0) {
+              combined = combined.concat(parsed);
+              importedSheetSummary.push(`${name} (${parsed.length})`);
+            }
+          });
+
+          PENDING_IMPORT_STUDENTS = combined;
 
           if (PENDING_IMPORT_STUDENTS.length === 0) {
-            Swal.fire('ไม่พบข้อมูลนักเรียน', 'ตรวจสอบว่าในไฟล์มีคอลัมน์ เลขประจำตัว และ ชื่อ - สกุล', 'warning');
+            Swal.fire('ไม่พบข้อมูลนักเรียน', 'ตรวจสอบว่าชื่อแผ่นงานระบุห้อง (เช่น ม.1-1) และมีคอลัมน์ เลขประจำตัว กับ ชื่อ - สกุล', 'warning');
             clearExcelPreview();
             return;
           }
           renderImportPreview();
+          if (readAll && importedSheetSummary.length > 1) {
+            FastToast.fire({ icon: 'success', title: `อ่านครบ ${importedSheetSummary.length} แผ่นงาน (${combined.length} คน)` });
+          }
         } catch (err) {
           Swal.fire('อ่านไฟล์ไม่สำเร็จ', err.message, 'error');
           clearExcelPreview();
@@ -3058,7 +3123,11 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
       const grade = document.getElementById('importGradeSelect').value;
       const room = document.getElementById('importRoomInput').value.trim() || '1';
       PENDING_IMPORT_STUDENTS.forEach(s => {
-        if (s.fromTeacherFormat) { s.grade = grade; s.room = room; }
+        // อัปเดตเฉพาะไฟล์หน้าเดียวที่ไม่ได้แยกห้องจากชื่อแผ่นงาน
+        if (s.fromTeacherFormat && !s.lockedRoomFromSheet) {
+          s.grade = grade;
+          s.room = room;
+        }
       });
       if (PENDING_IMPORT_STUDENTS.length > 0) renderImportPreview();
     }
@@ -3093,7 +3162,7 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
 
     function handleConfirmExcelImport() {
       if (PENDING_IMPORT_STUDENTS.length === 0) return;
-      const payload = PENDING_IMPORT_STUDENTS.map(({ fromTeacherFormat, ...rest }) => rest);
+      const payload = PENDING_IMPORT_STUDENTS.map(({ fromTeacherFormat, lockedRoomFromSheet, ...rest }) => rest);
 
       showLoading(`กำลังนำเข้าข้อมูลนักเรียน ${payload.length} คน...`);
       google.script.run
@@ -3109,14 +3178,24 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
         .importStudentsBatch(payload);
     }
 
+    function toggleImportAllSheets() {
+      const isAll = document.getElementById('importAllSheetsCheck').checked;
+      const input = document.getElementById('importSheetNameInput');
+      const wrap = document.getElementById('importSheetNameWrap');
+      input.disabled = isAll;
+      wrap.classList.toggle('opacity-50', isAll);
+      if (isAll) input.value = '';
+    }
+
     function handleImportSheet(e) {
       e.preventDefault();
       const url = document.getElementById('importUrlInput').value.trim();
-      const sheetName = document.getElementById('importSheetNameInput').value.trim();
+      const isAll = document.getElementById('importAllSheetsCheck')?.checked;
+      const sheetName = isAll ? '__ALL__' : document.getElementById('importSheetNameInput').value.trim();
       const grade = document.getElementById('importGradeSelect').value;
       const room = document.getElementById('importRoomInput').value.trim() || '1';
 
-      showLoading('กำลังนำเข้าข้อมูลนักเรียน...');
+      showLoading(isAll ? 'กำลังอ่านและนำเข้าทุกแผ่นงานในไฟล์...' : 'กำลังนำเข้าข้อมูลนักเรียน...');
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
