@@ -347,7 +347,7 @@
       <!-- วงแหวนเส้นประหมุนทวนเข็ม -->
       <div class="absolute inset-2.5 rounded-full border-2 border-dashed border-amber-400/70 logo-loader-ring-rev"></div>
       <!-- โลโก้โรงเรียนตรงกลาง -->
-      <div class="relative w-22 h-22 w-[88px] h-[88px] rounded-full bg-white p-2 shadow-xl border-2 border-amber-200 flex items-center justify-center overflow-hidden logo-loader-breathe">
+      <div class="relative w-[88px] h-[88px] rounded-full bg-white p-2 shadow-xl border-2 border-amber-200 flex items-center justify-center overflow-hidden logo-loader-breathe">
         <img id="loadingLogo" src="https://cdn-icons-png.flaticon.com/512/2995/2995620.png" alt="Logo" class="w-full h-full object-contain">
       </div>
     </div>
@@ -498,55 +498,7 @@
         <span id="mobileRoleBadge" class="text-[10px] px-2.5 py-1 rounded-full bg-theme-accent text-theme-primary font-semibold border border-amber-200 flex-shrink-0">-</span>
       </div>
 
-<div id="dash-attendance-section" style="margin-top:20px; background:#fff; border-radius:16px; padding:18px; box-shadow:0 2px 12px rgba(93,64,55,0.08); border:1px solid #f0e6d2;">
-  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
-    <h3 style="margin:0; color:#5D4037; font-size:1.05rem;">📋 สรุปการเข้าแถวประจำวัน</h3>
-    <span id="dash-att-date-badge" style="font-size:0.85rem; color:#5D4037; background:#FFF8E1; padding:4px 10px; border-radius:999px; border:1px solid #FFE082;">-</span>
-  </div>
-
-  <!-- มุมมองบุคลากร (Admin / Executive / Teacher) -->
-  <div id="dash-att-staff-wrap">
-    <div id="dash-att-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:10px; margin-bottom:16px;"></div>
-
-    <div style="margin-bottom:14px;">
-      <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:#5D4037; margin-bottom:4px;">
-        <span id="dash-att-room-progress-text">ความคืบหน้าการเช็คชื่อ: 0 / 0 ห้อง</span>
-        <strong id="dash-att-rate-text">0%</strong>
-      </div>
-      <div style="height:10px; background:#eee; border-radius:999px; overflow:hidden;">
-        <div id="dash-att-progress-bar" style="height:100%; width:0%; background:#43A047; transition:width 0.3s;"></div>
-      </div>
-      <div id="dash-att-unchecked-rooms" style="margin-top:8px; font-size:0.82rem; color:#C62828;"></div>
-    </div>
-
-    <div style="height:220px; margin-bottom:16px;">
-      <canvas id="dashAttTrendChart"></canvas>
-    </div>
-
-    <div style="overflow-x:auto;">
-      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
-        <thead>
-          <tr style="background:#FFF8E1; color:#5D4037;">
-            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ห้องเรียน</th>
-            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ครูที่ปรึกษา</th>
-            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">วันนี้</th>
-            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">มา/สาย/ลา/ขาด</th>
-            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">สะสม (%)</th>
-          </tr>
-        </thead>
-        <tbody id="dash-att-room-tbody"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- มุมมองนักเรียน (Student) -->
-  <div id="dash-att-student-wrap" style="display:none;">
-    <div id="dash-att-student-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:12px;"></div>
-    <div id="dash-att-student-recent" style="font-size:0.88rem;"></div>
-  </div>
-</div>
-
-      <!-- ================================================================= -->
+        <!-- ================================================================= -->
       <!-- VIEW A: ภาพรวมโรงเรียนและระดับชั้น -->
       <!-- ================================================================= -->
       <section id="view-dashboard" class="app-view hidden fade-in space-y-5">
@@ -644,6 +596,46 @@
             <div id="riskStudentsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
+        <div id="dash-attendance-section" style="margin-top:20px; background:#fff; border-radius:16px; padding:18px; box-shadow:0 2px 12px rgba(93,64,55,0.08); border:1px solid #f0e6d2;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+    <h3 style="margin:0; color:#5D4037; font-size:1.05rem;">📋 สรุปการเข้าแถวประจำวัน</h3>
+    <span id="dash-att-date-badge" style="font-size:0.85rem; color:#5D4037; background:#FFF8E1; padding:4px 10px; border-radius:999px; border:1px solid #FFE082;">-</span>
+  </div>
+
+  <!-- มุมมองบุคลากร (Admin / Executive / Teacher) -->
+  <div id="dash-att-staff-wrap">
+    <div id="dash-att-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:10px; margin-bottom:16px;"></div>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:#5D4037; margin-bottom:4px;">
+        <span id="dash-att-room-progress-text">ความคืบหน้าการเช็คชื่อ: 0 / 0 ห้อง</span>
+        <strong id="dash-att-rate-text">0%</strong>
+      </div>
+      <div style="height:10px; background:#eee; border-radius:999px; overflow:hidden;">
+        <div id="dash-att-progress-bar" style="height:100%; width:0%; background:#43A047; transition:width 0.3s;"></div>
+      </div>
+      <div id="dash-att-unchecked-rooms" style="margin-top:8px; font-size:0.82rem; color:#C62828;"></div>
+    </div>
+
+    <div style="height:220px; margin-bottom:16px;">
+      <canvas id="dashAttTrendChart"></canvas>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead>
+          <tr style="background:#FFF8E1; color:#5D4037;">
+            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ห้องเรียน</th>
+            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ครูที่ปรึกษา</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">วันนี้</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">มา/สาย/ลา/ขาด</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">สะสม (%)</th>
+          </tr>
+        </thead>
+        <tbody id="dash-att-room-tbody"></tbody>
+      </table>
+    </div>
+  </div>
       </section>
 
       <!-- ================================================================= -->
@@ -955,7 +947,7 @@
               </h2>
               <p class="text-xs text-stone-500">คลิกที่การ์ดนักเรียนเพื่อดูประวัติพฤติกรรม (แอดมินสามารถกดแก้ไขหรือลบชื่อได้)</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div id="adminStudentTools" class="flex flex-wrap gap-2">
               <button onclick="openModal('addStudentModal')" class="btn-secondary-theme px-3.5 py-2 text-xs flex items-center gap-1.5">
                 <i class="fa-solid fa-user-plus"></i> เพิ่มนักเรียนรายคน
               </button>
@@ -1143,7 +1135,13 @@
           </h3>
           <div id="myLogsContainer" class="space-y-3"></div>
         </div>
-      </section>
+        
+      <div id="dash-att-student-wrap" style="display:none;" class="cute-card p-5">
+       <h3 class="font-bold text-base text-theme-primary mb-3">📋 สรุปการเข้าแถวของฉัน</h3>
+       <div id="dash-att-student-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:12px;"></div>
+       <div id="dash-att-student-recent" style="font-size:0.88rem;"></div>
+     </div>
+   </section>
 
       <section id="view-student-overview" class="app-view hidden fade-in space-y-5">
         <div class="grid grid-cols-3 gap-3">
@@ -1167,6 +1165,12 @@
           </h3>
           <div id="stuClassSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
+        <!-- มุมมองนักเรียน (Student) -->
+  <div id="dash-att-student-wrap" style="display:none;">
+    <div id="dash-att-student-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:12px;"></div>
+    <div id="dash-att-student-recent" style="font-size:0.88rem;"></div>
+  </div>
+</div>
       </section>
 
       <section id="view-student-rules" class="app-view hidden fade-in grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1464,7 +1468,7 @@
                     <th class="py-2 px-2">ชื่อ</th>
                     <th class="py-2 px-2">นามสกุล</th>
                     <th class="py-2 px-2 text-center">ห้อง</th>
-                    <th>รหัสผ่าน (13 หลัก)</th>
+                    <th class="py-2 px-2">รหัสผ่าน (13 หลัก)</th>
                   </tr>
                 </thead>
                 <tbody id="importPreviewBody" class="divide-y divide-stone-100"></tbody>
@@ -2127,6 +2131,12 @@
         btnSheet.style.display = (u && u.role && u.role !== 'Student') ? 'inline-block' : 'none';
       }
 
+      // แสดงปุ่มเพิ่ม/นำเข้านักเรียนเฉพาะ Admin เท่านั้น
+      const stuTools = document.getElementById('adminStudentTools');
+      if (stuTools) {
+        stuTools.classList.toggle('hidden', u.role !== 'Admin');
+      }
+
       buildNavigation(u.role);
 
       const syncBtn = document.getElementById('manualSyncIcon')?.parentElement;
@@ -2234,11 +2244,13 @@
       updateSyncTimestampUI(syncTime);
 
       if (u.role === 'Student') {
-        renderStudentPortal();
-        if (isInitial) switchView('view-student-home');
-      } else {
-        populateClassFilters();
-        renderDashboard();
+  renderStudentPortal();
+  if (typeof renderAttendanceDashboard_ === 'function') renderAttendanceDashboard_(res);
+  if (isInitial) switchView('view-student-home');
+} else {
+  populateClassFilters();
+  renderDashboard();
+  if (typeof renderAttendanceDashboard_ === 'function') renderAttendanceDashboard_(res);
         if (!isSilent) renderRecordFormOptions();
         else showRecordStudentPreview();
         renderStudentsList();
@@ -4057,9 +4069,6 @@
     a.click();
     URL.revokeObjectURL(a.href);
   }
-  a.click();
-    URL.revokeObjectURL(a.href);
-  }
 </script>
 
 <script>
@@ -4199,6 +4208,8 @@
 
     window._attState.classRoom = cls;
     window._attState.date = dateVal;
+    const _btn = document.getElementById('btnSaveAttendance');
+    if (_btn) { _btn.disabled = true; _btn.classList.add('opacity-50', 'cursor-not-allowed'); }
     container.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังโหลดรายชื่อและประวัติการเช็คชื่อ...</div>';
 
     google.script.run
@@ -4259,13 +4270,36 @@
         } else {
           recentWrap.classList.add('hidden');
         }
+        
+const canEdit = Boolean(res.canEdit);
+        const saveBtn = document.getElementById('btnSaveAttendance');
+        const saveHint = document.getElementById('attSaveHint');
+        const markAllBtn = document.querySelector('button[onclick="markAllAttendancePresent_()"]');
+
+        if (saveBtn) {
+          saveBtn.disabled = !canEdit;
+          saveBtn.classList.toggle('opacity-50', !canEdit);
+          saveBtn.classList.toggle('cursor-not-allowed', !canEdit);
+        }
+        if (markAllBtn) {
+          markAllBtn.disabled = !canEdit;
+          markAllBtn.classList.toggle('opacity-50', !canEdit);
+          markAllBtn.classList.toggle('cursor-not-allowed', !canEdit);
+        }
+        if (saveHint) {
+          saveHint.textContent = canEdit
+            ? 'ตรวจสอบสถานะนักเรียนให้ครบก่อนกดบันทึก'
+            : (res.editBlockedReason || 'โหมดดูข้อมูลอย่างเดียว');
+          saveHint.classList.toggle('text-rose-600', !canEdit);
+          saveHint.classList.toggle('text-stone-500', canEdit);
+        }
 
         renderAttendanceStudentRows_();
       })
       .withFailureHandler(err => {
         container.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">เกิดข้อผิดพลาด: ${escapeAttHtml_(err.message || err)}</div>`;
       })
-      .getAssemblyAttendance(dateVal, cls);
+      .getAssemblyAttendance(dateVal, cls, (APP_STATE.currentUser && APP_STATE.currentUser.id) || '');
   }
 
   function updateAttendanceLiveCounts_() {
@@ -4286,6 +4320,9 @@
   }
 
   function renderAttendanceStudentRows_() {
+    const canEdit = Boolean(window._attState.meta && window._attState.meta.canEdit);
+  const disAttr = canEdit ? '' : 'disabled';
+  const disCls = canEdit ? '' : 'opacity-60 cursor-not-allowed';
     const container = document.getElementById('attStudentsContainer');
     const q = (document.getElementById('attSearchInput')?.value || '').trim().toLowerCase();
     const rows = window._attState.rows || [];
@@ -4313,8 +4350,8 @@
       const idx = rows.indexOf(r);
       const btns = ATT_STATUS_OPTIONS.map(opt => {
         const isActive = r.status === opt.key;
-        return `<button type="button" onclick="setStudentAttendanceStatus_(${idx}, '${opt.key}')"
-          class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${isActive ? opt.activeCls : opt.idleCls}">
+        return `<button type="button" ${disAttr} onclick="setStudentAttendanceStatus_(${idx}, '${opt.key}')"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${isActive ? opt.activeCls : opt.idleCls} ${disCls}">
           ${opt.key}
         </button>`;
       }).join('');
@@ -4332,10 +4369,10 @@
           </div>
           <div class="flex flex-col sm:flex-row sm:items-center gap-2">
             <div class="flex flex-wrap gap-1">${btns}</div>
-            <input type="text" value="${escapeAttHtml_(r.note)}"
+            <input type="text" ${disAttr} value="${escapeAttHtml_(r.note)}"
               oninput="setStudentAttendanceNote_(${idx}, this.value)"
               placeholder="หมายเหตุ (ถ้ามี)"
-              class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs sm:w-36 focus:outline-none focus:ring-2 focus:ring-amber-400">
+              class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs sm:w-36 focus:outline-none focus:ring-2 focus:ring-amber-400 ${disCls}">
           </div>
         </div>
       `;
@@ -4343,17 +4380,20 @@
   }
 
   function setStudentAttendanceStatus_(idx, status) {
+    if (!window._attState.meta || !window._attState.meta.canEdit) return;
     if (!window._attState.rows[idx]) return;
     window._attState.rows[idx].status = status;
     renderAttendanceStudentRows_();
   }
 
   function setStudentAttendanceNote_(idx, noteVal) {
+    if (!window._attState.meta || !window._attState.meta.canEdit) return;
     if (!window._attState.rows[idx]) return;
     window._attState.rows[idx].note = noteVal;
   }
 
   function markAllAttendancePresent_() {
+    if (!window._attState.meta || !window._attState.meta.canEdit) return;
     window._attState.rows.forEach(r => { r.status = 'มา'; });
     renderAttendanceStudentRows_();
   }
@@ -4399,6 +4439,7 @@
             confirmButtonColor: APP_STATE.settings.primary_color || '#5D4037'
           });
           loadAttendanceForSelection_();
+          syncNowImmediate(true);
         } else {
           Swal.fire('บันทึกไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
         }
@@ -4540,7 +4581,7 @@
     const section = document.getElementById('dash-attendance-section');
     if (!section || !data || !data.attendanceSummary) return;
 
-    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const user = (typeof APP_STATE !== 'undefined' && APP_STATE.currentUser) ? APP_STATE.currentUser : {};
     const staffWrap = document.getElementById('dash-att-staff-wrap');
     const studentWrap = document.getElementById('dash-att-student-wrap');
     const dateBadge = document.getElementById('dash-att-date-badge');
@@ -4673,7 +4714,7 @@
 
   // คืนรายชื่อห้องที่ผู้ใช้ปัจจุบันมีสิทธิ์บันทึกเช็คชื่อเข้าแถว
   function getEditableAttendanceClasses_(data) {
-    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const user = (typeof APP_STATE !== 'undefined' && APP_STATE.currentUser) ? APP_STATE.currentUser : {};
     if (data && data.canEditAllAttendance) {
       return (data.classSummary || []).map(c => c.classRoom);
     }
@@ -4686,7 +4727,7 @@
   // เรียกใช้ตอนสร้าง Dropdown ห้องในหน้าเช็คชื่อ (แทน id ให้ตรงกับหน้าเช็คชื่อของคุณ)
   function applyAttendanceDropdownPermission_(selectEl, saveBtnEl, noticeEl, data) {
     const editableClasses = getEditableAttendanceClasses_(data);
-    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const user = (typeof APP_STATE !== 'undefined' && APP_STATE.currentUser) ? APP_STATE.currentUser : {};
     const allClasses = (data && data.classSummary ? data.classSummary : []).map(c => c.classRoom);
 
     if (user.role === 'Teacher') {
