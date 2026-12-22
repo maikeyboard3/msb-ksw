@@ -498,6 +498,54 @@
         <span id="mobileRoleBadge" class="text-[10px] px-2.5 py-1 rounded-full bg-theme-accent text-theme-primary font-semibold border border-amber-200 flex-shrink-0">-</span>
       </div>
 
+<div id="dash-attendance-section" style="margin-top:20px; background:#fff; border-radius:16px; padding:18px; box-shadow:0 2px 12px rgba(93,64,55,0.08); border:1px solid #f0e6d2;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+    <h3 style="margin:0; color:#5D4037; font-size:1.05rem;">📋 สรุปการเข้าแถวประจำวัน</h3>
+    <span id="dash-att-date-badge" style="font-size:0.85rem; color:#5D4037; background:#FFF8E1; padding:4px 10px; border-radius:999px; border:1px solid #FFE082;">-</span>
+  </div>
+
+  <!-- มุมมองบุคลากร (Admin / Executive / Teacher) -->
+  <div id="dash-att-staff-wrap">
+    <div id="dash-att-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(115px,1fr)); gap:10px; margin-bottom:16px;"></div>
+
+    <div style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; font-size:0.88rem; color:#5D4037; margin-bottom:4px;">
+        <span id="dash-att-room-progress-text">ความคืบหน้าการเช็คชื่อ: 0 / 0 ห้อง</span>
+        <strong id="dash-att-rate-text">0%</strong>
+      </div>
+      <div style="height:10px; background:#eee; border-radius:999px; overflow:hidden;">
+        <div id="dash-att-progress-bar" style="height:100%; width:0%; background:#43A047; transition:width 0.3s;"></div>
+      </div>
+      <div id="dash-att-unchecked-rooms" style="margin-top:8px; font-size:0.82rem; color:#C62828;"></div>
+    </div>
+
+    <div style="height:220px; margin-bottom:16px;">
+      <canvas id="dashAttTrendChart"></canvas>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+        <thead>
+          <tr style="background:#FFF8E1; color:#5D4037;">
+            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ห้องเรียน</th>
+            <th style="padding:8px; text-align:left; border-bottom:1px solid #FFE082;">ครูที่ปรึกษา</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">วันนี้</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">มา/สาย/ลา/ขาด</th>
+            <th style="padding:8px; text-align:center; border-bottom:1px solid #FFE082;">สะสม (%)</th>
+          </tr>
+        </thead>
+        <tbody id="dash-att-room-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- มุมมองนักเรียน (Student) -->
+  <div id="dash-att-student-wrap" style="display:none;">
+    <div id="dash-att-student-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:12px;"></div>
+    <div id="dash-att-student-recent" style="font-size:0.88rem;"></div>
+  </div>
+</div>
+
       <!-- ================================================================= -->
       <!-- VIEW A: ภาพรวมโรงเรียนและระดับชั้น -->
       <!-- ================================================================= -->
@@ -4476,6 +4524,203 @@
     a.download = `สรุปเข้าแถว_${data.classRoom}_${data.startDate}_${data.endDate}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
+  }
+</script>
+<script>
+  function escDashAtt_(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function renderAttendanceDashboard_(data) {
+    const section = document.getElementById('dash-attendance-section');
+    if (!section || !data || !data.attendanceSummary) return;
+
+    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const staffWrap = document.getElementById('dash-att-staff-wrap');
+    const studentWrap = document.getElementById('dash-att-student-wrap');
+    const dateBadge = document.getElementById('dash-att-date-badge');
+    const today = data.attendanceSummary.today || {};
+    const trend = data.attendanceSummary.dailyTrend || [];
+
+    if (dateBadge) {
+      dateBadge.textContent = today.date ? `ข้อมูลวันที่ ${today.date}` : '-';
+    }
+
+    // มุมมองนักเรียน
+    if (user.role === 'Student' && data.myAttendance) {
+      if (staffWrap) staffWrap.style.display = 'none';
+      if (studentWrap) studentWrap.style.display = 'block';
+      const s = data.myAttendance.summary || {};
+      const kpiHtml = [
+        ['วันนี้', s.todayStatus || 'ยังไม่เช็ค', '#5D4037'],
+        ['มา', s.present || 0, '#2E7D32'],
+        ['สาย', s.late || 0, '#EF6C00'],
+        ['ลาป่วย/ลากิจ', (s.sick || 0) + (s.leave || 0), '#1565C0'],
+        ['ขาด', s.absent || 0, '#C62828'],
+        ['เข้าแถว', `${s.rate || 0}%`, '#5D4037']
+      ].map(([label, val, color]) => `
+        <div style="background:#FFF8E1; border-radius:12px; padding:10px; text-align:center;">
+          <div style="font-size:0.78rem; color:#6D4C41;">${escDashAtt_(label)}</div>
+          <div style="font-size:1.15rem; font-weight:700; color:${color};">${escDashAtt_(val)}</div>
+        </div>
+      `).join('');
+      document.getElementById('dash-att-student-kpis').innerHTML = kpiHtml;
+
+      const logs = data.myAttendance.recentLogs || [];
+      document.getElementById('dash-att-student-recent').innerHTML = logs.length === 0
+        ? '<p style="color:#888; margin:0;">ยังไม่มีประวัติการเช็คชื่อเข้าแถว</p>'
+        : logs.map(l => `
+            <div style="display:flex; justify-content:space-between; padding:6px 4px; border-bottom:1px solid #f2f2f2;">
+              <span>${escDashAtt_(l.date)} ${l.note ? `— ${escDashAtt_(l.note)}` : ''}</span>
+              <strong>${escDashAtt_(l.status)}</strong>
+            </div>
+          `).join('');
+      return;
+    }
+
+    // มุมมองบุคลากร (Admin / Executive / Teacher)
+    if (staffWrap) staffWrap.style.display = 'block';
+    if (studentWrap) studentWrap.style.display = 'none';
+
+    const kpis = [
+      ['มา', today.present || 0, '#2E7D32', '#E8F5E9'],
+      ['สาย', today.late || 0, '#EF6C00', '#FFF3E0'],
+      ['ลาป่วย', today.sick || 0, '#1565C0', '#E3F2FD'],
+      ['ลากิจ', today.leave || 0, '#6A1B9A', '#F3E5F5'],
+      ['ขาด', today.absent || 0, '#C62828', '#FFEBEE'],
+      ['ยังไม่เช็ค', today.uncheckedStudents || 0, '#5D4037', '#EFEBE9']
+    ];
+    document.getElementById('dash-att-kpis').innerHTML = kpis.map(([label, val, fg, bg]) => `
+      <div style="background:${bg}; border-radius:12px; padding:12px 10px; text-align:center;">
+        <div style="font-size:0.8rem; color:${fg};">${escDashAtt_(label)}</div>
+        <div style="font-size:1.35rem; font-weight:700; color:${fg};">${Number(val)}</div>
+      </div>
+    `).join('');
+
+    const totalRooms = today.totalRooms || 0;
+    const checkedRooms = today.checkedRooms || 0;
+    const pctRooms = totalRooms > 0 ? Math.round((checkedRooms / totalRooms) * 100) : 0;
+    document.getElementById('dash-att-room-progress-text').textContent =
+      `ความคืบหน้าเช็คชื่อวันนี้: ${checkedRooms} / ${totalRooms} ห้อง (${today.checkedStudents || 0} / ${today.totalStudents || 0} คน)`;
+    document.getElementById('dash-att-rate-text').textContent = `อัตราเข้าแถว ${today.attendanceRate || 0}%`;
+    document.getElementById('dash-att-progress-bar').style.width = `${pctRooms}%`;
+
+    const unchecked = today.uncheckedRooms || [];
+    document.getElementById('dash-att-unchecked-rooms').innerHTML = unchecked.length > 0
+      ? `ห้องที่ยังไม่เช็คชื่อวันนี้: <strong>${unchecked.map(escDashAtt_).join(', ')}</strong>`
+      : (totalRooms > 0 ? '<span style="color:#2E7D32;">✅ เช็คชื่อครบทุกห้องแล้ว</span>' : '');
+
+    // กราฟย้อนหลัง 14 วันล่าสุด
+    if (typeof Chart !== 'undefined') {
+      const canvas = document.getElementById('dashAttTrendChart');
+      if (canvas) {
+        if (window._dashAttTrendChart) window._dashAttTrendChart.destroy();
+        window._dashAttTrendChart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: trend.map(d => d.date.slice(5)),
+            datasets: [
+              { label: 'มา', data: trend.map(d => d.present), backgroundColor: '#43A047' },
+              { label: 'สาย', data: trend.map(d => d.late), backgroundColor: '#FB8C00' },
+              { label: 'ลาป่วย/ลากิจ', data: trend.map(d => d.sick + d.leave), backgroundColor: '#1E88E5' },
+              { label: 'ขาด', data: trend.map(d => d.absent), backgroundColor: '#E53935' }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              x: { stacked: true },
+              y: { stacked: true, beginAtZero: true }
+            },
+            plugins: { legend: { position: 'bottom' } }
+          }
+        });
+      }
+    }
+
+    // ตารางรายห้อง
+    const tbody = document.getElementById('dash-att-room-tbody');
+    if (tbody) {
+      const rooms = data.classSummary || [];
+      tbody.innerHTML = rooms.map(c => {
+        const td = c.attToday || {};
+        const tt = c.attTotal || {};
+        const advisors = (c.advisors || []).map(a => escDashAtt_(a.fullName)).join(', ') || '-';
+        const statusBadge = td.checked
+          ? `<span style="color:#2E7D32; font-weight:600;">✅ เช็คแล้ว</span>`
+          : `<span style="color:#C62828;">⏳ ยังไม่เช็ค</span>`;
+        const breakdown = td.checked
+          ? `${td.present || 0} / ${td.late || 0} / ${(td.sick || 0) + (td.leave || 0)} / ${td.absent || 0}`
+          : '-';
+        return `
+          <tr style="border-bottom:1px solid #f0f0f0;">
+            <td style="padding:8px; font-weight:600; color:#5D4037;">${escDashAtt_(c.classRoom)}</td>
+            <td style="padding:8px;">${advisors}</td>
+            <td style="padding:8px; text-align:center;">${statusBadge}</td>
+            <td style="padding:8px; text-align:center;">${breakdown}</td>
+            <td style="padding:8px; text-align:center;">${tt.totalDays ? `${tt.rate}% (${tt.totalDays} วัน)` : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+  }
+
+  // คืนรายชื่อห้องที่ผู้ใช้ปัจจุบันมีสิทธิ์บันทึกเช็คชื่อเข้าแถว
+  function getEditableAttendanceClasses_(data) {
+    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    if (data && data.canEditAllAttendance) {
+      return (data.classSummary || []).map(c => c.classRoom);
+    }
+    if (user.role === 'Teacher') {
+      return (data && Array.isArray(data.myAdvisorClasses)) ? data.myAdvisorClasses : [];
+    }
+    return [];
+  }
+
+  // เรียกใช้ตอนสร้าง Dropdown ห้องในหน้าเช็คชื่อ (แทน id ให้ตรงกับหน้าเช็คชื่อของคุณ)
+  function applyAttendanceDropdownPermission_(selectEl, saveBtnEl, noticeEl, data) {
+    const editableClasses = getEditableAttendanceClasses_(data);
+    const user = (typeof currentUser !== 'undefined' && currentUser) ? currentUser : {};
+    const allClasses = (data && data.classSummary ? data.classSummary : []).map(c => c.classRoom);
+
+    if (user.role === 'Teacher') {
+      if (selectEl) {
+        selectEl.innerHTML = editableClasses.map(cls =>
+          `<option value="${escDashAtt_(cls)}">${escDashAtt_(cls)}</option>`
+        ).join('');
+        selectEl.disabled = editableClasses.length <= 1;
+      }
+      if (editableClasses.length === 0) {
+        if (saveBtnEl) saveBtnEl.disabled = true;
+        if (noticeEl) noticeEl.textContent = 'บัญชีของคุณยังไม่ได้ถูกกำหนดเป็นครูที่ปรึกษาประจำห้องใด จึงไม่สามารถเช็คชื่อเข้าแถวได้';
+      } else {
+        if (saveBtnEl) saveBtnEl.disabled = false;
+        if (noticeEl) noticeEl.textContent = `สิทธิ์บันทึกเช็คชื่อ: เฉพาะห้องที่ปรึกษา (${editableClasses.join(', ')})`;
+      }
+      return editableClasses;
+    }
+
+    // Admin / Executive ดูข้อมูลได้ทุกห้อง แต่กดบันทึกไม่ได้ (เว้นแต่เปิด ALLOW_ADMIN_ATTENDANCE_EDIT = true)
+    if (selectEl) {
+      selectEl.innerHTML = allClasses.map(cls =>
+        `<option value="${escDashAtt_(cls)}">${escDashAtt_(cls)}</option>`
+      ).join('');
+      selectEl.disabled = false;
+    }
+    const canSave = Boolean(data && data.canEditAllAttendance);
+    if (saveBtnEl) saveBtnEl.disabled = !canSave;
+    if (noticeEl) {
+      noticeEl.textContent = canSave
+        ? 'สิทธิ์ผู้ดูแลระบบ: สามารถดูและบันทึกเช็คชื่อได้ทุกห้อง'
+        : 'โหมดดูข้อมูลอย่างเดียว (การบันทึกเช็คชื่อสงวนไว้เฉพาะครูที่ปรึกษาประจำห้องเท่านั้น)';
+    }
+    return editableClasses;
   }
 </script>
 </body>
