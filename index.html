@@ -1954,6 +1954,11 @@
                         if (typeof APP_STATE !== 'undefined') {
                           APP_STATE.authToken = '';
                           APP_STATE.currentUser = null;
+                          if (typeof stopAutoSync === 'function') stopAutoSync();
+const mainApp = document.getElementById('mainApp');
+const loginScreen = document.getElementById('loginScreen');
+if (mainApp) mainApp.classList.add('hidden');      // ปรับให้ตรงกับวิธีซ่อนที่ logout() ใช้
+if (loginScreen) loginScreen.classList.remove('hidden'); // ปรับให้ตรงกับวิธีแสดงที่ logout() ใช้
                         }
                       }
                       if (failureHandler) failureHandler(new Error(data.__apiError));
@@ -2395,6 +2400,24 @@
           APP_STATE.isVersionChecking = false;
           sessionStorage.removeItem('ksk_behavior_user');
           sessionStorage.removeItem('auth_token');
+          // ลบแคชข้อมูลทั้งหมดที่ขึ้นต้นด้วย ksk_dash_cache_ และค่าตั้งค่า
+Object.keys(localStorage).forEach(function (key) {
+  if (key.startsWith('ksk_dash_cache_') || key === 'ksk_behavior_settings') {
+    localStorage.removeItem(key);
+  }
+});
+
+// ล้างตัวแปรค้างในหน่วยความจำ (รองรับทั้ง Set และ Array)
+if (typeof SELECTED_LOG_IDS !== 'undefined') {
+  if (SELECTED_LOG_IDS instanceof Set) SELECTED_LOG_IDS.clear();
+  else if (Array.isArray(SELECTED_LOG_IDS)) SELECTED_LOG_IDS.length = 0;
+}
+if (typeof PENDING_IMPORT_STUDENTS !== 'undefined') {
+  if (PENDING_IMPORT_STUDENTS instanceof Set) PENDING_IMPORT_STUDENTS.clear();
+  else if (Array.isArray(PENDING_IMPORT_STUDENTS)) PENDING_IMPORT_STUDENTS.length = 0;
+}
+
+// รีเซ็ตตัวกรองห้องเรียนให้ผู้ใช้คนถัดไป (คู่กับจุดที่ 7)
           APP_STATE.currentUser = null;
           APP_STATE.authToken = '';
           APP_STATE.data = null;
@@ -2738,7 +2761,7 @@ const riskEl = document.getElementById('riskStudentsList');
               </div>
               <div class="text-right flex-shrink-0 ml-2">
                 <div class="text-sm font-extrabold ${s.currentScore < criteria.warningMin ? 'text-rose-600' : 'text-amber-700'}">${s.currentScore}</div>
-                <span class="text-[10px] px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full ${st.cls}">${escapeHtml(st.label)}</span>
               </div>
             </div>
           `;
@@ -3039,7 +3062,7 @@ const riskEl = document.getElementById('riskStudentsList');
     function confirmDeleteClassRoom(classRoom, studentCount) {
       const hasStudents = Number(studentCount) > 0;
       Swal.fire({
-        title: `ลบห้องเรียน ${classRoom}?`,
+        title: `ลบห้องเรียน ${escapeHtml(classRoom)}?`,
         html: hasStudents
           ? `<div class="text-sm text-rose-600 font-semibold mb-1">⚠️ ห้องนี้มีนักเรียนอยู่ ${studentCount} คน</div>
              <div class="text-xs text-stone-600">หากยืนยันลบ รายชื่อนักเรียนทั้ง ${studentCount} คนในห้องนี้จะถูกลบออกด้วย และจะปลดครูที่ปรึกษาของห้องนี้อัตโนมัติ<br>(หากไม่ต้องการลบนักเรียน กรุณากดยกเลิกแล้วย้ายห้องนักเรียนก่อน)</div>`
@@ -3188,7 +3211,6 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       const found = APP_STATE.data.behaviorTypes.find(t => t.typeId === tid);
       if (found) {
         document.getElementById('recCustomTitle').value = found.title;
-        document.getElementById('recPoints').value = found.points;
         document.getElementById('recPoints').value = Math.abs(Number(found.points) || 0) || 1;
       }
     }
@@ -3302,7 +3324,7 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
               </div>
             </div>
             <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-[11px]">
-              <span class="px-2.5 py-0.5 rounded-full font-semibold ${st.cls}">${st.label}</span>
+              <span class="px-2.5 py-0.5 rounded-full font-semibold ${st.cls}">${escapeHtml(st.label)}</span>
               <div class="flex gap-2.5 font-medium">
                 <span class="text-emerald-600">+${s.positivePoints}</span>
                 <span class="text-rose-600">-${s.negativePoints}</span>
@@ -4610,6 +4632,36 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
     });
   }
 
+function openSheetInSystem() {
+  const modal = document.getElementById('sheetViewerModal');
+  if (modal) modal.style.display = 'block';
+  document.getElementById('svStatus').textContent = 'กำลังโหลดรายชื่อแท็บ...';
+
+  google.script.run
+    .withSuccessHandler(function (res) {
+      if (!res || !res.success || !Array.isArray(res.sheets) || !res.sheets.length) {
+        alert((res && res.message) || 'ไม่พบแท็บชีตที่สามารถเปิดดูได้');
+        closeSheetViewer();
+        return;
+      }
+      window._svState.sheets = res.sheets;
+      window._svState.mode = 'table';
+      document.getElementById('svTitle').textContent = res.spreadsheetName || 'Google Sheet ในระบบ';
+
+      const isAdmin = getSheetViewerRole_() === 'Admin';
+      document.getElementById('svOpenNewTab').style.display = (isAdmin && res.spreadsheetUrl) ? 'inline-block' : 'none';
+      document.getElementById('svBtnIframe').style.display = isAdmin ? 'inline-block' : 'none';
+
+      loadSheetTab_(res.sheets[0].name);
+    })
+    .withFailureHandler(function (err) {
+      console.error('โหลดรายชื่อแผ่นงานไม่สำเร็จ:', err);
+      alert('ไม่สามารถเปิดดูชีตข้อมูลได้: ' + (err && err.message ? err.message : err));
+      closeSheetViewer();
+    })
+    .getSpreadsheetInfo(getSheetViewerRole_());
+}
+
   function closeSheetViewer() {
     document.getElementById('sheetViewerModal').style.display = 'none';
     document.getElementById('svIframe').src = '';
@@ -5520,6 +5572,8 @@ function syncDefaultScoreInputs_(val) {
  }
 
     function updateThresholdPreview_() {
+      const box = document.getElementById('thresholdPreviewBox');
+if (!box) return;
       const readNum = (id, fb) => {
      const raw = document.getElementById(id)?.value;
      return (raw !== undefined && raw !== null && raw.trim() !== '' && !isNaN(Number(raw)))
@@ -5671,7 +5725,7 @@ function syncDefaultScoreInputs_(val) {
       const item = editTypeId ? list.find(b => b.typeId === editTypeId) : null;
 
       Swal.fire({
-        title: item ? `แก้ไขเกณฑ์ ${item.typeId}` : 'เพิ่มเกณฑ์พฤติกรรมใหม่',
+        title: item ? `แก้ไขเกณฑ์ ${escapeHtml(item.typeId)}` : 'เพิ่มเกณฑ์พฤติกรรมใหม่',
         html: `
           <div class="text-left space-y-2.5 text-xs">
             <div>
