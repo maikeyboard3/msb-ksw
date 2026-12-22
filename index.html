@@ -687,7 +687,7 @@
               <i class="fa-solid fa-award"></i>
             </div>
             <div>
-              <div class="text-xs text-stone-500">พฤติกรรมดี (90+)</div>
+              <div id="statGoodLabel" class="text-xs text-stone-500">พฤติกรรมดี (90+)</div>
               <div id="statGoodCount" class="text-2xl font-bold text-emerald-700">0</div>
             </div>
           </div>
@@ -697,7 +697,7 @@
               <i class="fa-solid fa-heart-pulse"></i>
             </div>
             <div>
-              <div class="text-xs text-stone-500">ดูแลใกล้ชิด (&lt;70)</div>
+              <div id="statRiskLabel" class="text-xs text-stone-500">ดูแลใกล้ชิด (&lt;70)</div>
               <div id="statRiskCount" class="text-2xl font-bold text-rose-600">0</div>
             </div>
           </div>
@@ -749,9 +749,9 @@
           </div>
 
           <div class="cute-card p-5">
-            <h3 class="font-bold text-sm text-rose-700 mb-3 flex items-center gap-2">
-              <i class="fa-solid fa-bell text-rose-500"></i> นักเรียนที่ควรดูแลใกล้ชิด
-            </h3>
+            <h3 id="riskListHeading" class="font-bold text-sm text-rose-700 mb-3 flex items-center gap-2">
+  <i class="fa-solid fa-bell text-rose-500"></i> นักเรียนที่ควรเฝ้าระวังและดูแลใกล้ชิด
+</h3>
             <div id="riskStudentsList" class="space-y-2.5 max-h-72 overflow-y-auto pr-1"></div>
           </div>
         </div>
@@ -939,9 +939,9 @@
                 <input type="text" id="recCustomTitle" required placeholder="ระบุพฤติกรรม" class="cute-input text-sm">
               </div>
               <div>
-                <label class="block text-xs font-semibold text-theme-primary mb-1">คะแนน (+/-) *</label>
-                <input type="number" id="recPoints" required class="cute-input text-sm font-bold text-center">
-              </div>
+             <label id="recPointsLabel" class="block text-xs font-semibold text-theme-primary mb-1">คะแนน (+) *</label>
+             <input type="number" id="recPoints" min="1" step="1" required class="cute-input text-sm font-bold text-center">
+           </div>
               <div>
                 <label class="block text-xs font-semibold text-theme-primary mb-1">วันที่เกิดเหตุ *</label>
                 <input type="date" id="recDate" required class="cute-input text-sm">
@@ -1198,7 +1198,7 @@
       <!-- ================================================================= -->
       <!-- VIEW E: ตั้งค่าระบบ (เฉพาะผู้ดูแลระบบ Admin KSW) -->
       <!-- ================================================================= -->
-      <section id="view-settings" class="app-view hidden fade-in">
+      <section id="view-settings" class="app-view hidden fade-in space-y-5">
         <div class="max-w-2xl mx-auto cute-card p-5 md:p-7">
           <div class="flex items-center gap-3 mb-5 pb-3 border-b border-stone-100">
             <div class="w-11 h-11 rounded-2xl bg-theme-secondary text-theme-primary flex items-center justify-center text-lg">
@@ -1223,7 +1223,7 @@
               </div>
               <div>
                 <label class="block text-xs font-semibold text-theme-primary mb-1">คะแนนพฤติกรรมตั้งต้น</label>
-                <input type="number" id="setDefaultScore" required class="cute-input text-sm">
+                <input type="number" id="setDefaultScore" required oninput="syncDefaultScoreInputs_(this.value)" class="cute-input text-sm">
               </div>
             </div>
 
@@ -1279,6 +1279,94 @@
             </div>
           </form>
         </div>
+        <!-- การ์ดตั้งค่าเกณฑ์คะแนนเฝ้าระวังและเกณฑ์การเข้าแถว (เชื่อมชีต Settings อัตโนมัติ) -->
+<div class="cute-card p-5 space-y-4">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h3 class="text-base font-bold text-theme-primary flex items-center gap-2">
+        <i class="fa-solid fa-sliders text-amber-500"></i> เกณฑ์คะแนนเฝ้าระวังและระดับพฤติกรรม
+      </h3>
+      <p class="text-xs text-stone-500">เชื่อมอัตโนมัติกับชีต <b>Settings</b> และชีตแยกห้องเรียนทั้ง 2 ทาง</p>
+    </div>
+    <button type="button" onclick="resetDefaultThresholds()" class="text-xs px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 font-medium">
+      คืนค่าเริ่มต้น (100 / 90 / 70)
+    </button>
+  </div>
+
+  <!-- แถบตัวอย่างช่วงคะแนนแบบเรียลไทม์ -->
+  <div id="thresholdPreviewBox" class="p-3 rounded-2xl bg-amber-50/70 border border-amber-200 grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs"></div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+    <div>
+      <label class="block font-semibold text-stone-700 mb-1">คะแนนตั้งต้น</label>
+      <input type="number" id="set_default_score" oninput="syncDefaultScoreInputs_(this.value); updateThresholdPreview_();" class="cute-input w-full" value="100">
+    </div>
+    <div>
+      <label class="block font-semibold text-stone-700 mb-1">เกณฑ์ดีเด่นสูงสุด (Avatar ขั้น 1)</label>
+      <input type="number" id="set_score_excellent_min" oninput="updateThresholdPreview_()" class="cute-input w-full" value="100">
+    </div>
+    <div>
+      <label class="block font-semibold text-emerald-700 mb-1">เกณฑ์ปกติ/ดีเยี่ยม ขั้นต่ำ</label>
+      <input type="number" id="set_score_good_min" oninput="updateThresholdPreview_()" class="cute-input w-full" value="90">
+    </div>
+    <div>
+      <label class="block font-semibold text-amber-700 mb-1">เกณฑ์เฝ้าระวัง ขั้นต่ำ</label>
+      <input type="number" id="set_score_warning_min" oninput="updateThresholdPreview_()" class="cute-input w-full" value="70">
+    </div>
+
+    <div>
+      <label class="block font-semibold text-emerald-700 mb-1">ชื่อสถานะระดับดี/ปกติ</label>
+      <input type="text" id="set_label_good" oninput="updateThresholdPreview_()" class="cute-input w-full" placeholder="พฤติกรรมดีเยี่ยม">
+    </div>
+    <div>
+      <label class="block font-semibold text-amber-700 mb-1">ชื่อสถานะระดับเฝ้าระวัง</label>
+      <input type="text" id="set_label_warning" oninput="updateThresholdPreview_()" class="cute-input w-full" placeholder="เฝ้าระวัง">
+    </div>
+    <div>
+      <label class="block font-semibold text-rose-700 mb-1">ชื่อสถานะต่ำกว่าเกณฑ์ (เสี่ยง)</label>
+      <input type="text" id="set_label_risk" oninput="updateThresholdPreview_()" class="cute-input w-full" placeholder="ต้องดูแลใกล้ชิด">
+    </div>
+    <div>
+      <label class="block font-semibold text-indigo-700 mb-1">เกณฑ์ % เข้าแถวขั้นต่ำ</label>
+      <input type="number" id="set_att_warning_rate" min="0" max="100" class="cute-input w-full" value="80">
+    </div>
+  </div>
+
+  <div class="flex justify-end">
+    <button type="button" onclick="saveThresholdSettings()" class="btn-theme px-5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2 shadow-sm">
+      <i class="fa-solid fa-floppy-disk"></i> บันทึกเกณฑ์คะแนนและซิงค์ชีต
+    </button>
+  </div>
+</div>
+
+<!-- การ์ดจัดการรายการเกณฑ์พฤติกรรม (+ / -) เชื่อมชีต BehaviorTypes อัตโนมัติ -->
+<div class="cute-card p-5 space-y-3">
+  <div class="flex flex-wrap items-center justify-between gap-2">
+    <div>
+      <h3 class="text-base font-bold text-theme-primary flex items-center gap-2">
+        <i class="fa-solid fa-list-check text-amber-500"></i> จัดการหัวข้อเกณฑ์พฤติกรรม (+ / -)
+      </h3>
+      <p class="text-xs text-stone-500">เชื่อมต่อกับชีต <b>BehaviorTypes</b> อัตโนมัติทั้ง 2 ทาง</p>
+    </div>
+    <button type="button" onclick="openBehaviorTypeModal()" class="btn-theme px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5">
+      <i class="fa-solid fa-plus"></i> เพิ่มเกณฑ์พฤติกรรม
+    </button>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left border-collapse text-xs">
+      <thead>
+        <tr class="bg-amber-50 text-theme-primary">
+          <th class="py-2 px-3 rounded-l-xl">รหัส</th>
+          <th class="py-2 px-3">ประเภท</th>
+          <th class="py-2 px-3">หัวข้อพฤติกรรม / คำอธิบาย</th>
+          <th class="py-2 px-3 text-center">คะแนน</th>
+          <th class="py-2 px-3 text-center rounded-r-xl">จัดการ</th>
+        </tr>
+      </thead>
+      <tbody id="behaviorTypesManageBody" class="divide-y divide-stone-100"></tbody>
+    </table>
+  </div>
+</div>
       </section>
 
       <!-- ================================================================= -->
@@ -1448,11 +1536,13 @@
           <div>
             <label class="block text-xs font-semibold mb-1">คำนำหน้า *</label>
             <select id="addStuPrefix" class="cute-input text-sm">
-              <option value="ด.ช.">ด.ช.</option>
-              <option value="ด.ญ.">ด.ญ.</option>
-              <option value="นาย">นาย</option>
-              <option value="น.ส.">น.ส.</option>
-            </select>
+  <option value="ด.ช.">ด.ช.</option>
+  <option value="ด.ญ.">ด.ญ.</option>
+  <option value="นาย">นาย</option>
+  <option value="น.ส.">น.ส.</option>
+  <option value="นาง">นาง</option>
+  <option value="">(ไม่ระบุ)</option>
+</select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1512,11 +1602,13 @@
           <div>
             <label class="block text-xs font-semibold mb-1">คำนำหน้า *</label>
             <select id="editStuPrefix" class="cute-input text-sm">
-              <option value="ด.ช.">ด.ช.</option>
-              <option value="ด.ญ.">ด.ญ.</option>
-              <option value="นาย">นาย</option>
-              <option value="น.ส.">น.ส.</option>
-            </select>
+  <option value="ด.ช.">ด.ช.</option>
+  <option value="ด.ญ.">ด.ญ.</option>
+  <option value="นาย">นาย</option>
+  <option value="น.ส.">น.ส.</option>
+  <option value="นาง">นาง</option>
+  <option value="">(ไม่ระบุ)</option>
+</select>
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1828,7 +1920,7 @@
     // =========================================================================
     // [สำคัญ] วางลิงก์ Web App URL จาก Google Apps Script ของคุณที่นี่ (ลงท้ายด้วย /exec)
     // =========================================================================
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwORzyF94L-dVl1yNmVNvtLcgsnAIZckPPS7SAHQai5sxNUVx7UX_iEujRqPAWZx8kx2A/exec';
+   const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwORzyF94L-dVl1yNmVNvtLcgsnAIZckPPS7SAHQai5sxNUVx7UX_iEujRqPAWZx8kx2A/exec';
 
     if (typeof google === 'undefined' || !google.script || !google.script.run) {
       window.google = {
@@ -1842,7 +1934,11 @@
                   fetch(GAS_API_URL, {
                     method: 'POST',
                     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                    body: JSON.stringify({ action: prop, args: args }),
+                    body: JSON.stringify({
+                      action: prop,
+                      token: sessionStorage.getItem('auth_token') || '',
+                      args: args
+                    }),
                     redirect: 'follow'
                   })
                   .then(async (res) => {
@@ -1852,6 +1948,14 @@
                   })
                   .then((data) => {
                     if (data && data.__apiError) {
+                      if (String(data.__apiError).includes('เซสชันหมดอายุ')) {
+                        sessionStorage.removeItem('auth_token');
+                        sessionStorage.removeItem('ksk_behavior_user');
+                        if (typeof APP_STATE !== 'undefined') {
+                          APP_STATE.authToken = '';
+                          APP_STATE.currentUser = null;
+                        }
+                      }
                       if (failureHandler) failureHandler(new Error(data.__apiError));
                     } else if (successHandler) {
                       successHandler(data);
@@ -1873,6 +1977,7 @@
     let APP_STATE = {
       settings: {},
       currentUser: null,
+      authToken: '',
       selectedLoginRole: 'Student',
       data: null,
       recordCategory: 'Positive',
@@ -1881,6 +1986,7 @@
       autoSyncTimer: null,
       isSyncing: false,
       syncSeq: 0,
+      attLoadSeq: 0,
       syncPending: false,
       lastDataHash: '',
       lastSyncAtMs: 0,
@@ -1912,13 +2018,13 @@
     function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
 
     function escapeHtml(str) {
-  return String(str || '')
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;');
-}
+   return String(str == null ? '' : str)
+     .replace(/&/g, '&amp;')
+     .replace(/</g, '&lt;')
+     .replace(/>/g, '&gt;')
+     .replace(/"/g, '&quot;')
+     .replace(/'/g, '&#39;');
+ }
 
     // =========================================================================
     // 1. ตั้งค่าธีม + ซิงค์อัตโนมัติ (Auto-Sync ทุก 30 วินาที)
@@ -2120,16 +2226,27 @@
         if (cachedSettings) applySettings(JSON.parse(cachedSettings), true);
       } catch (e) {}
 
-      // ถ้าล็อกอินค้างไว้ ให้เข้าหน้าหลักทันที
+      // ถ้าล็อกอินค้างไว้และมี Session Token ครบ ให้เข้าหน้าหลักทันที
       const savedUser = sessionStorage.getItem('ksk_behavior_user');
-      if (savedUser) {
+      const savedToken = sessionStorage.getItem('auth_token');
+      if (savedUser && savedToken) {
         try {
-          APP_STATE.currentUser = JSON.parse(savedUser);
-          enterMainApp();
-          return;
-        } catch (e) {
-          sessionStorage.removeItem('ksk_behavior_user');
-        }
+          const parsedUser = JSON.parse(savedUser);
+          if (parsedUser && typeof parsedUser === 'object') {
+            APP_STATE.currentUser = parsedUser;
+            APP_STATE.authToken = savedToken;
+            enterMainApp();
+            return;
+          }
+        } catch (e) {}
+      }
+
+      // หากข้อมูลเซสชันไม่ครบหรือเสียหาย (เช่น ค้างจากเวอร์ชันก่อนมี Token) ให้ล้างออกและอยู่หน้าล็อกอิน
+      if (savedUser || savedToken) {
+        sessionStorage.removeItem('ksk_behavior_user');
+        sessionStorage.removeItem('auth_token');
+        APP_STATE.currentUser = null;
+        APP_STATE.authToken = '';
       }
 
       // อัปเดตการตั้งค่าเบื้องหลังเงียบๆ โดยไม่ขึ้นหน้าโหลดบัง
@@ -2169,7 +2286,10 @@
         document.getElementById('setPrimaryColor').value = s.primary_color || '#5D4037';
         document.getElementById('setSecondaryColor').value = s.secondary_color || '#FFC107';
         document.getElementById('setAccentColor').value = s.accent_color || '#FFF8E1';
-        document.getElementById('setDefaultScore').value = s.default_score || '100';
+        const defScore = (s.default_score !== undefined && s.default_score !== '') ? s.default_score : '100';
+     document.getElementById('setDefaultScore').value = defScore;
+     const defScore2 = document.getElementById('set_default_score');
+     if (defScore2) defScore2.value = defScore;
         document.getElementById('setExternalSheetUrl').value = s.external_student_sheet_url || '';
         document.getElementById('importUrlInput').value = s.external_student_sheet_url || '';
         updateColorHexLabels();
@@ -2231,13 +2351,20 @@
       showLoading('กำลังตรวจสอบสิทธิ์...');
       google.script.run
         .withSuccessHandler(res => {
-          if (!res.success) {
+          if (!res || !res.success) {
             hideLoading();
-            Swal.fire({ icon: 'warning', title: 'เข้าสู่ระบบไม่สำเร็จ', text: res.message, confirmButtonColor: APP_STATE.settings.primary_color });
+            Swal.fire({ icon: 'warning', title: 'เข้าสู่ระบบไม่สำเร็จ', text: (res && res.message) || 'ไม่สามารถเข้าสู่ระบบได้', confirmButtonColor: APP_STATE.settings.primary_color });
+            return;
+          }
+          if (!res.token) {
+            hideLoading();
+            Swal.fire({ icon: 'error', title: 'ระบบยังไม่สมบูรณ์', text: 'ไม่พบเซสชันโทเค็นจากเซิร์ฟเวอร์ (กรุณา Deploy Web App เวอร์ชันใหม่)', confirmButtonColor: APP_STATE.settings.primary_color });
             return;
           }
           APP_STATE.currentUser = res.user;
+          APP_STATE.authToken = res.token;
           sessionStorage.setItem('ksk_behavior_user', JSON.stringify(res.user));
+          sessionStorage.setItem('auth_token', res.token);
           enterMainApp();
         })
         .withFailureHandler(err => {
@@ -2259,6 +2386,7 @@
         if (result.isConfirmed) {
           stopAutoSync();
           APP_STATE.syncSeq++;
+          if (window._attState) window._attState.loadSeq = (window._attState.loadSeq || 0) + 1;
           APP_STATE.isSyncing = false;
           APP_STATE.syncPending = false;
           APP_STATE.lastDataHash = '';
@@ -2266,7 +2394,9 @@
           APP_STATE.dataVersion = '';
           APP_STATE.isVersionChecking = false;
           sessionStorage.removeItem('ksk_behavior_user');
+          sessionStorage.removeItem('auth_token');
           APP_STATE.currentUser = null;
+          APP_STATE.authToken = '';
           APP_STATE.data = null;
 
           // ซ่อนปุ่มเปิดชีตและปิดหน้าต่างชีตเมื่อออกจากระบบ
@@ -2403,6 +2533,8 @@
         mp: d.myProfile,
         u: d.users,
         set: d.settings,
+        sc: d.scoreCriteria,    
+        bt: d.behaviorTypes,      
         att: d.attendanceSummary,
         myAtt: d.myAttendance
       });
@@ -2425,10 +2557,16 @@
   populateClassFilters();
   renderDashboard();
   if (typeof renderAttendanceDashboard_ === 'function') renderAttendanceDashboard_(res);
-        if (!isSilent) renderRecordFormOptions();
-        else showRecordStudentPreview();
-        renderStudentsList();
-        renderLogsTable();
+        if (!isSilent) {
+       renderRecordFormOptions();
+     } else {
+       refreshBehaviorTypeDropdownKeepInput_();
+       showRecordStudentPreview();
+     }
+     renderStudentsList();
+     renderLogsTable();
+     renderThresholdSettingsForm_(!isSilent);
+     renderBehaviorTypesManager_();   
         if (u.role === 'Admin') renderUsersManagement();
         if (isInitial) switchView('view-dashboard');
         if (typeof populateAttendanceClassDropdowns_ === 'function') {
@@ -2533,9 +2671,8 @@
     // 5. แสดงผล Dashboard (แสดงครูที่ปรึกษาประจำห้องด้วย)
     // =========================================================================
     function getScoreStatusInfo(score) {
-      if (score >= 90) return { label: 'พฤติกรรมดีเยี่ยม', cls: 'bg-emerald-100 text-emerald-700' };
-      if (score >= 70) return { label: 'เฝ้าระวัง', cls: 'bg-amber-100 text-amber-800' };
-      return { label: 'ต้องดูแลใกล้ชิด', cls: 'bg-rose-100 text-rose-700' };
+      const meta = getScoreStatusMeta_(score);
+      return { label: meta.label, cls: meta.badgeClass };
     }
 
     function renderDashboard() {
@@ -2545,6 +2682,11 @@
       document.getElementById('statAvgScore').textContent = schoolSummary.avgScore;
       document.getElementById('statGoodCount').textContent = schoolSummary.goodCount;
       document.getElementById('statRiskCount').textContent = schoolSummary.riskCount;
+      const criteria = getScoreCriteria_();
+   const goodLbl = document.getElementById('statGoodLabel');
+   if (goodLbl) goodLbl.textContent = `${criteria.labelGood} (${criteria.goodMin}+)`;
+   const riskLbl = document.getElementById('statRiskLabel');
+   if (riskLbl) riskLbl.textContent = `${criteria.labelRisk} (<${criteria.warningMin})`;
 
       const tbody = document.getElementById('classSummaryTableBody');
       if (classSummary.length === 0) {
@@ -2555,14 +2697,14 @@
             ? c.advisors.map(a => a.fullName).join(', ')
             : 'ยังไม่ระบุครูที่ปรึกษา';
           return `
-            <tr onclick="jumpToClassStudents('${escapeHtml(c.classRoom)}')" class="hover:bg-amber-50/70 cursor-pointer transition">
+            <tr data-action="jump-class" data-class="${escapeHtml(c.classRoom)}" class="hover:bg-amber-50/70 cursor-pointer transition">
               <td class="py-2.5 px-3">
                 <div class="font-bold text-theme-primary">${escapeHtml(c.classRoom)}</div>
                 <div class="text-[10px] text-stone-500"><i class="fa-solid fa-user-tie text-amber-500 mr-1"></i>${escapeHtml(advNames)}</div>
               </td>
               <td class="py-2.5 px-2 text-center">${c.studentCount}</td>
               <td class="py-2.5 px-2 text-center">
-                <span class="px-2 py-0.5 rounded-full font-bold ${c.avgScore >= 90 ? 'bg-emerald-100 text-emerald-700' : (c.avgScore >= 70 ? 'bg-amber-100 text-amber-800' : 'bg-rose-100 text-rose-700')}">
+                <span class="px-2 py-0.5 rounded-full font-bold ${getScoreStatusMeta_(c.avgScore).badgeClass}">
                   ${c.avgScore}
                 </span>
               </td>
@@ -2576,22 +2718,26 @@
         }).join('');
       }
 
-      const riskList = students.filter(s => s.currentScore < 90).sort((a, b) => a.currentScore - b.currentScore);
-      const riskEl = document.getElementById('riskStudentsList');
+      const riskList = students.filter(s => s.currentScore < criteria.goodMin).sort((a, b) => a.currentScore - b.currentScore);
+const riskHeading = document.getElementById('riskListHeading');
+if (riskHeading) {
+  riskHeading.innerHTML = `<i class="fa-solid fa-bell text-rose-500"></i> ${escapeHtml(criteria.labelWarning)} และ ${escapeHtml(criteria.labelRisk)} (${riskList.length} คน)`;
+}
+const riskEl = document.getElementById('riskStudentsList');
       if (riskList.length === 0) {
         riskEl.innerHTML = `<div class="text-center py-8 text-emerald-600 text-xs"><i class="fa-solid fa-face-smile-wink text-3xl mb-2 block"></i>เยี่ยมมาก! ไม่มีนักเรียนกลุ่มเสี่ยง</div>`;
       } else {
         riskEl.innerHTML = riskList.map(s => {
           const st = getScoreStatusInfo(s.currentScore);
           return `
-            <div onclick="openStudentDetail('${escapeHtml(s.studentId)}')"
+            <div data-action="open-student" data-id="${escapeHtml(s.studentId)}"
               class="p-3 rounded-2xl border border-stone-100 bg-stone-50/70 hover:bg-amber-50 cursor-pointer flex items-center justify-between transition">
               <div class="min-w-0">
                 <div class="text-xs font-bold text-theme-primary truncate">${escapeHtml(s.fullName)}</div>
                 <div class="text-[11px] text-stone-500">ห้อง ${escapeHtml(s.classRoom)} • รหัส ${escapeHtml(s.studentId)}</div>
               </div>
               <div class="text-right flex-shrink-0 ml-2">
-                <div class="text-sm font-extrabold ${s.currentScore < 70 ? 'text-rose-600' : 'text-amber-700'}">${s.currentScore}</div>
+                <div class="text-sm font-extrabold ${s.currentScore < criteria.warningMin ? 'text-rose-600' : 'text-amber-700'}">${s.currentScore}</div>
                 <span class="text-[10px] px-2 py-0.5 rounded-full ${st.cls}">${st.label}</span>
               </div>
             </div>
@@ -2603,12 +2749,17 @@
     }
 
     function renderDashboardCharts(schoolSummary, classSummary) {
-      if (typeof Chart === 'undefined') return;
-      if (APP_STATE.charts.status) APP_STATE.charts.status.destroy();
-      APP_STATE.charts.status = new Chart(document.getElementById('chartStatusCanvas').getContext('2d'), {
-        type: 'doughnut',
-        data: {
-          labels: ['พฤติกรรมดี (90+)', 'เฝ้าระวัง (70-89)', 'ดูแลใกล้ชิด (<70)'],
+  if (typeof Chart === 'undefined') return;
+  const criteria = getScoreCriteria_();
+  if (APP_STATE.charts.status) APP_STATE.charts.status.destroy();
+  APP_STATE.charts.status = new Chart(document.getElementById('chartStatusCanvas').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: [
+        `${criteria.labelGood} (${criteria.goodMin}+)`,
+        `${criteria.labelWarning} (${criteria.warningMin}-${criteria.goodMin - 1})`,
+        `${criteria.labelRisk} (<${criteria.warningMin})`
+      ],
           datasets: [{
             data: [schoolSummary.goodCount, schoolSummary.warningCount, schoolSummary.riskCount],
             backgroundColor: ['#10B981', '#FFC107', '#F43F5E'],
@@ -2700,13 +2851,13 @@
                   <span class="font-bold text-sm text-theme-primary"><i class="fa-solid fa-door-open text-amber-500 mr-1.5"></i>ห้อง ${escapeHtml(c.classRoom)}</span>
                   <span class="text-[10px] text-stone-400 ml-1.5">(${c.studentCount} คน)</span>
                 </div>
-                <button onclick="confirmDeleteClassRoom('${escapeHtml(c.classRoom)}', ${c.studentCount})" title="ลบห้องเรียน"
+                <button data-action="del-class" data-class="${escapeHtml(c.classRoom)}" data-count="${Number(c.studentCount) || 0}" title="ลบห้องเรียน"
                   class="w-7 h-7 rounded-lg bg-rose-50 text-rose-500 hover:bg-rose-100 transition flex items-center justify-center flex-shrink-0">
                   <i class="fa-solid fa-trash-can text-xs"></i>
                 </button>
               </div>
               <div class="flex flex-wrap gap-1">${advHtml}</div>
-              <button onclick="openAssignAdvisorModal('${escapeHtml(c.classRoom)}')"
+              <button data-action="assign-advisor" data-class="${escapeHtml(c.classRoom)}"
                 class="w-full py-1.5 rounded-xl bg-white hover:bg-amber-100 border border-amber-300 text-xs font-semibold text-theme-primary transition">
                 <i class="fa-solid fa-user-check mr-1"></i> เลือกครูที่ปรึกษา
               </button>
@@ -2750,12 +2901,12 @@
           </td>
           <td class="py-2.5 px-3 font-medium text-theme-primary">${escapeHtml(u.advisorClass || '-')}</td>
           <td class="py-2.5 px-3 text-center whitespace-nowrap">
-            <button onclick="openUserModal('${escapeHtml(u.userId)}')" title="แก้ไขข้อมูล"
+            <button data-action="edit-user" data-id="${escapeHtml(u.userId)}" title="แก้ไขข้อมูล"
               class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition mr-1">
               <i class="fa-solid fa-pen"></i>
             </button>
             ${u.role !== 'Admin' ? `
-              <button onclick="confirmDeleteUser('${escapeHtml(u.userId)}', '${escapeHtml(u.fullName)}')" title="ลบรายชื่อ"
+              <button data-action="del-user" data-id="${escapeHtml(u.userId)}" data-name="${escapeHtml(u.fullName)}" title="ลบรายชื่อ"
                 class="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 transition">
                 <i class="fa-solid fa-trash-can"></i>
               </button>
@@ -3027,7 +3178,9 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       document.getElementById('recTypeSelect').innerHTML = '<option value="">-- เลือกรายการพฤติกรรม หรือพิมพ์เองด้านล่าง --</option>' +
         types.map(t => `<option value="${escapeHtml(t.typeId)}">${escapeHtml(t.title)} (${t.points >= 0 ? '+' : ''}${t.points} คะแนน)</option>`).join('');
       document.getElementById('recCustomTitle').value = '';
-      document.getElementById('recPoints').value = cat === 'Positive' ? 5 : -5;
+      const ptsLbl = document.getElementById('recPointsLabel');
+   if (ptsLbl) ptsLbl.textContent = cat === 'Positive' ? 'คะแนน (+) *' : 'คะแนนที่จะหัก (-) *';
+   document.getElementById('recPoints').value = 5;
     }
 
     function onSelectBehaviorType() {
@@ -3036,20 +3189,28 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       if (found) {
         document.getElementById('recCustomTitle').value = found.title;
         document.getElementById('recPoints').value = found.points;
+        document.getElementById('recPoints').value = Math.abs(Number(found.points) || 0) || 1;
       }
     }
 
     function handleAddBehaviorLog(e) {
-      e.preventDefault();
-      const payload = {
-        studentId: document.getElementById('recStudentSelect').value,
-        date: document.getElementById('recDate').value,
-        behaviorTitle: document.getElementById('recCustomTitle').value.trim(),
-        points: Number(document.getElementById('recPoints').value),
-        note: document.getElementById('recNote').value.trim(),
-        recorderId: APP_STATE.currentUser.id,
-        recorderName: APP_STATE.currentUser.fullName
-      };
+  e.preventDefault(); // <-- เพิ่มบรรทัดนี้
+  const absPts = Math.abs(Number(document.getElementById('recPoints').value) || 0);
+   if (absPts <= 0) {
+     Swal.fire('คะแนนไม่ถูกต้อง', 'กรุณากรอกจำนวนคะแนนมากกว่า 0', 'warning');
+     return;
+   }
+   const signedPoints = APP_STATE.recordCategory === 'Negative' ? -absPts : absPts;
+
+   const payload = {
+     studentId: document.getElementById('recStudentSelect').value,
+     date: document.getElementById('recDate').value,
+     behaviorTitle: document.getElementById('recCustomTitle').value.trim(),
+     points: signedPoints,
+     note: document.getElementById('recNote').value.trim(),
+     recorderId: APP_STATE.currentUser.id,
+     recorderName: APP_STATE.currentUser.fullName
+   };
 
       if (!payload.studentId) { Swal.fire('แจ้งเตือน', 'กรุณาเลือกนักเรียนก่อนบันทึก', 'warning'); return; }
 
@@ -3125,7 +3286,7 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       grid.innerHTML = filtered.map(s => {
         const st = getScoreStatusInfo(s.currentScore);
         return `
-          <div onclick="openStudentDetail('${escapeHtml(s.studentId)}')"
+          <div data-action="open-student" data-id="${escapeHtml(s.studentId)}"
             class="cute-card cute-card-hover p-4 cursor-pointer flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
@@ -3211,14 +3372,35 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
     function openEditStudentModal(stu) {
       document.getElementById('editStuOrigId').value = stu.studentId;
       document.getElementById('editStuId').value = stu.studentId;
-      document.getElementById('editStuPrefix').value = stu.prefix || 'ด.ช.';
-      document.getElementById('editStuFirst').value = stu.firstName;
-      document.getElementById('editStuLast').value = stu.lastName;
-      document.getElementById('editStuGrade').value = stu.grade || 'ม.1';
+
+      // ฟังก์ชันช่วยตั้งค่า select: ถ้าไม่มีค่านี้ในรายการ ให้เพิ่มตัวเลือกชั่วคราวให้ทันที
+      const setSelectSafely = (selectId, value) => {
+        const el = document.getElementById(selectId);
+        if (!el) return;
+        // ลบตัวเลือกชั่วคราวที่เคยสร้างไว้จากนักเรียนคนก่อนหน้า
+        el.querySelectorAll('option[data-dynamic="1"]').forEach(opt => opt.remove());
+
+        const val = (value === undefined || value === null) ? '' : String(value).trim();
+        const exists = Array.from(el.options).some(o => o.value === val);
+        if (!exists) {
+          const opt = new Option(val || '(ไม่ระบุ)', val);
+          opt.dataset.dynamic = '1';
+          el.add(opt);
+        }
+        el.value = val;
+      };
+
+      // ไม่บังคับค่าว่างเป็น 'ด.ช.' และรองรับคำนำหน้า/ระดับชั้นนอกรายการ (เช่น สามเณร, ป.6, ปวช.1)
+      setSelectSafely('editStuPrefix', stu.prefix || '');
+      document.getElementById('editStuFirst').value = stu.firstName || '';
+      document.getElementById('editStuLast').value = stu.lastName || '';
+      setSelectSafely('editStuGrade', stu.grade || 'ม.1');
+
       document.getElementById('editStuRoom').value = stu.room || '1';
       document.getElementById('editStuNumber').value = stu.number || 1;
       document.getElementById('editStuPass').value = stu.password || stu.studentId;
-      document.getElementById('editStuBaseScore').value = stu.baseScore || 100;
+      document.getElementById('editStuBaseScore').value =
+        (stu.baseScore !== undefined && stu.baseScore !== '') ? stu.baseScore : getScoreCriteria_().defaultScore;
       openModal('editStudentModal');
     }
 
@@ -3460,7 +3642,21 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       const reader = new FileReader();
       reader.onload = function(e) {
         try {
-          const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array', codepage: 65001 });
+          const bytes = new Uint8Array(e.target.result);
+          const isCsv = /\.csv$/i.test(file.name);
+          let wb;
+
+          if (isCsv) {
+            // อ่านเป็น UTF-8 ก่อน หากพบอักขระเสีย (\uFFFD) ให้สลับเป็น Windows-874 (TIS-620)
+            let text = new TextDecoder('utf-8').decode(bytes);
+            if (text.includes('\uFFFD')) {
+              text = new TextDecoder('windows-874').decode(bytes);
+            }
+            wb = XLSX.read(text, { type: 'string', raw: true });
+          } else {
+            wb = XLSX.read(bytes, { type: 'array' });
+          }
+
           const defaultGrade = document.getElementById('importGradeSelect').value;
           const defaultRoom = document.getElementById('importRoomInput').value.trim() || '1';
           const readAll = document.getElementById('importExcelAllSheetsCheck')?.checked && wb.SheetNames.length > 1;
@@ -3468,35 +3664,58 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
 
           let combined = [];
           const importedSheetSummary = [];
+          const skippedSheets = [];
 
           targetNames.forEach(name => {
             const ws = wb.Sheets[name];
             const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: false, defval: '' });
-            if (!rows || rows.length <= 1) return;
+            if (!rows || rows.length <= 1) {
+              skippedSheets.push(`${name} (ไม่มีข้อมูล)`);
+              return;
+            }
 
             const roomInfo = parseRoomFromSheetNameJS(name) || detectRoomFromTopRowsJS(rows);
             const useGrade = roomInfo ? roomInfo.grade : (readAll ? '' : defaultGrade);
             const useRoom = roomInfo ? roomInfo.room : (readAll ? '' : defaultRoom);
 
-            const parsed = parseStudentRowsJS(rows, useGrade, useRoom)
+            const rawParsed = parseStudentRowsJS(rows, useGrade, useRoom);
+            const parsed = rawParsed
               .filter(s => s.grade && s.room)
               .map(s => ({ ...s, lockedRoomFromSheet: Boolean(roomInfo || readAll) }));
 
             if (parsed.length > 0) {
               combined = combined.concat(parsed);
-              importedSheetSummary.push(`${name} (${parsed.length})`);
+              importedSheetSummary.push(`${name} (${parsed.length} คน)`);
+            } else if (readAll && !roomInfo && rawParsed.length > 0) {
+              skippedSheets.push(`${name} (ไม่พบชื่อชั้น/ห้องทั้งในชื่อแผ่นงานและในคอลัมน์)`);
+            } else {
+              skippedSheets.push(`${name} (ไม่พบแถวรายชื่อที่ตรงรูปแบบ)`);
             }
           });
 
           PENDING_IMPORT_STUDENTS = combined;
 
           if (PENDING_IMPORT_STUDENTS.length === 0) {
-            Swal.fire('ไม่พบข้อมูลนักเรียน', 'ตรวจสอบว่าชื่อแผ่นงานระบุห้อง (เช่น ม.1-1) และมีคอลัมน์ เลขประจำตัว กับ ชื่อ - สกุล', 'warning');
+            const skipHtml = skippedSheets.length
+              ? `<div class="text-xs text-left mt-3"><b>แผ่นงานที่ถูกข้าม (${skippedSheets.length}):</b><br>${skippedSheets.map(escapeHtml).join('<br>')}</div>`
+              : '';
+            Swal.fire({
+              icon: 'warning',
+              title: 'ไม่พบข้อมูลนักเรียน',
+              html: `ตรวจสอบชื่อแผ่นงาน (เช่น ม.1-1) และหัวคอลัมน์ เลขประจำตัว / ชื่อ - สกุล${skipHtml}`
+            });
             clearExcelPreview();
             return;
           }
+
           renderImportPreview();
-          if (readAll && importedSheetSummary.length > 1) {
+          if (skippedSheets.length > 0) {
+            Swal.fire({
+              icon: 'info',
+              title: `อ่านได้ ${importedSheetSummary.length} แผ่นงาน (${combined.length} คน)`,
+              html: `<div class="text-xs text-left"><b>แผ่นงานที่ถูกข้าม (${skippedSheets.length}):</b><br>${skippedSheets.map(escapeHtml).join('<br>')}</div>`
+            });
+          } else if (readAll && importedSheetSummary.length > 1) {
             FastToast.fire({ icon: 'success', title: `อ่านครบ ${importedSheetSummary.length} แผ่นงาน (${combined.length} คน)` });
           }
         } catch (err) {
@@ -3730,16 +3949,16 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
 
         const checkboxHtml = manageable
           ? `<input type="checkbox" ${isChecked ? 'checked' : ''}
-               onchange="toggleSelectLog('${escapeHtml(logIdStr)}', this.checked)"
+               data-action="toggle-log" data-id="${escapeHtml(logIdStr)}"
                class="w-4 h-4 accent-amber-600 rounded cursor-pointer">`
           : `<span class="text-stone-300">-</span>`;
 
         const actionHtml = manageable
           ? `<div class="flex items-center justify-center gap-1">
-               <button onclick="openEditLogModal('${escapeHtml(logIdStr)}')" title="แก้ไข" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+               <button data-action="edit-log" data-id="${escapeHtml(logIdStr)}" title="แก้ไข" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
                  <i class="fa-solid fa-pen"></i>
                </button>
-               <button onclick="confirmDeleteLog('${escapeHtml(logIdStr)}')" title="ลบ" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
+               <button data-action="del-log" data-id="${escapeHtml(logIdStr)}" title="ลบ" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
                  <i class="fa-solid fa-trash-can"></i>
                </button>
              </div>`
@@ -3865,7 +4084,11 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
         confirmButtonColor: '#E11D48'
       }).then(result => {
         if (result.isConfirmed) {
-          const rowEl = document.querySelector(`tr[data-log-id="${logId}"]`);
+          const idStr = String(logId);
+          const escId = (typeof CSS !== 'undefined' && CSS.escape)
+            ? CSS.escape(idStr)
+            : idStr.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
+          const rowEl = document.querySelector(`tr[data-log-id="${escId}"]`);
           if (rowEl) {
             rowEl.style.opacity = '0.35';
             rowEl.style.pointerEvents = 'none';
@@ -3875,15 +4098,16 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
 
           google.script.run
             .withSuccessHandler(res => {
-              if (!res.success) {
+              if (!res || !res.success) {
                 if (rowEl) { rowEl.style.opacity = '1'; rowEl.style.pointerEvents = ''; }
-                Swal.fire('ผิดพลาด', res.message, 'error');
+                Swal.fire('ผิดพลาด', (res && res.message) || 'ลบไม่สำเร็จ', 'error');
                 return;
               }
-              if (rowEl) rowEl.remove();
+              SELECTED_LOG_IDS.delete(idStr);
               if (APP_STATE.data && Array.isArray(APP_STATE.data.logs)) {
-                APP_STATE.data.logs = APP_STATE.data.logs.filter(l => l.logId !== logId);
+                APP_STATE.data.logs = APP_STATE.data.logs.filter(l => String(l.logId) !== idStr);
               }
+              renderLogsTable();
               FastToast.fire({ icon: 'success', title: 'ลบประวัติเรียบร้อย' });
               scheduleSilentRefresh();
             })
@@ -3891,7 +4115,7 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
               if (rowEl) { rowEl.style.opacity = '1'; rowEl.style.pointerEvents = ''; }
               Swal.fire('ผิดพลาด', err.message, 'error');
             })
-            .deleteBehaviorLog(logId, user.role, user.id, user.fullName);
+            .deleteBehaviorLog(idStr, user.role, user.id, user.fullName);
         }
       });
     }
@@ -3921,10 +4145,18 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       google.script.run
         .withSuccessHandler(res => {
           hideLoading();
-          if (!res.success) { Swal.fire('ไม่สำเร็จ', res.message, 'error'); return; }
-          applySettings(res.settings, true);
-          broadcastSyncSignal('settings', { settings: res.settings });
+          if (!res || !res.success) {
+            Swal.fire('ไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+            return;
+          }
+          if (res.scoreCriteria && APP_STATE.data) APP_STATE.data.scoreCriteria = res.scoreCriteria;
+          if (res.settings) {
+            applySettings(res.settings, true);
+            broadcastSyncSignal('settings', { settings: res.settings });
+          }
+          renderThresholdSettingsForm_(true);
           Swal.fire('บันทึกเรียบร้อย!', 'อัปเดตธีมและการตั้งค่าระบบแล้ว', 'success');
+          syncNowImmediate(true);
         })
         .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
         .saveAppSettings(newSettings);
@@ -3961,18 +4193,19 @@ function detectStudentGender_(stu) {
 
 // 3. แปลงคะแนนความประพฤติเป็นระดับอารมณ์ตัวละคร (ปรับเกณฑ์ตัวเลขได้ตามระเบียบโรงเรียน)
 function getBehaviorAvatarTier_(scoreVal) {
+  const c = getScoreCriteria_();
   const score = Number(scoreVal);
-  const s = Number.isFinite(score) ? score : 100;
-  if (s >= 100) {
-    return { key: 'excellent', label: 'ดีเยี่ยม สดใสร่าเริง', emoji: '🌟', color: '#10b981', animCls: 'avatar-3d-excellent', sparkle: true };
+  const s = Number.isFinite(score) ? score : c.defaultScore;
+  if (s >= c.excellentMin) {
+    return { key: 'excellent', label: `${c.labelGood} สดใสร่าเริง`, emoji: '🌟', color: '#10b981', animCls: 'avatar-3d-excellent', sparkle: true };
   }
-  if (s >= 80) {
-    return { key: 'good', label: 'ประพฤติดี ยิ้มแย้ม', emoji: '😊', color: '#0284c7', animCls: 'avatar-3d-good', sparkle: false };
+  if (s >= c.goodMin) {
+    return { key: 'good', label: c.labelGood, emoji: '😊', color: '#0284c7', animCls: 'avatar-3d-good', sparkle: false };
   }
-  if (s >= 70) {
-    return { key: 'watch', label: 'ควรเสริมกำลังใจ', emoji: '🙂', color: '#d97706', animCls: 'avatar-3d-watch', sparkle: false };
+  if (s >= c.warningMin) {
+    return { key: 'watch', label: c.labelWarning, emoji: '🙂', color: '#d97706', animCls: 'avatar-3d-watch', sparkle: false };
   }
-  return { key: 'care', label: 'ดูแลใกล้ชิด', emoji: '💪', color: '#e11d48', animCls: 'avatar-3d-care', sparkle: false };
+  return { key: 'care', label: c.labelRisk, emoji: '💪', color: '#e11d48', animCls: 'avatar-3d-care', sparkle: false };
 }
 
 // 4. ตัวละคร 3D-Shaded SVG สำรอง (แสดงอัตโนมัติทันทีถ้ารูป PNG ยังโหลดไม่ได้)
@@ -4035,20 +4268,27 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
   const srcToUse = imgSrc || fallbackUri;
   const altText = `ตัวละครนักเรียน${gender === 'girl' ? 'หญิง' : 'ชาย'} ระดับ${tier.label}`;
 
+  // แปลงอักขระพิเศษก่อนนำไปวางใน HTML attribute และ onerror
+  const safeLabel = escapeHtml(tier.label);
+  const safeScore = escapeHtml(score);
+  const safeAlt = escapeHtml(altText);
+  const safeSrc = escapeHtml(srcToUse.replace(/'/g, '%27'));
+  const safeFallback = escapeHtml(fallbackUri.replace(/'/g, '%27'));
+
   return `
-    <div class="avatar-3d-stage ${tier.animCls}" style="width:${size}px; height:${size}px;" title="${tier.label} (${score} คะแนน)">
+    <div class="avatar-3d-stage ${tier.animCls}" style="width:${size}px; height:${size}px;" title="${safeLabel} (${safeScore} คะแนน)">
       ${tier.sparkle && size >= 56 ? '<span class="avatar-3d-sparkle" aria-hidden="true">✨</span>' : ''}
       <div class="avatar-3d-frame">
         <div class="avatar-3d-inner">
           <img class="avatar-3d-img"
-            src="${srcToUse}"
-            alt="${altText}"
+            src="${safeSrc}"
+            alt="${safeAlt}"
             loading="lazy"
-            onerror="this.onerror=null; this.src='${fallbackUri}';">
+            onerror="this.onerror=null; this.src='${safeFallback}';">
           <div class="avatar-3d-sheen"></div>
         </div>
       </div>
-      ${showBadge ? `<span class="avatar-3d-badge" style="color:${tier.color};" title="${tier.label}">${tier.emoji}</span>` : ''}
+      ${showBadge ? `<span class="avatar-3d-badge" style="color:${tier.color};" title="${safeLabel}">${tier.emoji}</span>` : ''}
     </div>
   `;
 }
@@ -4358,64 +4598,16 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         const runner = google.script.run
           .withSuccessHandler(resolve)
-          .withFailureHandler(err => reject(new Error(err.message || err)));
+          .withFailureHandler(err => reject(new Error((err && err.message) || err)));
+        if (typeof runner[action] !== 'function') {
+          reject(new Error('ไม่พบคำสั่ง API: ' + action));
+          return;
+        }
         runner[action].apply(runner, args || []);
         return;
       }
-      if (typeof GAS_API_URL !== 'undefined' && GAS_API_URL) {
-        fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, args: args || [] })
-        })
-          .then(r => r.json())
-          .then(res => {
-            if (res && res.__apiError) reject(new Error(res.__apiError));
-            else resolve(res);
-          })
-          .catch(reject);
-        return;
-      }
-      reject(new Error('ไม่พบช่องทางเชื่อมต่อ GAS_API_URL หรือ google.script.run'));
+      reject(new Error('ไม่พบช่องทางเชื่อมต่อ google.script.run'));
     });
-  }
-
-  async function openSheetInSystem(defaultSheetName) {
-    const role = getSheetViewerRole_();
-    if (!role || role === 'Student') {
-      alert('บัญชีนี้ไม่มีสิทธิ์เปิดดูข้อมูลชีต');
-      return;
-    }
-
-    document.getElementById('sheetViewerModal').style.display = 'block';
-    document.getElementById('svStatus').textContent = 'กำลังโหลดรายชื่อแท็บ...';
-    document.getElementById('svTableWrap').innerHTML = '<div style="padding:24px;text-align:center;color:#795548;">กำลังโหลด...</div>';
-
-    try {
-      const info = await callSheetApi_('getSpreadsheetInfo', [role]);
-      if (!info || !info.success) {
-        throw new Error((info && info.message) || 'โหลดรายชื่อแท็บไม่สำเร็จ');
-      }
-      window._svState.sheets = info.sheets || [];
-      document.getElementById('svTitle').textContent = info.spreadsheetName || 'Google Sheet ในระบบ';
-
-      const isAdmin = (role === 'Admin' && !!info.spreadsheetUrl);
-      document.getElementById('svBtnIframe').style.display = isAdmin ? 'inline-block' : 'none';
-      document.getElementById('svOpenNewTab').style.display = isAdmin ? 'inline-block' : 'none';
-
-      renderSheetTabs_();
-
-      const names = window._svState.sheets.map(s => s.name);
-      const target = (defaultSheetName && names.includes(defaultSheetName))
-        ? defaultSheetName
-        : (names.includes('BehaviorLogs') ? 'BehaviorLogs' : (names[0] || ''));
-
-      if (target) await loadSheetTab_(target);
-      else document.getElementById('svTableWrap').innerHTML = '<div style="padding:24px;text-align:center;">ไม่พบแท็บที่เปิดดูได้</div>';
-    } catch (err) {
-      document.getElementById('svStatus').textContent = 'เกิดข้อผิดพลาด: ' + err.message;
-      document.getElementById('svTableWrap').innerHTML = `<div style="padding:24px;color:#C62828;text-align:center;">${escapeSheetHtml_(err.message)}</div>`;
-    }
   }
 
   function closeSheetViewer() {
@@ -4674,6 +4866,9 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
   }
 
   function loadAttendanceForSelection_() {
+    window._attState = window._attState || {};
+    const reqSeq = (window._attState.loadSeq = (window._attState.loadSeq || 0) + 1);
+
     const cls = document.getElementById('attClassSelect')?.value || '';
     const dateVal = document.getElementById('attDateInput')?.value || getLocalTodayStr_(0);
     const container = document.getElementById('attStudentsContainer');
@@ -4692,6 +4887,8 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
 
     google.script.run
       .withSuccessHandler(res => {
+        if (reqSeq !== window._attState.loadSeq) return;
+
         if (!res || !res.success) {
           container.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">${escapeAttHtml_((res && res.message) || 'โหลดข้อมูลไม่สำเร็จ')}</div>`;
           return;
@@ -4740,7 +4937,7 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
           recentWrap.classList.remove('hidden');
           recentList.innerHTML = res.recentDates.slice(0, 10).map(dt => {
             const active = dt === dateVal;
-            return `<button type="button" onclick="jumpToAttendanceDate_('${dt}')"
+            return `<button type="button" data-action="jump-att-date" data-date="${escapeHtml(dt)}"
               class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${active ? 'bg-theme-primary text-white border-theme-primary' : 'bg-white text-stone-700 border-stone-200 hover:bg-amber-50'}">
               ${formatThaiDateShort_(dt)}
             </button>`;
@@ -4748,8 +4945,8 @@ function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
         } else {
           recentWrap.classList.add('hidden');
         }
-        
-const canEdit = Boolean(res.canEdit);
+
+        const canEdit = Boolean(res.canEdit);
         const saveBtn = document.getElementById('btnSaveAttendance');
         const saveHint = document.getElementById('attSaveHint');
         const markAllBtn = document.querySelector('button[onclick="markAllAttendancePresent_()"]');
@@ -4775,6 +4972,7 @@ const canEdit = Boolean(res.canEdit);
         renderAttendanceStudentRows_();
       })
       .withFailureHandler(err => {
+        if (reqSeq !== window._attState.loadSeq) return;
         container.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">เกิดข้อผิดพลาด: ${escapeAttHtml_(err.message || err)}</div>`;
       })
       .getAssemblyAttendance(dateVal, cls, (APP_STATE.currentUser && APP_STATE.currentUser.id) || '');
@@ -4958,7 +5156,11 @@ const canEdit = Boolean(res.canEdit);
 
         const studentRowsHtml = res.students.map(s => {
           const pct = s.total > 0 ? Math.round(((s.present + s.late) / s.total) * 100) : 0;
-          const pctCls = pct >= 80 ? 'text-emerald-700 bg-emerald-50' : (pct >= 60 ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50');
+          const warnRate = getScoreCriteria_().attWarningRate;
+       const riskRate = Math.max(0, warnRate - 20);
+       const pctCls = pct >= warnRate
+         ? 'text-emerald-700 bg-emerald-50'
+         : (pct >= riskRate ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50');
           return `
             <tr class="border-b border-stone-100 hover:bg-stone-50">
               <td class="py-2 px-2 text-center font-semibold text-stone-600">${s.number || '-'}</td>
@@ -4981,7 +5183,7 @@ const canEdit = Boolean(res.canEdit);
               ${d.recordType === 'ย้อนหลัง' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">ย้อนหลัง</span>' : ''}
               <span class="text-stone-500">มา ${d.present} • สาย ${d.late} • ลา ${d.sick + d.leave} • ขาด ${d.absent}</span>
             </div>
-            <button type="button" onclick="jumpToAttendanceDate_('${d.date}', '${escapeAttHtml_(cls)}')"
+            <button type="button" data-action="jump-att-date" data-date="${escapeHtml(d.date)}" data-class="${escapeHtml(cls)}"
               class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 hover:bg-amber-50 text-stone-700 font-semibold">
               <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไข
             </button>
@@ -5055,22 +5257,14 @@ const canEdit = Boolean(res.canEdit);
       .replace(/'/g, '&#39;');
   }
 
-  function renderAttendanceDashboard_(data) {
-    const section = document.getElementById('dash-attendance-section');
-    if (!section || !data || !data.attendanceSummary) return;
+ function renderAttendanceDashboard_(data) {
+    if (!data) return;
 
     const user = (typeof APP_STATE !== 'undefined' && APP_STATE.currentUser) ? APP_STATE.currentUser : {};
     const staffWrap = document.getElementById('dash-att-staff-wrap');
     const studentWrap = document.getElementById('dash-att-student-wrap');
-    const dateBadge = document.getElementById('dash-att-date-badge');
-    const today = data.attendanceSummary.today || {};
-    const trend = data.attendanceSummary.dailyTrend || [];
 
-    if (dateBadge) {
-      dateBadge.textContent = today.date ? `ข้อมูลวันที่ ${today.date}` : '-';
-    }
-
-    // มุมมองนักเรียน
+    // มุมมองนักเรียน (อยู่คนละ section กับ dash-attendance-section ของครู)
     if (user.role === 'Student' && data.myAttendance) {
       if (staffWrap) staffWrap.style.display = 'none';
       if (studentWrap) studentWrap.style.display = 'block';
@@ -5102,6 +5296,18 @@ const canEdit = Boolean(res.canEdit);
       return;
     }
 
+    // จากตรงนี้เป็นมุมมองบุคลากร จึงค่อยเช็ก section และ attendanceSummary
+    const section = document.getElementById('dash-attendance-section');
+    if (!section || !data.attendanceSummary) return;
+
+    const dateBadge = document.getElementById('dash-att-date-badge');
+    const today = data.attendanceSummary.today || {};
+    const trend = data.attendanceSummary.dailyTrend || [];
+
+    if (dateBadge) {
+      dateBadge.textContent = today.date ? `ข้อมูลวันที่ ${today.date}` : '-';
+    }
+
     // มุมมองบุคลากร (Admin / Executive / Teacher)
     if (staffWrap) staffWrap.style.display = 'block';
     if (studentWrap) studentWrap.style.display = 'none';
@@ -5125,8 +5331,8 @@ const canEdit = Boolean(res.canEdit);
     const checkedRooms = today.checkedRooms || 0;
     const pctRooms = totalRooms > 0 ? Math.round((checkedRooms / totalRooms) * 100) : 0;
     document.getElementById('dash-att-room-progress-text').textContent =
-      `ความคืบหน้าเช็คชื่อวันนี้: ${checkedRooms} / ${totalRooms} ห้อง (${today.checkedStudents || 0} / ${today.totalStudents || 0} คน)`;
-    document.getElementById('dash-att-rate-text').textContent = `อัตราเข้าแถว ${today.attendanceRate || 0}%`;
+      `ความคืบหน้าเช็คชื่อวันนี้: ${checkedRooms} / ${totalRooms} ห้อง (${today.checkedStudents || 0} / ${today.totalStudents || 0} คน) • อัตราเข้าแถว ${today.attendanceRate || 0}%`;
+    document.getElementById('dash-att-rate-text').textContent = `เช็คแล้ว ${pctRooms}%`;
     document.getElementById('dash-att-progress-bar').style.width = `${pctRooms}%`;
 
     const unchecked = today.uncheckedRooms || [];
@@ -5241,6 +5447,336 @@ const canEdit = Boolean(res.canEdit);
     }
     return editableClasses;
   }
+  function getScoreCriteria_() {
+      const c = APP_STATE.data && APP_STATE.data.scoreCriteria;
+      const s = (APP_STATE.data && APP_STATE.data.settings) || {};
+      const num = (v, fb) => (v !== undefined && v !== null && v !== '' && !isNaN(Number(v))) ? Number(v) : fb;
+      const warningMin = c ? num(c.warningMin, 70) : num(s.score_warning_min, 70);
+      const goodMin = Math.max(c ? num(c.goodMin, 90) : num(s.score_good_min, 90), warningMin + 1);
+      const excellentMin = Math.max(c ? num(c.excellentMin, 100) : num(s.score_excellent_min, 100), goodMin);
+
+      return {
+        defaultScore: c ? num(c.defaultScore, 100) : num(s.default_score, 100),
+        excellentMin: excellentMin,
+        goodMin: goodMin,
+        warningMin: warningMin,
+        attWarningRate: c ? num(c.attWarningRate, 80) : num(s.att_warning_rate, 80),
+        labelGood: (c && c.labelGood) || s.label_good || 'พฤติกรรมดีเยี่ยม',
+        labelWarning: (c && c.labelWarning) || s.label_warning || 'เฝ้าระวัง',
+        labelRisk: (c && c.labelRisk) || s.label_risk || 'ต้องดูแลใกล้ชิด'
+      };
+    }
+
+    function getScoreStatusMeta_(score) {
+      const val = Number(score) || 0;
+      const c = getScoreCriteria_();
+      if (val >= c.goodMin) {
+        return { tier: 'good', label: c.labelGood, badgeClass: 'bg-emerald-100 text-emerald-700', textClass: 'text-emerald-600' };
+      }
+      if (val >= c.warningMin) {
+        return { tier: 'warning', label: c.labelWarning, badgeClass: 'bg-amber-100 text-amber-800', textClass: 'text-amber-600' };
+      }
+      return { tier: 'risk', label: c.labelRisk, badgeClass: 'bg-rose-100 text-rose-700', textClass: 'text-rose-600' };
+    }
+
+function refreshBehaviorTypeDropdownKeepInput_() {
+   const sel = document.getElementById('recTypeSelect');
+   if (!sel || !APP_STATE.data || !Array.isArray(APP_STATE.data.behaviorTypes)) return;
+   const prevVal = sel.value;
+   const types = APP_STATE.data.behaviorTypes.filter(t => t.category === APP_STATE.recordCategory);
+   sel.innerHTML = '<option value="">-- เลือกรายการพฤติกรรม หรือพิมพ์เองด้านล่าง --</option>' +
+     types.map(t => `<option value="${escapeHtml(t.typeId)}">${escapeHtml(t.title)} (${t.points >= 0 ? '+' : ''}${t.points} คะแนน)</option>`).join('');
+   if (prevVal && types.some(t => t.typeId === prevVal)) sel.value = prevVal;
+ }
+
+function syncDefaultScoreInputs_(val) {
+   const a = document.getElementById('setDefaultScore');
+   const b = document.getElementById('set_default_score');
+   if (a && a.value !== val) a.value = val;
+   if (b && b.value !== val) b.value = val;
+ }
+
+    function renderThresholdSettingsForm_(force = false) {
+   const ids = [
+     'set_default_score', 'set_score_excellent_min', 'set_score_good_min',
+     'set_score_warning_min', 'set_label_good', 'set_label_warning',
+     'set_label_risk', 'set_att_warning_rate', 'setDefaultScore'
+   ];
+   if (!force && document.activeElement && ids.includes(document.activeElement.id)) {
+     return;
+   }
+   const c = getScoreCriteria_();
+   const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+   setVal('setDefaultScore', c.defaultScore);
+   setVal('set_default_score', c.defaultScore);
+   setVal('set_score_excellent_min', c.excellentMin);
+   setVal('set_score_good_min', c.goodMin);
+   setVal('set_score_warning_min', c.warningMin);
+   setVal('set_label_good', c.labelGood);
+   setVal('set_label_warning', c.labelWarning);
+   setVal('set_label_risk', c.labelRisk);
+   setVal('set_att_warning_rate', c.attWarningRate);
+   updateThresholdPreview_();
+ }
+
+    function updateThresholdPreview_() {
+      const readNum = (id, fb) => {
+     const raw = document.getElementById(id)?.value;
+     return (raw !== undefined && raw !== null && raw.trim() !== '' && !isNaN(Number(raw)))
+       ? Number(raw)
+       : fb;
+   };
+     const g = readNum('set_score_good_min', 90);
+     const w = readNum('set_score_warning_min', 70);
+      const lg = (document.getElementById('set_label_good')?.value || 'พฤติกรรมดีเยี่ยม').trim();
+      const lw = (document.getElementById('set_label_warning')?.value || 'เฝ้าระวัง').trim();
+      const lr = (document.getElementById('set_label_risk')?.value || 'ต้องดูแลใกล้ชิด').trim();
+
+      if (g <= w) {
+        box.innerHTML = `<div class="col-span-full text-rose-600 font-bold">⚠️ เกณฑ์ระดับปกติ (${g}) ต้องมากกว่าเกณฑ์เฝ้าระวัง (${w})</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="p-2 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800">
+          <div class="font-bold">🟢 ${escapeHtml(lg)}</div>
+          <div>ตั้งแต่ <b>${g} คะแนนขึ้นไป</b></div>
+        </div>
+        <div class="p-2 rounded-xl bg-amber-100/70 border border-amber-300 text-amber-900">
+          <div class="font-bold">🟡 ${escapeHtml(lw)}</div>
+          <div>ช่วง <b>${w} – ${g - 1} คะแนน</b></div>
+        </div>
+        <div class="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
+          <div class="font-bold">🔴 ${escapeHtml(lr)}</div>
+          <div>ต่ำกว่า <b>${w} คะแนน</b> (&lt; ${w})</div>
+        </div>
+      `;
+    }
+
+    function resetDefaultThresholds() {
+      const map = {
+        set_default_score: 100,
+        set_score_excellent_min: 100,
+        setDefaultScore: 100,
+        set_score_good_min: 90,
+        set_score_warning_min: 70,
+        set_label_good: 'พฤติกรรมดีเยี่ยม',
+        set_label_warning: 'เฝ้าระวัง',
+        set_label_risk: 'ต้องดูแลใกล้ชิด',
+        set_att_warning_rate: 80
+      };
+      Object.keys(map).forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = map[id];
+      });
+      updateThresholdPreview_();
+    }
+
+    function saveThresholdSettings() {
+   const payload = {
+     default_score: String(document.getElementById('set_default_score')?.value ?? '100').trim(),
+     score_excellent_min: String(document.getElementById('set_score_excellent_min')?.value ?? '100').trim(),
+     score_good_min: String(document.getElementById('set_score_good_min')?.value ?? '90').trim(),
+     score_warning_min: String(document.getElementById('set_score_warning_min')?.value ?? '70').trim(),
+     label_good: String(document.getElementById('set_label_good')?.value || 'พฤติกรรมดีเยี่ยม').trim(),
+     label_warning: String(document.getElementById('set_label_warning')?.value || 'เฝ้าระวัง').trim(),
+     label_risk: String(document.getElementById('set_label_risk')?.value || 'ต้องดูแลใกล้ชิด').trim(),
+     att_warning_rate: String(document.getElementById('set_att_warning_rate')?.value ?? '80').trim()
+   };
+
+   const toNum = (s) => (s === '' ? NaN : Number(s));
+   const excVal = toNum(payload.score_excellent_min);
+   const goodVal = toNum(payload.score_good_min);
+   const warnVal = toNum(payload.score_warning_min);
+   const attVal = toNum(payload.att_warning_rate);
+
+   if (isNaN(excVal) || isNaN(goodVal) || isNaN(warnVal)) {
+     Swal.fire('เกณฑ์ไม่ถูกต้อง', 'เกณฑ์คะแนนต้องเป็นตัวเลขเท่านั้น', 'warning');
+     return;
+   }
+   if (goodVal <= warnVal) {
+     Swal.fire('เกณฑ์ไม่ถูกต้อง', 'เกณฑ์ระดับปกติต้องมากกว่าเกณฑ์เฝ้าระวัง', 'warning');
+     return;
+   }
+   if (excVal < goodVal) {
+     Swal.fire('เกณฑ์ไม่ถูกต้อง', 'เกณฑ์ดีเด่นสูงสุดต้องไม่น้อยกว่าเกณฑ์ระดับปกติ', 'warning');
+     return;
+   }
+   if (isNaN(attVal) || attVal < 0 || attVal > 100) {
+     Swal.fire('เกณฑ์ไม่ถูกต้อง', 'เกณฑ์ % การเข้าแถวต้องอยู่ระหว่าง 0 ถึง 100', 'warning');
+     return;
+   }
+
+   showLoading('กำลังบันทึกเกณฑ์คะแนนและซิงค์ชีต...');
+   google.script.run
+     .withSuccessHandler(res => {
+       hideLoading();
+       if (!res || !res.success) {
+         Swal.fire('บันทึกไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+         return;
+       }
+       if (res.scoreCriteria && APP_STATE.data) APP_STATE.data.scoreCriteria = res.scoreCriteria;
+       if (res.settings) {
+         applySettings(res.settings, true);
+         broadcastSyncSignal('settings', { settings: res.settings });
+       }
+       renderThresholdSettingsForm_(true);
+       FastToast.fire({ icon: 'success', title: res.message || 'บันทึกเกณฑ์เรียบร้อย' });
+       syncNowImmediate(true);
+     })
+     .withFailureHandler(err => {
+       hideLoading();
+       Swal.fire('ผิดพลาด', err.message || String(err), 'error');
+     })
+     .saveAppSettings(payload);
+ }
+
+    function renderBehaviorTypesManager_() {
+      const tbody = document.getElementById('behaviorTypesManageBody');
+      if (!tbody) return;
+      const list = (APP_STATE.data && APP_STATE.data.behaviorTypes) || [];
+      if (list.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="text-center py-6 text-stone-400">ยังไม่มีรายการเกณฑ์พฤติกรรม</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = list.map(bt => {
+        const isPos = bt.points >= 0;
+        return `
+          <tr class="hover:bg-amber-50/40">
+            <td class="py-2 px-3 font-mono text-stone-500">${escapeHtml(bt.typeId)}</td>
+            <td class="py-2 px-3">
+              <span class="px-2 py-0.5 rounded-full font-bold ${isPos ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">
+                ${isPos ? 'บวก (+)' : 'หัก (-)'}
+              </span>
+            </td>
+            <td class="py-2 px-3">
+              <div class="font-semibold text-stone-800">${escapeHtml(bt.title)}</div>
+              ${bt.description ? `<div class="text-[11px] text-stone-500">${escapeHtml(bt.description)}</div>` : ''}
+            </td>
+            <td class="py-2 px-3 text-center font-bold ${isPos ? 'text-emerald-700' : 'text-rose-700'}">
+              ${bt.points >= 0 ? '+' : ''}${bt.points}
+            </td>
+            <td class="py-2 px-3 text-center">
+              <div class="flex items-center justify-center gap-1">
+                <button type="button" data-action="edit-btype" data-id="${escapeHtml(bt.typeId)}" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200"><i class="fa-solid fa-pen"></i></button>
+<button type="button" data-action="del-btype" data-id="${escapeHtml(bt.typeId)}" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100"><i class="fa-solid fa-trash-can"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openBehaviorTypeModal(editTypeId) {
+      const list = (APP_STATE.data && APP_STATE.data.behaviorTypes) || [];
+      const item = editTypeId ? list.find(b => b.typeId === editTypeId) : null;
+
+      Swal.fire({
+        title: item ? `แก้ไขเกณฑ์ ${item.typeId}` : 'เพิ่มเกณฑ์พฤติกรรมใหม่',
+        html: `
+          <div class="text-left space-y-2.5 text-xs">
+            <div>
+              <label class="font-semibold text-stone-700">ประเภท</label>
+              <select id="sw_bt_cat" class="cute-input w-full mt-1">
+                <option value="Positive" ${!item || item.category === 'Positive' ? 'selected' : ''}>พฤติกรรมเชิงบวก (+)</option>
+                <option value="Negative" ${item && item.category === 'Negative' ? 'selected' : ''}>พฤติกรรมเชิงลบ (-)</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700">ชื่อหัวข้อพฤติกรรม</label>
+              <input id="sw_bt_title" class="cute-input w-full mt-1" value="${escapeHtml(item ? item.title : '')}" placeholder="เช่น มาโรงเรียนสาย / จิตอาสา">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700">จำนวนคะแนน (ใส่เลขบวก ระบบใส่เครื่องหมายให้ตามประเภท)</label>
+              <input id="sw_bt_pts" type="number" min="1" class="cute-input w-full mt-1" value="${item ? Math.abs(item.points) : 5}">
+            </div>
+            <div>
+              <label class="font-semibold text-stone-700">คำอธิบายเพิ่มเติม</label>
+              <input id="sw_bt_desc" class="cute-input w-full mt-1" value="${escapeHtml(item ? item.description : '')}" placeholder="รายละเอียด (ถ้ามี)">
+            </div>
+          </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'บันทึก',
+        cancelButtonText: 'ยกเลิก',
+        preConfirm: () => {
+          const title = document.getElementById('sw_bt_title').value.trim();
+          const pts = Number(document.getElementById('sw_bt_pts').value);
+          if (!title) { Swal.showValidationMessage('กรุณาระบุชื่อหัวข้อพฤติกรรม'); return false; }
+          if (!pts || pts <= 0) { Swal.showValidationMessage('กรุณาระบุคะแนนมากกว่า 0'); return false; }
+          return {
+            typeId: item ? item.typeId : '',
+            category: document.getElementById('sw_bt_cat').value,
+            title: title,
+            points: pts,
+            description: document.getElementById('sw_bt_desc').value.trim(),
+            actorId: (APP_STATE.currentUser && APP_STATE.currentUser.id) || ''
+          };
+        }
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        showLoading('กำลังบันทึกเกณฑ์พฤติกรรม...');
+        google.script.run
+          .withSuccessHandler(r => {
+            hideLoading();
+            if (!r || !r.success) { Swal.fire('ไม่สำเร็จ', (r && r.message) || 'เกิดข้อผิดพลาด', 'error'); return; }
+            FastToast.fire({ icon: 'success', title: r.message });
+            syncNowImmediate(true);
+          })
+          .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+          .saveBehaviorType(res.value);
+      });
+    }
+
+    function deleteBehaviorTypeItem(typeId) {
+      Swal.fire({
+        title: `ลบเกณฑ์ ${typeId}?`,
+        text: 'ประวัติที่เคยบันทึกไว้แล้วจะยังคงอยู่ตามเดิม',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันลบ',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#E11D48'
+      }).then(res => {
+        if (!res.isConfirmed) return;
+        showLoading('กำลังลบเกณฑ์พฤติกรรม...');
+        google.script.run
+          .withSuccessHandler(r => {
+            hideLoading();
+            if (!r || !r.success) { Swal.fire('ไม่สำเร็จ', (r && r.message) || 'เกิดข้อผิดพลาด', 'error'); return; }
+            FastToast.fire({ icon: 'success', title: r.message });
+            syncNowImmediate(true);
+          })
+          .withFailureHandler(err => { hideLoading(); Swal.fire('ผิดพลาด', err.message, 'error'); })
+          .deleteBehaviorType(typeId, (APP_STATE.currentUser && APP_STATE.currentUser.id) || '');
+      });
+    }
+
+    // ตัวดักคลิกกลางสำหรับปุ่มและแถวที่ใช้ data-action
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el) return;
+      const d = el.dataset;
+      switch (d.action) {
+        case 'jump-class':     jumpToClassStudents(d.class); break;
+        case 'open-student':   openStudentDetail(d.id); break;
+        case 'del-class':      confirmDeleteClassRoom(d.class, Number(d.count) || 0); break;
+        case 'assign-advisor': openAssignAdvisorModal(d.class); break;
+        case 'edit-user':      openUserModal(d.id); break;
+        case 'del-user':       confirmDeleteUser(d.id, d.name); break;
+        case 'edit-log':       openEditLogModal(d.id); break;
+        case 'del-log':        confirmDeleteLog(d.id); break;
+        case 'edit-btype':     openBehaviorTypeModal(d.id); break;
+        case 'del-btype':      deleteBehaviorTypeItem(d.id); break;
+        case 'jump-att-date':  jumpToAttendanceDate_(d.date, d.class || undefined); break;
+      }
+    });
+
+    // ตัวดักการติ๊ก Checkbox ในตารางประวัติ
+    document.addEventListener('change', (e) => {
+      const el = e.target.closest('[data-action="toggle-log"]');
+      if (!el) return;
+      toggleSelectLog(el.dataset.id, el.checked);
+    });
 </script>
 </body>
 </html>
