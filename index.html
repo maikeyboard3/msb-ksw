@@ -1512,7 +1512,8 @@
       lastSyncAtMs: 0,
       syncChannel: null,
       dataVersion: '',
-      isVersionChecking: false
+      isVersionChecking: false,
+      lastActivityMs: Date.now()
     };
 
     window.addEventListener('DOMContentLoaded', () => {
@@ -1565,6 +1566,22 @@
       if (_syncListenersBound) return;
       _syncListenersBound = true;
 
+      let activityThrottle = 0;
+      const markUserActive = () => {
+        const now = Date.now();
+        if (now - activityThrottle < 1000) return;
+        const wasIdle = (now - APP_STATE.lastActivityMs) > 45000;
+        activityThrottle = now;
+        APP_STATE.lastActivityMs = now;
+        if (wasIdle && APP_STATE.currentUser && APP_STATE.autoSyncEnabled && !APP_STATE.isSyncing) {
+          checkDataVersion();
+        }
+      };
+
+      ['pointerdown', 'keydown', 'touchstart'].forEach(evt => {
+        window.addEventListener(evt, markUserActive, { passive: true });
+      });
+
       try {
         if (typeof BroadcastChannel !== 'undefined' && !APP_STATE.syncChannel) {
           APP_STATE.syncChannel = new BroadcastChannel('ksk_behavior_sync');
@@ -1585,12 +1602,13 @@
       });
 
       const triggerOnReturn = () => {
+        APP_STATE.lastActivityMs = Date.now();
         if (
           APP_STATE.currentUser &&
           APP_STATE.autoSyncEnabled &&
           document.visibilityState === 'visible' &&
           !APP_STATE.isSyncing &&
-          Date.now() - APP_STATE.lastSyncAtMs > 1500
+          Date.now() - APP_STATE.lastSyncAtMs > 1000
         ) {
           checkDataVersion();
         }
@@ -1605,8 +1623,11 @@
 
     function getPollIntervalMs_() {
       const isStudent = APP_STATE.currentUser && APP_STATE.currentUser.role === 'Student';
-      const base = isStudent ? 5000 : 3500;
-      const jitter = Math.floor(Math.random() * 450);
+      const isIdle = (Date.now() - APP_STATE.lastActivityMs) > 45000;
+      const base = isIdle
+        ? (isStudent ? 10000 : 6000)   // พักหน้าจอเกิน 45 วิ ผ่อนจังหวะประหยัดโควตา
+        : (isStudent ? 3000 : 1800);   // กำลังใช้งาน เช็กไว 1.8 วิ (ครู/แอดมิน) / 3 วิ (นักเรียน)
+      const jitter = Math.floor(Math.random() * 250);
       return base + jitter;
     }
 
@@ -1621,8 +1642,9 @@
     }
 
     function checkDataVersion(onDone) {
+      const u = APP_STATE.currentUser;
       if (
-        !APP_STATE.currentUser ||
+        !u ||
         !APP_STATE.autoSyncEnabled ||
         document.visibilityState !== 'visible' ||
         APP_STATE.isSyncing ||
@@ -1632,21 +1654,34 @@
         return;
       }
 
+      const startSeq = APP_STATE.syncSeq;
       APP_STATE.isVersionChecking = true;
+
       google.script.run
         .withSuccessHandler(res => {
           APP_STATE.isVersionChecking = false;
-          if (!APP_STATE.currentUser || APP_STATE.isSyncing) {
+          if (!APP_STATE.currentUser || APP_STATE.isSyncing || startSeq !== APP_STATE.syncSeq) {
             if (onDone) onDone();
             return;
           }
-          if (res && res.success && res.version) {
-            const serverVer = String(res.version);
-            if (!APP_STATE.dataVersion) {
-              APP_STATE.dataVersion = serverVer;
-              if (res.syncedAt) updateSyncTimestampUI(res.syncedAt);
-            } else if (serverVer !== String(APP_STATE.dataVersion)) {
-              refreshData(false, true, true);
+
+          if (res && res.success) {
+            APP_STATE.lastSyncAtMs = Date.now();
+            if (res.version) APP_STATE.dataVersion = String(res.version);
+
+            if (res.changed && res.data && res.data.success) {
+              const newHash = getDataHash_(res.data);
+              if (newHash !== APP_STATE.lastDataHash) {
+                APP_STATE.lastDataHash = newHash;
+                const cacheKey = `ksk_dash_cache_${u.role}_${u.id}`;
+                try {
+                  localStorage.setItem(cacheKey, JSON.stringify(res.data));
+                  if (res.data.settings) localStorage.setItem('ksk_behavior_settings', JSON.stringify(res.data.settings));
+                } catch (e) {}
+                applyDashboardToUI_(res.data, u, false, true);
+              } else if (res.syncedAt) {
+                updateSyncTimestampUI(res.syncedAt);
+              }
             } else if (res.syncedAt) {
               updateSyncTimestampUI(res.syncedAt);
             }
@@ -1657,7 +1692,7 @@
           APP_STATE.isVersionChecking = false;
           if (onDone) onDone();
         })
-        .getDataVersion();
+        .syncIfChanged(APP_STATE.dataVersion, u.role, u.id);
     }
 
     function startAutoSync() {
@@ -3391,6 +3426,33 @@
             Swal.fire('แก้ไขไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
             return;
           }
+
+          // อัปเดตตารางประวัติและคะแนนนักเรียนในหน้าเว็บทันที
+          if (APP_STATE.data && Array.isArray(APP_STATE.data.logs)) {
+            const log = APP_STATE.data.logs.find(l => String(l.logId) === String(logId));
+            if (log) {
+              const oldPts = Number(log.points) || 0;
+              const diff = signedPoints - oldPts;
+              log.behaviorTitle = behaviorTitle;
+              log.points = signedPoints;
+              log.category = signedPoints >= 0 ? 'Positive' : 'Negative';
+              log.note = note;
+
+              if (Array.isArray(APP_STATE.data.students)) {
+                const stu = APP_STATE.data.students.find(s => s.studentId === log.studentId);
+                if (stu) {
+                  stu.currentScore += diff;
+                  if (oldPts >= 0) stu.positivePoints = Math.max(0, stu.positivePoints - oldPts);
+                  else stu.negativePoints = Math.max(0, stu.negativePoints - Math.abs(oldPts));
+                  if (signedPoints >= 0) stu.positivePoints += signedPoints;
+                  else stu.negativePoints += Math.abs(signedPoints);
+                }
+              }
+              renderLogsTable();
+              renderStudentsList();
+            }
+          }
+
           closeEditLogModal();
           FastToast.fire({ icon: 'success', title: 'แก้ไขประวัติเรียบร้อย' });
           syncNowImmediate(true);
