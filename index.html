@@ -762,6 +762,139 @@
         </div>
       </section>
 
+<!-- ==================== VIEW: เช็คชื่อการเข้าแถว ==================== -->
+      <section id="view-attendance" class="app-view hidden fade-in space-y-4">
+        <div class="cute-card bg-white p-4 md:p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-base md:text-lg font-bold text-theme-primary flex items-center gap-2">
+                <i class="fa-solid fa-clipboard-user text-amber-500"></i>
+                เช็คชื่อการเข้าแถวหน้าเสาธง
+              </h2>
+              <p class="text-xs text-stone-500">เลือกห้องเรียนและวันที่เพื่อเช็คชื่อประจำวัน หรือเลือกวันที่ย้อนหลังเพื่อบันทึก/แก้ไขได้</p>
+            </div>
+            <div class="flex gap-1.5 bg-stone-100 p-1 rounded-xl self-start sm:self-auto">
+              <button type="button" id="attSubTabCheck" onclick="switchAttendanceSubTab_('check')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-theme-primary text-white transition">
+                <i class="fa-solid fa-list-check mr-1"></i>เช็คชื่อรายวัน
+              </button>
+              <button type="button" id="attSubTabSummary" onclick="switchAttendanceSubTab_('summary')"
+                class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:bg-white transition">
+                <i class="fa-solid fa-chart-column mr-1"></i>สรุป / ย้อนหลัง
+              </button>
+            </div>
+          </div>
+
+          <!-- ========== แท็บย่อย 1: เช็คชื่อรายวัน / ย้อนหลัง ========== -->
+          <div id="attPanelCheck" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80">
+              <div class="md:col-span-4">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">ห้องเรียน</label>
+                <select id="attClassSelect" onchange="loadAttendanceForSelection_()"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+                </select>
+              </div>
+              <div class="md:col-span-4">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">วันที่เข้าแถว (เลือกย้อนหลังได้)</label>
+                <input type="date" id="attDateInput" onchange="loadAttendanceForSelection_()"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-amber-400">
+              </div>
+              <div class="md:col-span-4 flex flex-col justify-end">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">เลือกวันที่ด่วน</label>
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="button" onclick="setAttendanceQuickDate_(0)"
+                    class="px-2.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-amber-50 text-xs font-semibold text-stone-700 transition">
+                    วันนี้
+                  </button>
+                  <button type="button" onclick="setAttendanceQuickDate_(1)"
+                    class="px-2.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-amber-50 text-xs font-semibold text-stone-700 transition">
+                    เมื่อวาน
+                  </button>
+                  <button type="button" onclick="setAttendanceQuickDate_(2)"
+                    class="px-2.5 py-2 rounded-xl bg-white border border-stone-200 hover:bg-amber-50 text-xs font-semibold text-stone-700 transition">
+                    ย้อนหลัง 2 วัน
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- แถบแจ้งเตือนโหมดย้อนหลัง + สถานะการบันทึก -->
+            <div id="attStatusBar" class="hidden rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+            <!-- ชิปวันที่ที่เคยบันทึกแล้วของห้องนี้ -->
+            <div id="attRecentDatesWrap" class="hidden">
+              <div class="text-[11px] text-stone-500 mb-1.5 font-medium">
+                <i class="fa-solid fa-clock-rotate-left mr-1"></i>วันที่เคยบันทึกแล้วของห้องนี้ (คลิกเพื่อดู/แก้ไขย้อนหลัง):
+              </div>
+              <div id="attRecentDatesList" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <!-- สรุปยอดแบบเรียลไทม์ + ปุ่มเช็คมาทั้งหมด -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div id="attLiveCounts" class="flex flex-wrap gap-1.5 text-xs"></div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="attSearchInput" oninput="renderAttendanceStudentRows_()" placeholder="ค้นหาชื่อ/เลขที่..."
+                  class="px-3 py-1.5 rounded-xl border border-stone-200 text-xs w-40 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                <button type="button" onclick="markAllAttendancePresent_()"
+                  class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap transition">
+                  <i class="fa-solid fa-check-double mr-1"></i>มาทั้งหมด
+                </button>
+              </div>
+            </div>
+
+            <!-- รายชื่อนักเรียนในห้อง -->
+            <div id="attStudentsContainer" class="space-y-2">
+              <div class="text-center py-8 text-stone-400 text-sm">กรุณาเลือกห้องเรียนและวันที่</div>
+            </div>
+
+            <!-- ปุ่มบันทึก -->
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t border-stone-100">
+              <div id="attSaveHint" class="text-xs text-stone-500">ตรวจสอบสถานะนักเรียนให้ครบก่อนกดบันทึก</div>
+              <button type="button" id="btnSaveAttendance" onclick="submitAssemblyAttendance_()"
+                class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-theme-primary hover:opacity-95 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>บันทึกการเช็คชื่อเข้าแถว</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- ========== แท็บย่อย 2: สรุปสถิติ & ประวัติย้อนหลัง ========== -->
+          <div id="attPanelSummary" class="hidden space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-3 bg-stone-50 p-3.5 rounded-2xl border border-stone-200/80">
+              <div class="md:col-span-3">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">ห้องเรียน</label>
+                <select id="attSumClassSelect"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium"></select>
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">ตั้งแต่วันที่</label>
+                <input type="date" id="attSumStartDate"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium">
+              </div>
+              <div class="md:col-span-3">
+                <label class="block text-[11px] font-semibold text-stone-600 mb-1">ถึงวันที่</label>
+                <input type="date" id="attSumEndDate"
+                  class="w-full px-3 py-2 rounded-xl border border-stone-200 bg-white text-sm font-medium">
+              </div>
+              <div class="md:col-span-3 flex items-end gap-2">
+                <button type="button" onclick="loadAttendanceSummary_()"
+                  class="flex-1 px-4 py-2 rounded-xl bg-theme-primary text-white text-xs font-bold hover:opacity-95 transition">
+                  <i class="fa-solid fa-magnifying-glass mr-1"></i>ดูสรุป
+                </button>
+                <button type="button" onclick="exportAttendanceSummaryCsv_()"
+                  class="px-3 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 transition" title="ส่งออกไฟล์ CSV">
+                  <i class="fa-solid fa-file-csv"></i>
+                </button>
+              </div>
+            </div>
+
+            <div id="attSummaryResult" class="space-y-4">
+              <div class="text-center py-8 text-stone-400 text-sm">กดปุ่ม "ดูสรุป" เพื่อแสดงสถิติการเข้าแถว</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ================================================================= -->
       <!-- VIEW C: รายชื่อนักเรียน & นำเข้าไฟล์ Google Sheet -->
       <!-- ================================================================= -->
@@ -1644,14 +1777,9 @@
     }
 
     function getPollIntervalMs_() {
-      const isStudent = APP_STATE.currentUser && APP_STATE.currentUser.role === 'Student';
-      const isIdle = (Date.now() - APP_STATE.lastActivityMs) > 45000;
-      const base = isIdle
-        ? (isStudent ? 10000 : 6000)   // พักหน้าจอเกิน 45 วิ ผ่อนจังหวะประหยัดโควตา
-        : (isStudent ? 3000 : 1800);   // กำลังใช้งาน เช็กไว 1.8 วิ (ครู/แอดมิน) / 3 วิ (นักเรียน)
-      const jitter = Math.floor(Math.random() * 250);
-      return base + jitter;
-    }
+  if (document.hidden) return 60000; // พักหน้าจอ: เช็กทุก 60 วินาที
+  return 20000; // เปิดใช้งานอยู่: เช็กทุก 20 วินาที
+}
 
     function scheduleNextVersionPoll_() {
       stopAutoSync();
@@ -1966,6 +2094,7 @@
       if (role === 'Admin') {
         menuItems = [
           { id: 'view-dashboard', icon: 'fa-chart-pie', label: 'ภาพรวม' },
+          { id: 'view-attendance', icon: 'fa-clipboard-user', label: 'เช็คชื่อ' },
           { id: 'view-users', icon: 'fa-users-gear', label: 'บุคลากร' },
           { id: 'view-students', icon: 'fa-user-graduate', label: 'นักเรียน' },
           { id: 'view-record', icon: 'fa-pen-to-square', label: 'บันทึก' },
@@ -1975,6 +2104,7 @@
       } else if (role === 'Executive' || role === 'Teacher') {
         menuItems = [
           { id: 'view-dashboard', icon: 'fa-chart-pie', label: 'ภาพรวม' },
+          { id: 'view-attendance', icon: 'fa-clipboard-user', label: 'เช็คชื่อ' },
           { id: 'view-record', icon: 'fa-pen-to-square', label: 'บันทึก' },
           { id: 'view-students', icon: 'fa-user-graduate', label: 'นักเรียน' },
           { id: 'view-logs', icon: 'fa-clock-rotate-left', label: 'ประวัติ' }
@@ -2014,6 +2144,11 @@
         btn.classList.toggle('active', btn.dataset.view === viewId);
       });
       window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      if (viewId === 'view-attendance' && typeof initAttendanceView_ === 'function') {
+        initAttendanceView_();
+      }
+
       if (
         APP_STATE.currentUser &&
         APP_STATE.autoSyncEnabled &&
@@ -2062,6 +2197,9 @@
         renderLogsTable();
         if (u.role === 'Admin') renderUsersManagement();
         if (isInitial) switchView('view-dashboard');
+        if (typeof populateAttendanceClassDropdowns_ === 'function') {
+  populateAttendanceClassDropdowns_();
+}
       }
     }
 
@@ -2231,6 +2369,7 @@
     }
 
     function renderDashboardCharts(schoolSummary, classSummary) {
+      if (typeof Chart === 'undefined') return;
       if (APP_STATE.charts.status) APP_STATE.charts.status.destroy();
       APP_STATE.charts.status = new Chart(document.getElementById('chartStatusCanvas').getContext('2d'), {
         type: 'doughnut',
@@ -3867,6 +4006,474 @@
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `${window._svState.activeTab || 'sheet'}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
+
+<script>
+  // =========================================================================
+  // ระบบเช็คชื่อการเข้าแถวรายห้อง (รองรับการลงข้อมูลและแก้ไขย้อนหลัง)
+  // =========================================================================
+  const ATT_STATUS_OPTIONS = [
+    { key: 'มา',     activeCls: 'bg-emerald-600 text-white border-emerald-600', idleCls: 'bg-white text-emerald-700 border-emerald-200 hover:bg-emerald-50' },
+    { key: 'สาย',    activeCls: 'bg-amber-500 text-white border-amber-500',     idleCls: 'bg-white text-amber-700 border-amber-200 hover:bg-amber-50' },
+    { key: 'ลาป่วย', activeCls: 'bg-sky-600 text-white border-sky-600',         idleCls: 'bg-white text-sky-700 border-sky-200 hover:bg-sky-50' },
+    { key: 'ลากิจ',  activeCls: 'bg-purple-600 text-white border-purple-600',   idleCls: 'bg-white text-purple-700 border-purple-200 hover:bg-purple-50' },
+    { key: 'ขาด',    activeCls: 'bg-rose-600 text-white border-rose-600',       idleCls: 'bg-white text-rose-700 border-rose-200 hover:bg-rose-50' }
+  ];
+
+  window._attState = {
+    initialized: false,
+    classRoom: '',
+    date: '',
+    rows: [],        // [{ studentId, number, fullName, status, note }]
+    meta: null,      // ผลลัพธ์จาก getAssemblyAttendance
+    summaryData: null
+  };
+
+  function getLocalTodayStr_(offsetDays = 0) {
+    const d = new Date();
+    d.setDate(d.getDate() - offsetDays);
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  function formatThaiDateShort_(isoDate) {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return isoDate || '-';
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const months = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+    return `${d} ${months[m - 1] || ''} ${y + 543}`;
+  }
+
+  function escapeAttHtml_(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function populateAttendanceClassDropdowns_() {
+    const classes = (APP_STATE.data && Array.isArray(APP_STATE.data.classSummary))
+      ? APP_STATE.data.classSummary.map(c => c.classRoom).filter(Boolean)
+      : [];
+
+    const selCheck = document.getElementById('attClassSelect');
+    const selSum = document.getElementById('attSumClassSelect');
+    if (!selCheck || !selSum) return;
+
+    const prevCheck = selCheck.value;
+    const prevSum = selSum.value;
+    const optionsHtml = classes.length
+      ? classes.map(cls => `<option value="${escapeAttHtml_(cls)}">${escapeAttHtml_(cls)}</option>`).join('')
+      : '<option value="">-- ยังไม่มีห้องเรียน --</option>';
+
+    selCheck.innerHTML = optionsHtml;
+    selSum.innerHTML = optionsHtml;
+
+    // ตั้งค่าเริ่มต้นเป็นห้องที่ปรึกษา (กรณีเป็นครูที่ปรึกษา)
+    let defaultCls = classes[0] || '';
+    const u = APP_STATE.currentUser;
+    if (u && u.advisorClass) {
+      const advList = String(u.advisorClass).split(',').map(s => s.trim());
+      const found = advList.find(c => classes.includes(c));
+      if (found) defaultCls = found;
+    }
+
+    selCheck.value = classes.includes(prevCheck) ? prevCheck : defaultCls;
+    selSum.value = classes.includes(prevSum) ? prevSum : defaultCls;
+  }
+
+  function initAttendanceView_() {
+    populateAttendanceClassDropdowns_();
+    const todayStr = getLocalTodayStr_(0);
+    const dateInput = document.getElementById('attDateInput');
+    const sumStart = document.getElementById('attSumStartDate');
+    const sumEnd = document.getElementById('attSumEndDate');
+
+    if (dateInput) {
+      dateInput.max = todayStr;
+      if (!dateInput.value) dateInput.value = todayStr;
+    }
+    if (sumStart && !sumStart.value) sumStart.value = todayStr.slice(0, 8) + '01';
+    if (sumEnd) {
+      sumEnd.max = todayStr;
+      if (!sumEnd.value) sumEnd.value = todayStr;
+    }
+
+    loadAttendanceForSelection_();
+  }
+
+  function switchAttendanceSubTab_(tab) {
+    const isCheck = tab === 'check';
+    document.getElementById('attPanelCheck').classList.toggle('hidden', !isCheck);
+    document.getElementById('attPanelSummary').classList.toggle('hidden', isCheck);
+
+    const btnCheck = document.getElementById('attSubTabCheck');
+    const btnSum = document.getElementById('attSubTabSummary');
+    btnCheck.className = isCheck
+      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-theme-primary text-white transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:bg-white transition';
+    btnSum.className = !isCheck
+      ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-theme-primary text-white transition'
+      : 'px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:bg-white transition';
+
+    if (!isCheck) loadAttendanceSummary_();
+  }
+
+  function setAttendanceQuickDate_(daysAgo) {
+    const target = getLocalTodayStr_(daysAgo);
+    document.getElementById('attDateInput').value = target;
+    loadAttendanceForSelection_();
+  }
+
+  function jumpToAttendanceDate_(isoDate, classRoom) {
+    if (classRoom) document.getElementById('attClassSelect').value = classRoom;
+    document.getElementById('attDateInput').value = isoDate;
+    switchAttendanceSubTab_('check');
+    loadAttendanceForSelection_();
+  }
+
+  function loadAttendanceForSelection_() {
+    const cls = document.getElementById('attClassSelect')?.value || '';
+    const dateVal = document.getElementById('attDateInput')?.value || getLocalTodayStr_(0);
+    const container = document.getElementById('attStudentsContainer');
+    const statusBar = document.getElementById('attStatusBar');
+
+    if (!cls) {
+      container.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm">ไม่พบข้อมูลห้องเรียน</div>';
+      return;
+    }
+
+    window._attState.classRoom = cls;
+    window._attState.date = dateVal;
+    container.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังโหลดรายชื่อและประวัติการเช็คชื่อ...</div>';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) {
+          container.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">${escapeAttHtml_((res && res.message) || 'โหลดข้อมูลไม่สำเร็จ')}</div>`;
+          return;
+        }
+        window._attState.meta = res;
+
+        // ดึงนักเรียนในห้องจาก APP_STATE.data.students เรียงตามเลขที่
+        const allStudents = (APP_STATE.data && Array.isArray(APP_STATE.data.students)) ? APP_STATE.data.students : [];
+        const roomStudents = allStudents
+          .filter(s => s.classRoom === cls)
+          .sort((a, b) => (Number(a.number) - Number(b.number)) || String(a.studentId).localeCompare(String(b.studentId)));
+
+        const savedMap = res.records || {};
+        window._attState.rows = roomStudents.map(s => {
+          const saved = savedMap[s.studentId];
+          return {
+            studentId: s.studentId,
+            number: Number(s.number) || 0,
+            fullName: s.fullName || `${s.prefix || ''}${s.firstName || ''} ${s.lastName || ''}`.trim(),
+            status: saved ? saved.status : 'มา',
+            note: saved ? (saved.note || '') : ''
+          };
+        });
+
+        // แสดงแถบสถานะโหมดปกติ / โหมดย้อนหลัง
+        statusBar.classList.remove('hidden');
+        const isBack = !!res.isBackdated;
+        statusBar.className = isBack
+          ? 'rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 bg-amber-50 border border-amber-200 text-amber-900'
+          : 'rounded-xl px-3.5 py-2.5 text-xs flex flex-wrap items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 text-emerald-900';
+
+        const leftText = isBack
+          ? `<span class="font-bold"><i class="fa-solid fa-clock-rotate-left mr-1"></i>โหมดลงข้อมูลย้อนหลัง:</span> วันที่ ${formatThaiDateShort_(dateVal)} (ห้อง ${escapeAttHtml_(cls)})`
+          : `<span class="font-bold"><i class="fa-solid fa-calendar-check mr-1"></i>เช็คชื่อประจำวันนี้:</span> วันที่ ${formatThaiDateShort_(dateVal)} (ห้อง ${escapeAttHtml_(cls)})`;
+
+        const rightText = res.hasSavedData
+          ? `<span class="px-2 py-0.5 rounded-full bg-white/80 font-semibold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>บันทึกแล้วโดย ${escapeAttHtml_(res.lastUpdatedBy || '-')} (${escapeAttHtml_(res.lastUpdatedAt || '-')})</span>`
+          : `<span class="px-2 py-0.5 rounded-full bg-white/80 font-semibold text-stone-600"><i class="fa-regular fa-circle mr-1"></i>ยังไม่เคยบันทึกวันนี้</span>`;
+
+        statusBar.innerHTML = `<div>${leftText}</div><div>${rightText}</div>`;
+
+        // แสดงชิปวันที่เคยบันทึกแล้ว
+        const recentWrap = document.getElementById('attRecentDatesWrap');
+        const recentList = document.getElementById('attRecentDatesList');
+        if (Array.isArray(res.recentDates) && res.recentDates.length > 0) {
+          recentWrap.classList.remove('hidden');
+          recentList.innerHTML = res.recentDates.slice(0, 10).map(dt => {
+            const active = dt === dateVal;
+            return `<button type="button" onclick="jumpToAttendanceDate_('${dt}')"
+              class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${active ? 'bg-theme-primary text-white border-theme-primary' : 'bg-white text-stone-700 border-stone-200 hover:bg-amber-50'}">
+              ${formatThaiDateShort_(dt)}
+            </button>`;
+          }).join('');
+        } else {
+          recentWrap.classList.add('hidden');
+        }
+
+        renderAttendanceStudentRows_();
+      })
+      .withFailureHandler(err => {
+        container.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">เกิดข้อผิดพลาด: ${escapeAttHtml_(err.message || err)}</div>`;
+      })
+      .getAssemblyAttendance(dateVal, cls);
+  }
+
+  function updateAttendanceLiveCounts_() {
+    const rows = window._attState.rows || [];
+    const counts = { 'มา': 0, 'สาย': 0, 'ลาป่วย': 0, 'ลากิจ': 0, 'ขาด': 0 };
+    rows.forEach(r => { if (counts[r.status] !== undefined) counts[r.status]++; });
+
+    const el = document.getElementById('attLiveCounts');
+    if (!el) return;
+    el.innerHTML = `
+      <span class="px-2.5 py-1 rounded-full bg-stone-100 text-stone-700 font-semibold">ทั้งหมด ${rows.length}</span>
+      <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 font-semibold">มา ${counts['มา']}</span>
+      <span class="px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-semibold">สาย ${counts['สาย']}</span>
+      <span class="px-2.5 py-1 rounded-full bg-sky-100 text-sky-800 font-semibold">ลาป่วย ${counts['ลาป่วย']}</span>
+      <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-800 font-semibold">ลากิจ ${counts['ลากิจ']}</span>
+      <span class="px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 font-semibold">ขาด ${counts['ขาด']}</span>
+    `;
+  }
+
+  function renderAttendanceStudentRows_() {
+    const container = document.getElementById('attStudentsContainer');
+    const q = (document.getElementById('attSearchInput')?.value || '').trim().toLowerCase();
+    const rows = window._attState.rows || [];
+
+    updateAttendanceLiveCounts_();
+
+    if (rows.length === 0) {
+      container.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm">ยังไม่มีรายชื่อนักเรียนในห้องนี้</div>';
+      return;
+    }
+
+    const filtered = q
+      ? rows.filter(r =>
+          String(r.number).includes(q) ||
+          r.studentId.toLowerCase().includes(q) ||
+          r.fullName.toLowerCase().includes(q))
+      : rows;
+
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="text-center py-6 text-stone-400 text-sm">ไม่พบนักเรียนที่ตรงกับคำค้นหา</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(r => {
+      const idx = rows.indexOf(r);
+      const btns = ATT_STATUS_OPTIONS.map(opt => {
+        const isActive = r.status === opt.key;
+        return `<button type="button" onclick="setStudentAttendanceStatus_(${idx}, '${opt.key}')"
+          class="px-2.5 py-1.5 rounded-lg border text-xs font-semibold transition ${isActive ? opt.activeCls : opt.idleCls}">
+          ${opt.key}
+        </button>`;
+      }).join('');
+
+      return `
+        <div class="p-3 rounded-2xl border border-stone-200/80 bg-white hover:border-amber-300 transition flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-xl bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center flex-shrink-0">
+              ${r.number || '-'}
+            </div>
+            <div class="min-w-0">
+              <div class="text-sm font-semibold text-stone-800 truncate">${escapeAttHtml_(r.fullName)}</div>
+              <div class="text-[11px] text-stone-400">รหัส ${escapeAttHtml_(r.studentId)}</div>
+            </div>
+          </div>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div class="flex flex-wrap gap-1">${btns}</div>
+            <input type="text" value="${escapeAttHtml_(r.note)}"
+              oninput="setStudentAttendanceNote_(${idx}, this.value)"
+              placeholder="หมายเหตุ (ถ้ามี)"
+              class="px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs sm:w-36 focus:outline-none focus:ring-2 focus:ring-amber-400">
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function setStudentAttendanceStatus_(idx, status) {
+    if (!window._attState.rows[idx]) return;
+    window._attState.rows[idx].status = status;
+    renderAttendanceStudentRows_();
+  }
+
+  function setStudentAttendanceNote_(idx, noteVal) {
+    if (!window._attState.rows[idx]) return;
+    window._attState.rows[idx].note = noteVal;
+  }
+
+  function markAllAttendancePresent_() {
+    window._attState.rows.forEach(r => { r.status = 'มา'; });
+    renderAttendanceStudentRows_();
+  }
+
+  function submitAssemblyAttendance_() {
+    const u = APP_STATE.currentUser;
+    if (!u || u.role === 'Student') return;
+
+    const { classRoom, date, rows } = window._attState;
+    if (!classRoom || !date || !rows.length) {
+      Swal.fire('ไม่สามารถบันทึกได้', 'กรุณาเลือกห้องเรียนที่มีรายชื่อนักเรียน', 'warning');
+      return;
+    }
+
+    const btn = document.getElementById('btnSaveAttendance');
+    const oldHtml = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังบันทึก...';
+
+    const payload = {
+      date: date,
+      classRoom: classRoom,
+      recorderId: u.id || u.username || '',
+      recorderName: u.fullName || u.username || '',
+      records: rows.map(r => ({
+        studentId: r.studentId,
+        number: r.number,
+        studentName: r.fullName,
+        status: r.status,
+        note: r.note
+      }))
+    };
+
+    google.script.run
+      .withSuccessHandler(res => {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        if (res && res.success) {
+          Swal.fire({
+            icon: 'success',
+            title: res.isBackdated ? 'บันทึกข้อมูลย้อนหลังสำเร็จ' : 'บันทึกเช็คชื่อสำเร็จ',
+            text: res.message,
+            confirmButtonColor: APP_STATE.settings.primary_color || '#5D4037'
+          });
+          loadAttendanceForSelection_();
+        } else {
+          Swal.fire('บันทึกไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+        }
+      })
+      .withFailureHandler(err => {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        Swal.fire('เกิดข้อผิดพลาด', err.message || String(err), 'error');
+      })
+      .saveAssemblyAttendance(payload);
+  }
+
+  function loadAttendanceSummary_() {
+    const cls = document.getElementById('attSumClassSelect')?.value || '';
+    const startDate = document.getElementById('attSumStartDate')?.value || '';
+    const endDate = document.getElementById('attSumEndDate')?.value || '';
+    const box = document.getElementById('attSummaryResult');
+
+    if (!cls) {
+      box.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm">กรุณาเลือกห้องเรียน</div>';
+      return;
+    }
+
+    box.innerHTML = '<div class="text-center py-8 text-stone-400 text-sm"><i class="fa-solid fa-spinner fa-spin mr-2"></i>กำลังประมวลผลสรุปสถิติ...</div>';
+
+    google.script.run
+      .withSuccessHandler(res => {
+        if (!res || !res.success) {
+          box.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">${escapeAttHtml_((res && res.message) || 'โหลดสรุปไม่สำเร็จ')}</div>`;
+          return;
+        }
+        window._attState.summaryData = res;
+
+        if (!res.totalDays) {
+          box.innerHTML = `<div class="text-center py-8 text-stone-400 text-sm">ยังไม่มีข้อมูลการเช็คชื่อของห้อง ${escapeAttHtml_(cls)} ในช่วงวันที่เลือก</div>`;
+          return;
+        }
+
+        const studentRowsHtml = res.students.map(s => {
+          const pct = s.total > 0 ? Math.round(((s.present + s.late) / s.total) * 100) : 0;
+          const pctCls = pct >= 80 ? 'text-emerald-700 bg-emerald-50' : (pct >= 60 ? 'text-amber-700 bg-amber-50' : 'text-rose-700 bg-rose-50');
+          return `
+            <tr class="border-b border-stone-100 hover:bg-stone-50">
+              <td class="py-2 px-2 text-center font-semibold text-stone-600">${s.number || '-'}</td>
+              <td class="py-2 px-2 font-medium text-stone-800 whitespace-nowrap">${escapeAttHtml_(s.studentName)}</td>
+              <td class="py-2 px-2 text-center text-emerald-700 font-semibold">${s.present}</td>
+              <td class="py-2 px-2 text-center text-amber-600 font-semibold">${s.late}</td>
+              <td class="py-2 px-2 text-center text-sky-600 font-semibold">${s.sick}</td>
+              <td class="py-2 px-2 text-center text-purple-600 font-semibold">${s.leave}</td>
+              <td class="py-2 px-2 text-center text-rose-600 font-semibold">${s.absent}</td>
+              <td class="py-2 px-2 text-center font-semibold text-stone-700">${s.total}</td>
+              <td class="py-2 px-2 text-center"><span class="px-2 py-0.5 rounded-full text-xs font-bold ${pctCls}">${pct}%</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        const dailyRowsHtml = res.dailyList.map(d => `
+          <div class="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-xl border border-stone-200 bg-stone-50/70 text-xs">
+            <div class="flex items-center gap-2">
+              <span class="font-bold text-stone-800">${formatThaiDateShort_(d.date)}</span>
+              ${d.recordType === 'ย้อนหลัง' ? '<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 text-[10px] font-semibold">ย้อนหลัง</span>' : ''}
+              <span class="text-stone-500">มา ${d.present} • สาย ${d.late} • ลา ${d.sick + d.leave} • ขาด ${d.absent}</span>
+            </div>
+            <button type="button" onclick="jumpToAttendanceDate_('${d.date}', '${escapeAttHtml_(cls)}')"
+              class="px-2.5 py-1 rounded-lg bg-white border border-stone-300 hover:bg-amber-50 text-stone-700 font-semibold">
+              <i class="fa-solid fa-pen-to-square mr-1"></i>แก้ไข
+            </button>
+          </div>
+        `).join('');
+
+        box.innerHTML = `
+          <div class="text-xs text-stone-600 font-semibold">
+            ห้อง ${escapeAttHtml_(cls)} • เช็คชื่อทั้งหมด <span class="text-theme-primary font-bold">${res.totalDays} วัน</span>
+            (${formatThaiDateShort_(res.startDate)} - ${formatThaiDateShort_(res.endDate)})
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-stone-200">
+            <table class="w-full text-xs">
+              <thead class="bg-stone-100 text-stone-700">
+                <tr>
+                  <th class="py-2.5 px-2 text-center">เลขที่</th>
+                  <th class="py-2.5 px-2 text-left">ชื่อ-นามสกุล</th>
+                  <th class="py-2.5 px-2 text-center text-emerald-700">มา</th>
+                  <th class="py-2.5 px-2 text-center text-amber-700">สาย</th>
+                  <th class="py-2.5 px-2 text-center text-sky-700">ลาป่วย</th>
+                  <th class="py-2.5 px-2 text-center text-purple-700">ลากิจ</th>
+                  <th class="py-2.5 px-2 text-center text-rose-700">ขาด</th>
+                  <th class="py-2.5 px-2 text-center">รวม(วัน)</th>
+                  <th class="py-2.5 px-2 text-center">% เข้าแถว</th>
+                </tr>
+              </thead>
+              <tbody>${studentRowsHtml}</tbody>
+            </table>
+          </div>
+          <div class="space-y-2">
+            <div class="text-xs font-bold text-stone-700">ประวัติวันที่บันทึกแล้ว (คลิกเพื่อเปิดแก้ไขย้อนหลัง)</div>
+            <div class="space-y-1.5">${dailyRowsHtml}</div>
+          </div>
+        `;
+      })
+      .withFailureHandler(err => {
+        box.innerHTML = `<div class="text-center py-8 text-rose-600 text-sm">เกิดข้อผิดพลาด: ${escapeAttHtml_(err.message || err)}</div>`;
+      })
+      .getAssemblySummary(cls, startDate, endDate);
+  }
+
+  function exportAttendanceSummaryCsv_() {
+    const data = window._attState.summaryData;
+    if (!data || !Array.isArray(data.students) || !data.students.length) {
+      Swal.fire('ยังไม่มีข้อมูล', 'กรุณากด "ดูสรุป" ก่อนส่งออกไฟล์ CSV', 'info');
+      return;
+    }
+    const headers = ['เลขที่', 'รหัสนักเรียน', 'ชื่อ-นามสกุล', 'มา', 'สาย', 'ลาป่วย', 'ลากิจ', 'ขาด', 'รวมวันเช็คชื่อ', 'ร้อยละการเข้าแถว'];
+    const rows = data.students.map(s => {
+      const pct = s.total > 0 ? Math.round(((s.present + s.late) / s.total) * 100) : 0;
+      return [s.number, s.studentId, s.studentName, s.present, s.late, s.sick, s.leave, s.absent, s.total, `${pct}%`];
+    });
+    const csv = [headers].concat(rows)
+      .map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(','))
+      .join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `สรุปเข้าแถว_${data.classRoom}_${data.startDate}_${data.endDate}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   }
