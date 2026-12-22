@@ -461,8 +461,8 @@
             class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
             <i id="manualSyncIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
           </button>
-          <button id="btnOpenSheet" type="button" onclick="openSheetInSystem()"
-  style="background:#FFC107;color:#3E2723;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;">
+          <button id="btnOpenSheetViewer" type="button" onclick="openSheetInSystem()"
+  style="display:none;background:#FFC107;color:#3E2723;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;">
   📊 เปิดชีตข้อมูล
 </button>
           <button onclick="logout()" title="ออกจากระบบ"
@@ -1906,16 +1906,22 @@
       }).then(result => {
         if (result.isConfirmed) {
           stopAutoSync();
-        APP_STATE.syncSeq++;
-        APP_STATE.isSyncing = false;
-        APP_STATE.syncPending = false;
-        APP_STATE.lastDataHash = '';
-        APP_STATE.lastSyncAtMs = 0;
-        APP_STATE.dataVersion = '';
-        APP_STATE.isVersionChecking = false;
+          APP_STATE.syncSeq++;
+          APP_STATE.isSyncing = false;
+          APP_STATE.syncPending = false;
+          APP_STATE.lastDataHash = '';
+          APP_STATE.lastSyncAtMs = 0;
+          APP_STATE.dataVersion = '';
+          APP_STATE.isVersionChecking = false;
           sessionStorage.removeItem('ksk_behavior_user');
           APP_STATE.currentUser = null;
           APP_STATE.data = null;
+
+          // ซ่อนปุ่มเปิดชีตและปิดหน้าต่างชีตเมื่อออกจากระบบ
+          const btnSheet = document.getElementById('btnOpenSheetViewer');
+          if (btnSheet) btnSheet.style.display = 'none';
+          if (typeof closeSheetViewer === 'function') closeSheetViewer();
+
           document.getElementById('mainApp').classList.add('hidden');
           document.getElementById('loginScreen').classList.remove('hidden');
           document.getElementById('loginPassword').value = '';
@@ -1939,9 +1945,13 @@
       document.getElementById('mobileUserName').textContent = u.fullName;
       document.getElementById('mobileRoleBadge').textContent = roleThai;
 
+      // แสดงปุ่มเปิดชีตข้อมูลเฉพาะ Admin, Executive, Teacher (ซ่อนเมื่อเป็น Student)
+      const btnSheet = document.getElementById('btnOpenSheetViewer');
+      if (btnSheet) {
+        btnSheet.style.display = (u && u.role && u.role !== 'Student') ? 'inline-block' : 'none';
+      }
+
       buildNavigation(u.role);
-      const openSheetBtn = document.getElementById('btnOpenSheet');
-if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
 
       const syncBtn = document.getElementById('manualSyncIcon')?.parentElement;
       if (syncBtn) {
@@ -3658,8 +3668,13 @@ if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
 
   // ปรับให้ตรงกับตัวแปรผู้ใช้ที่ล็อกอินอยู่ใน index.html ของคุณ
   function getSheetViewerRole_() {
-  return (APP_STATE && APP_STATE.currentUser && APP_STATE.currentUser.role) || '';
-}
+    if (typeof APP_STATE !== 'undefined' && APP_STATE.currentUser && APP_STATE.currentUser.role) {
+      return APP_STATE.currentUser.role;
+    }
+    if (typeof currentUser !== 'undefined' && currentUser && currentUser.role) return currentUser.role;
+    if (window.currentUser && window.currentUser.role) return window.currentUser.role;
+    return '';
+  }
 
   function callSheetApi_(action, args) {
     return new Promise((resolve, reject) => {
