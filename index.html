@@ -333,6 +333,165 @@
       height: 2.25rem !important;
       font-size: 0.95rem !important;
     }
+    /* === 3D Animated Student Avatar === */
+.avatar-3d-stage {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 700px;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.avatar-3d-frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  padding: 3px;
+  transform-style: preserve-3d;
+  transition: transform 0.35s ease, box-shadow 0.35s ease;
+  box-shadow: 0 10px 22px -6px rgba(93, 64, 55, 0.28), inset 0 2px 6px rgba(255, 255, 255, 0.8);
+}
+
+.avatar-3d-stage:hover .avatar-3d-frame {
+  transform: scale(1.07) rotateY(10deg) rotateX(4deg);
+}
+
+.avatar-3d-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: inset 0 -6px 12px rgba(0, 0, 0, 0.12);
+}
+
+.avatar-3d-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform-origin: center bottom;
+}
+
+/* แสงสะท้อนแบบ 3D เงาวับ */
+.avatar-3d-sheen {
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(120deg, transparent 35%, rgba(255, 255, 255, 0.45) 50%, transparent 65%);
+  transform: translateX(-100%) rotate(15deg);
+  pointer-events: none;
+}
+
+/* แบดจ์อารมณ์มุมขวาล่าง */
+.avatar-3d-badge {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 4px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid currentColor;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  line-height: 1;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.16);
+  z-index: 3;
+}
+
+/* ดาวระยิบสำหรับคะแนนดีเยี่ยม */
+.avatar-3d-sparkle {
+  position: absolute;
+  top: -4px;
+  left: -2px;
+  font-size: 14px;
+  pointer-events: none;
+  z-index: 3;
+  animation: avatar3dSparkle 2.2s ease-in-out infinite;
+}
+
+/* --- แอนิเมชันแยกตามเกณฑ์คะแนนความประพฤติ --- */
+/* 1) ดีเยี่ยม (>= 100): เด้งดึ๋งร่าเริง + หมุน 3D เบาๆ + แสงวิ่ง */
+.avatar-3d-excellent .avatar-3d-frame {
+  background: linear-gradient(135deg, #fde047, #34d399, #38bdf8);
+  box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.22), 0 12px 24px -6px rgba(16, 185, 129, 0.4);
+  animation: avatar3dJoy 3.2s ease-in-out infinite;
+}
+.avatar-3d-excellent .avatar-3d-sheen {
+  animation: avatar3dSheen 3.6s ease-in-out infinite;
+}
+
+/* 2) ดี (80 - 99): โยกตัวสดใส นุ่มนวล */
+.avatar-3d-good .avatar-3d-frame {
+  background: linear-gradient(135deg, #60a5fa, #34d399);
+  box-shadow: 0 10px 20px -6px rgba(59, 130, 246, 0.32);
+  animation: avatar3dHappy 4s ease-in-out infinite;
+}
+
+/* 3) เฝ้าระวัง (70 - 79): หายใจนิ่งๆ โทนเหลืองอำพัน */
+.avatar-3d-watch .avatar-3d-frame {
+  background: linear-gradient(135deg, #fbbf24, #fb923c);
+  box-shadow: 0 8px 18px -6px rgba(245, 158, 11, 0.32);
+  animation: avatar3dCalm 4.5s ease-in-out infinite;
+}
+.avatar-3d-watch .avatar-3d-img {
+  filter: saturate(0.92);
+}
+
+/* 4) ดูแลใกล้ชิด (< 70): ขยับช้าๆ โทนชมพู-แดงอ่อน พร้อมแบดจ์ให้กำลังใจ */
+.avatar-3d-care .avatar-3d-frame {
+  background: linear-gradient(135deg, #fb7185, #f97316);
+  box-shadow: 0 8px 18px -6px rgba(244, 63, 94, 0.32);
+  animation: avatar3dCare 5s ease-in-out infinite;
+}
+.avatar-3d-care .avatar-3d-img {
+  filter: saturate(0.82) brightness(0.96);
+}
+
+@keyframes avatar3dJoy {
+  0%, 100% { transform: translateY(0px) rotateY(-8deg) rotateZ(-1.5deg); }
+  25%      { transform: translateY(-5px) rotateY(6deg) rotateZ(1.5deg); }
+  50%      { transform: translateY(-2px) rotateY(10deg) rotateZ(0deg); }
+  75%      { transform: translateY(-4px) rotateY(-5deg) rotateZ(-1deg); }
+}
+
+@keyframes avatar3dHappy {
+  0%, 100% { transform: translateY(0px) rotateY(-6deg); }
+  50%      { transform: translateY(-3px) rotateY(6deg); }
+}
+
+@keyframes avatar3dCalm {
+  0%, 100% { transform: scale(1) rotateY(-3deg); }
+  50%      { transform: scale(1.02) rotateY(3deg); }
+}
+
+@keyframes avatar3dCare {
+  0%, 100% { transform: translateY(0px) rotateZ(-1deg); }
+  50%      { transform: translateY(2px) rotateZ(1deg); }
+}
+
+@keyframes avatar3dSheen {
+  0%, 60%  { transform: translateX(-120%) rotate(15deg); }
+  100%     { transform: translateX(140%) rotate(15deg); }
+}
+
+@keyframes avatar3dSparkle {
+  0%, 100% { transform: scale(0.85) rotate(-8deg); opacity: 0.8; }
+  50%      { transform: scale(1.2) rotate(12deg); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-3d-frame, .avatar-3d-sheen, .avatar-3d-sparkle {
+    animation: none !important;
+  }
+}
   </style>
 </head>
 <body class="cute-bg">
@@ -636,6 +795,7 @@
       </table>
     </div>
   </div>
+  </div>
       </section>
 
       <!-- ================================================================= -->
@@ -740,9 +900,7 @@
 
             <div id="recStudentPreview" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-between">
               <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-full bg-theme-primary text-amber-300 flex items-center justify-center font-bold text-sm">
-                  <i class="fa-solid fa-user-graduate"></i>
-                </div>
+                <div id="prevStuAvatar3D" class="flex-shrink-0"></div>
                 <div>
                   <div id="prevStuName" class="text-sm font-bold text-theme-primary">-</div>
                   <div id="prevStuClass" class="text-xs text-stone-500">-</div>
@@ -1106,9 +1264,7 @@
         <div class="cute-card p-6 bg-gradient-to-br from-white to-amber-50">
           <div class="flex flex-col sm:flex-row items-center justify-between gap-5">
             <div class="flex items-center gap-4 text-center sm:text-left flex-col sm:flex-row">
-              <div class="w-20 h-20 rounded-full bg-theme-primary text-amber-300 border-4 border-theme-secondary flex items-center justify-center text-3xl shadow-md">
-                <i class="fa-solid fa-user-graduate"></i>
-              </div>
+              <div id="myAvatar3D" class="flex-shrink-0"></div>
               <div>
                 <div id="myStatusBadge" class="inline-block text-xs px-3 py-0.5 rounded-full font-semibold mb-1.5">-</div>
                 <h2 id="myFullName" class="text-xl font-bold text-theme-primary">-</h2>
@@ -1165,11 +1321,6 @@
           </h3>
           <div id="stuClassSummaryList" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
         </div>
-        <!-- มุมมองนักเรียน (Student) -->
-  <div id="dash-att-student-wrap" style="display:none;">
-    <div id="dash-att-student-kpis" style="display:grid; grid-template-columns:repeat(auto-fit,minmax(100px,1fr)); gap:10px; margin-bottom:12px;"></div>
-    <div id="dash-att-student-recent" style="font-size:0.88rem;"></div>
-  </div>
       </section>
 
       <section id="view-student-rules" class="app-view hidden fade-in grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -1203,9 +1354,7 @@
     <div class="bg-white w-full max-w-lg rounded-3xl shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border-4 border-theme-secondary">
       <div class="bg-theme-primary text-white p-4 flex items-center justify-between">
         <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-full bg-amber-400 text-stone-900 flex items-center justify-center font-bold">
-            <i class="fa-solid fa-user-graduate"></i>
-          </div>
+          <div id="modalStuAvatar3D" class="flex-shrink-0"></div>
           <div>
             <h3 id="modalStuName" class="font-bold text-base leading-tight">-</h3>
             <p id="modalStuMeta" class="text-xs text-amber-200">-</p>
@@ -2229,7 +2378,9 @@
         ml: d.myLogs,
         mp: d.myProfile,
         u: d.users,
-        set: d.settings
+        set: d.settings,
+        att: d.attendanceSummary,
+        myAtt: d.myAttendance
       });
     }
 
@@ -2827,6 +2978,8 @@
       if (!sid) { box.classList.add('hidden'); return; }
       const stu = APP_STATE.data.students.find(s => s.studentId === sid);
       if (!stu) return;
+      const prevAvatarEl = document.getElementById('prevStuAvatar3D');
+if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, true);
       document.getElementById('prevStuName').textContent = stu.fullName;
       document.getElementById('prevStuClass').textContent = `ห้อง ${stu.classRoom} เลขที่ ${stu.number} • รหัส ${stu.studentId}`;
       document.getElementById('prevStuScore').textContent = stu.currentScore;
@@ -2952,10 +3105,10 @@
             class="cute-card cute-card-hover p-4 cursor-pointer flex flex-col justify-between gap-3">
             <div class="flex items-start justify-between gap-2">
               <div class="flex items-center gap-3 min-w-0">
-                <div class="w-11 h-11 rounded-2xl bg-amber-100 text-theme-primary flex items-center justify-center font-bold text-sm flex-shrink-0">${s.number || '#'}</div>
+                ${renderStudent3DAvatarHtml_(s, 54, true)}
                 <div class="min-w-0">
                   <div class="font-bold text-sm text-theme-primary truncate">${escapeHtml(s.fullName)}</div>
-                  <div class="text-[11px] text-stone-500">ห้อง ${escapeHtml(s.classRoom)} • รหัส ${escapeHtml(s.studentId)}</div>
+                  <div class="text-[11px] text-stone-500">เลขที่ ${s.number || '-'} • ห้อง ${escapeHtml(s.classRoom)} • รหัส ${escapeHtml(s.studentId)}</div>
                 </div>
               </div>
               <div class="text-right flex-shrink-0">
@@ -2979,6 +3132,9 @@
       const stu = APP_STATE.data.students.find(s => s.studentId === studentId);
       if (!stu) return;
       const stuLogs = APP_STATE.data.logs.filter(l => l.studentId === studentId);
+
+      const modalAvatarEl = document.getElementById('modalStuAvatar3D');
+      if (modalAvatarEl) modalAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 60, true);
 
       document.getElementById('modalStuName').textContent = stu.fullName;
       document.getElementById('modalStuMeta').textContent = `ห้อง ${stu.classRoom} เลขที่ ${stu.number} • รหัสนักเรียน ${stu.studentId}`;
@@ -3577,12 +3733,138 @@
         .saveAppSettings(newSettings);
     }
 
+// 1. ตั้งค่าลิงก์รูปตัวละคร 3D แยกตามเพศและเกณฑ์คะแนน
+// ถ้ามีรูปเดียวต่อเพศ ใส่ลิงก์เดียวกันทุกเกณฑ์ก่อนได้ แล้วค่อยเปลี่ยนทีหลัง
+const STUDENT_3D_AVATARS = {
+  boy: {
+    excellent: './avatars/boy-excellent.png',
+    good:      './avatars/boy-excellent.png',
+    watch:     './avatars/boy-excellent.png',
+    care:      './avatars/boy-excellent.png'
+  },
+  girl: {
+    excellent: './avatars/girl-excellent.png',
+    good:      './avatars/girl-excellent.png',
+    watch:     './avatars/girl-excellent.png',
+    care:      './avatars/girl-excellent.png'
+  }
+};
+
+// 2. แยกเพศนักเรียนอัตโนมัติจากฟิลด์ gender หรือคำนำหน้าชื่อภาษาไทย
+function detectStudentGender_(stu) {
+  if (!stu) return 'boy';
+  const rawGender = String(stu.gender || '').trim().toLowerCase();
+  if (rawGender === 'หญิง' || rawGender === 'female' || rawGender === 'f') return 'girl';
+  if (rawGender === 'ชาย' || rawGender === 'male' || rawGender === 'm') return 'boy';
+
+  const fullText = `${stu.prefix || ''} ${stu.fullName || stu.name || ''}`.trim();
+  if (/^(เด็กหญิง|ด\.?\s*ญ\.?|นางสาว|น\.?\s*ส\.?|นาง)/.test(fullText)) return 'girl';
+  return 'boy';
+}
+
+// 3. แปลงคะแนนความประพฤติเป็นระดับอารมณ์ตัวละคร (ปรับเกณฑ์ตัวเลขได้ตามระเบียบโรงเรียน)
+function getBehaviorAvatarTier_(scoreVal) {
+  const score = Number(scoreVal);
+  const s = Number.isFinite(score) ? score : 100;
+  if (s >= 100) {
+    return { key: 'excellent', label: 'ดีเยี่ยม สดใสร่าเริง', emoji: '🌟', color: '#10b981', animCls: 'avatar-3d-excellent', sparkle: true };
+  }
+  if (s >= 80) {
+    return { key: 'good', label: 'ประพฤติดี ยิ้มแย้ม', emoji: '😊', color: '#0284c7', animCls: 'avatar-3d-good', sparkle: false };
+  }
+  if (s >= 70) {
+    return { key: 'watch', label: 'ควรเสริมกำลังใจ', emoji: '🙂', color: '#d97706', animCls: 'avatar-3d-watch', sparkle: false };
+  }
+  return { key: 'care', label: 'ดูแลใกล้ชิด', emoji: '💪', color: '#e11d48', animCls: 'avatar-3d-care', sparkle: false };
+}
+
+// 4. ตัวละคร 3D-Shaded SVG สำรอง (แสดงอัตโนมัติทันทีถ้ารูป PNG ยังโหลดไม่ได้)
+function getFallback3DAvatarDataUri_(gender, tierKey) {
+  const isGirl = gender === 'girl';
+  const bgTop = tierKey === 'excellent' ? '#fef9c3' : tierKey === 'good' ? '#e0f2fe' : tierKey === 'watch' ? '#ffedd5' : '#ffe4e6';
+  const bgBot = tierKey === 'excellent' ? '#bbf7d0' : tierKey === 'good' ? '#bae6fd' : tierKey === 'watch' ? '#fed7aa' : '#fecdd3';
+
+  // ปรับรูปปากตามเกณฑ์คะแนน
+  const mouthSvg = tierKey === 'excellent'
+    ? '<path d="M40 57 Q50 68 60 57 Z" fill="#e11d48"/><path d="M43 58 Q50 62 57 58" fill="#ffffff"/>'
+    : tierKey === 'good'
+    ? '<path d="M41 58 Q50 65 59 58" fill="none" stroke="#9f1239" stroke-width="2.6" stroke-linecap="round"/>'
+    : tierKey === 'watch'
+    ? '<path d="M43 59 Q50 61 57 59" fill="none" stroke="#9a3412" stroke-width="2.4" stroke-linecap="round"/>'
+    : '<path d="M43 62 Q50 57 57 62" fill="none" stroke="#9f1239" stroke-width="2.4" stroke-linecap="round"/>';
+
+  // ทรงผมและโบว์ชุดนักเรียน
+  const hairBack = isGirl
+    ? '<ellipse cx="76" cy="54" rx="11" ry="18" fill="#2b1d19"/><circle cx="71" cy="40" r="5" fill="#1e3a8a"/>'
+    : '';
+  const tieSvg = isGirl
+    ? '<path d="M43 76 L50 81 L57 76 L55 84 L50 81 L45 84 Z" fill="#1e3a8a"/>'
+    : '<path d="M42 75 L50 82 L58 75" fill="none" stroke="#cbd5e1" stroke-width="1.5"/>';
+
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <defs>
+      <radialGradient id="bg" cx="35%" cy="25%" r="75%"><stop offset="0%" stop-color="${bgTop}"/><stop offset="100%" stop-color="${bgBot}"/></radialGradient>
+      <radialGradient id="skin" cx="38%" cy="32%" r="68%"><stop offset="0%" stop-color="#ffe7d6"/><stop offset="100%" stop-color="#f3be9b"/></radialGradient>
+      <radialGradient id="hair" cx="35%" cy="25%" r="70%"><stop offset="0%" stop-color="#4a352f"/><stop offset="100%" stop-color="#1f1512"/></radialGradient>
+    </defs>
+    <rect width="100" height="100" fill="url(#bg)"/>
+    ${hairBack}
+    <path d="M22 100 C24 79 34 73 50 73 C66 73 76 79 78 100 Z" fill="#ffffff" stroke="#e2e8f0" stroke-width="1.5"/>
+    <path d="M41 73 L50 83 L59 73" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.4"/>
+    ${tieSvg}
+    <rect x="44" y="64" width="12" height="11" rx="5" fill="#eab390"/>
+    <circle cx="29" cy="50" r="5.5" fill="url(#skin)"/>
+    <circle cx="71" cy="50" r="5.5" fill="url(#skin)"/>
+    <circle cx="50" cy="48" r="22" fill="url(#skin)"/>
+    <path d="M28 46 C28 26 42 21 51 21 C65 21 73 30 72 47 C66 36 58 34 49 35 C41 36 34 39 28 46 Z" fill="url(#hair)"/>
+    <ellipse cx="38" cy="54" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.55"/>
+    <ellipse cx="62" cy="54" rx="4.5" ry="2.6" fill="#fda4af" opacity="0.55"/>
+    <circle cx="41" cy="48" r="3.6" fill="#2b1d19"/><circle cx="42.2" cy="46.8" r="1.3" fill="#ffffff"/>
+    <circle cx="59" cy="48" r="3.6" fill="#2b1d19"/><circle cx="60.2" cy="46.8" r="1.3" fill="#ffffff"/>
+    ${mouthSvg}
+  </svg>`;
+  return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+}
+
+// 5. ฟังก์ชันหลักสำหรับสร้าง HTML ตัวละคร 3D เคลื่อนไหว
+function renderStudent3DAvatarHtml_(stu, sizePx = 64, showBadge = true) {
+  const size = Math.max(36, Number(sizePx) || 64);
+  const gender = detectStudentGender_(stu);
+  const score = (stu && stu.currentScore !== undefined) ? stu.currentScore : (stu && stu.score !== undefined ? stu.score : 100);
+  const tier = getBehaviorAvatarTier_(score);
+
+  const imgSrc = (STUDENT_3D_AVATARS[gender] && STUDENT_3D_AVATARS[gender][tier.key]) || '';
+  const fallbackUri = getFallback3DAvatarDataUri_(gender, tier.key);
+  const srcToUse = imgSrc || fallbackUri;
+  const altText = `ตัวละครนักเรียน${gender === 'girl' ? 'หญิง' : 'ชาย'} ระดับ${tier.label}`;
+
+  return `
+    <div class="avatar-3d-stage ${tier.animCls}" style="width:${size}px; height:${size}px;" title="${tier.label} (${score} คะแนน)">
+      ${tier.sparkle && size >= 56 ? '<span class="avatar-3d-sparkle" aria-hidden="true">✨</span>' : ''}
+      <div class="avatar-3d-frame">
+        <div class="avatar-3d-inner">
+          <img class="avatar-3d-img"
+            src="${srcToUse}"
+            alt="${altText}"
+            loading="lazy"
+            onerror="this.onerror=null; this.src='${fallbackUri}';">
+          <div class="avatar-3d-sheen"></div>
+        </div>
+      </div>
+      ${showBadge ? `<span class="avatar-3d-badge" style="color:${tier.color};" title="${tier.label}">${tier.emoji}</span>` : ''}
+    </div>
+  `;
+}
+
     // =========================================================================
     // 10. ฝั่งนักเรียน
     // =========================================================================
     function renderStudentPortal() {
       const { myProfile, myClassStat, myLogs, schoolSummary, classSummary, behaviorTypes } = APP_STATE.data;
       if (!myProfile) return;
+
+      const myAvatarEl = document.getElementById('myAvatar3D');
+      if (myAvatarEl) myAvatarEl.innerHTML = renderStudent3DAvatarHtml_(myProfile, 92, true);
 
       const st = getScoreStatusInfo(myProfile.currentScore);
       document.getElementById('myFullName').textContent = myProfile.fullName;
