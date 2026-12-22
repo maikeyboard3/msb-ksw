@@ -1136,15 +1136,15 @@
       <!-- ================================================================= -->
       <section id="view-logs" class="app-view hidden fade-in space-y-4">
         <div class="cute-card p-4 md:p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-3">
             <h2 class="text-lg font-bold text-theme-primary flex items-center gap-2">
               <i class="fa-solid fa-clock-rotate-left text-amber-500"></i> ประวัติการบันทึกพฤติกรรมทั้งหมด
             </h2>
             <div class="flex flex-wrap gap-2">
               <input type="text" id="logSearchInput" oninput="renderLogsTable()" placeholder="ค้นหาชื่อนักเรียน/พฤติกรรม..." class="cute-input text-xs py-2 w-44 sm:w-56">
               <select id="historyRoomFilter" onchange="renderLogsTable()" class="cute-input text-xs py-2 w-32">
-  <option value="ALL">ทุกห้องเรียน</option>
-</select>
+                <option value="ALL">ทุกห้องเรียน</option>
+              </select>
               <select id="logCategoryFilter" onchange="renderLogsTable()" class="cute-input text-xs py-2 w-32">
                 <option value="ALL">ทุกประเภท</option>
                 <option value="Positive">บวก (+)</option>
@@ -1153,11 +1153,35 @@
             </div>
           </div>
 
+          <!-- แถบจัดการลบหลายรายการ / ลบทั้งหมด -->
+          <div id="logBulkActionBar" class="mb-3 p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 text-stone-700">
+              <span id="logSelectedCountText" class="font-semibold">เลือกแล้ว 0 รายการ</span>
+              <button type="button" id="btnClearSelectedLogs" onclick="clearSelectedLogs()" class="hidden text-amber-800 underline hover:text-theme-primary">
+                ยกเลิกการเลือก
+              </button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnDeleteSelectedLogs" onclick="confirmDeleteSelectedLogs()" disabled
+                class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold flex items-center gap-1.5 transition disabled:opacity-40 disabled:cursor-not-allowed">
+                <i class="fa-solid fa-trash-can"></i> ลบที่เลือก
+              </button>
+              <button type="button" id="btnDeleteAllLogs" onclick="confirmDeleteAllLogs()"
+                class="hidden px-3 py-1.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 border border-rose-300 font-semibold flex items-center gap-1.5 transition">
+                <i class="fa-solid fa-dumpster-fire"></i> ลบประวัติทั้งหมด
+              </button>
+            </div>
+          </div>
+
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
                 <tr class="bg-amber-50 text-theme-primary text-xs">
-                  <th class="py-2.5 px-3 rounded-l-xl">วันที่</th>
+                  <th class="py-2.5 px-2 text-center rounded-l-xl w-10">
+                    <input type="checkbox" id="logSelectAllCheckbox" onchange="toggleSelectAllLogs(this.checked)"
+                      title="เลือกทั้งหมดที่ลบได้ในหน้านี้" class="w-4 h-4 accent-amber-600 rounded cursor-pointer">
+                  </th>
+                  <th class="py-2.5 px-3">วันที่</th>
                   <th class="py-2.5 px-3">นักเรียน / ห้อง</th>
                   <th class="py-2.5 px-3">พฤติกรรม / หมายเหตุ</th>
                   <th class="py-2.5 px-3 text-center">คะแนน</th>
@@ -3603,38 +3627,127 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
       return String(log.recorderName || '').trim() === String(user.fullName || '').trim();
     }
 
-    function renderLogsTable() {
-      const kw = (document.getElementById('logSearchInput').value || '').toLowerCase().trim();
-      const cat = document.getElementById('logCategoryFilter').value;
+    let SELECTED_LOG_IDS = new Set();
+
+    function getFilteredLogs_() {
+      const kw = (document.getElementById('logSearchInput')?.value || '').toLowerCase().trim();
+      const cat = document.getElementById('logCategoryFilter')?.value || 'ALL';
       const room = document.getElementById('historyRoomFilter')?.value || 'ALL';
 
-      const filtered = (APP_STATE.data.logs || []).filter(l => {
+      return ((APP_STATE.data && APP_STATE.data.logs) || []).filter(l => {
         const matchRoom = room === 'ALL' || String(l.classRoom || '').trim() === room;
         const matchCat = cat === 'ALL' || l.category === cat;
-        const matchKw = !kw || (l.studentName || '').toLowerCase().includes(kw) || (l.behaviorTitle || '').toLowerCase().includes(kw) || (l.classRoom || '').toLowerCase().includes(kw);
+        const matchKw = !kw ||
+          (l.studentName || '').toLowerCase().includes(kw) ||
+          (l.behaviorTitle || '').toLowerCase().includes(kw) ||
+          (l.classRoom || '').toLowerCase().includes(kw);
         return matchRoom && matchCat && matchKw;
       });
+    }
 
+    function updateLogBulkToolbar_(filteredLogs) {
+      const user = APP_STATE.currentUser || {};
+      const isAdmin = user.role === 'Admin';
+      const allLogs = (APP_STATE.data && APP_STATE.data.logs) || [];
+      const manageableVisible = (filteredLogs || []).filter(l => canManageLog(l));
+
+      // แสดงปุ่ม "ลบประวัติทั้งหมด" เฉพาะแอดมิน และเมื่อมีข้อมูลอยู่ในระบบ
+      const btnDelAll = document.getElementById('btnDeleteAllLogs');
+      if (btnDelAll) {
+        btnDelAll.classList.toggle('hidden', !isAdmin || allLogs.length === 0);
+      }
+
+      // อัปเดตตัวนับและปุ่มลบที่เลือก
+      const count = SELECTED_LOG_IDS.size;
+      const countEl = document.getElementById('logSelectedCountText');
+      const btnDelSel = document.getElementById('btnDeleteSelectedLogs');
+      const btnClear = document.getElementById('btnClearSelectedLogs');
+
+      if (countEl) countEl.textContent = `เลือกแล้ว ${count} รายการ`;
+      if (btnDelSel) btnDelSel.disabled = (count === 0);
+      if (btnClear) btnClear.classList.toggle('hidden', count === 0);
+
+      // อัปเดตสถานะ Checkbox "เลือกทั้งหมด" ที่หัวตาราง
+      const selAllCb = document.getElementById('logSelectAllCheckbox');
+      if (selAllCb) {
+        if (manageableVisible.length === 0) {
+          selAllCb.checked = false;
+          selAllCb.indeterminate = false;
+          selAllCb.disabled = true;
+        } else {
+          selAllCb.disabled = false;
+          const selectedVisibleCount = manageableVisible.filter(l => SELECTED_LOG_IDS.has(String(l.logId))).length;
+          selAllCb.checked = (selectedVisibleCount === manageableVisible.length);
+          selAllCb.indeterminate = (selectedVisibleCount > 0 && selectedVisibleCount < manageableVisible.length);
+        }
+      }
+    }
+
+    function toggleSelectLog(logId, isChecked) {
+      const id = String(logId || '');
+      if (!id) return;
+      if (isChecked) SELECTED_LOG_IDS.add(id);
+      else SELECTED_LOG_IDS.delete(id);
+      updateLogBulkToolbar_(getFilteredLogs_());
+    }
+
+    function toggleSelectAllLogs(isChecked) {
+      const filtered = getFilteredLogs_();
+      filtered.forEach(l => {
+        if (!canManageLog(l)) return;
+        const id = String(l.logId);
+        if (isChecked) SELECTED_LOG_IDS.add(id);
+        else SELECTED_LOG_IDS.delete(id);
+      });
+      renderLogsTable();
+    }
+
+    function clearSelectedLogs() {
+      SELECTED_LOG_IDS.clear();
+      renderLogsTable();
+    }
+
+    function renderLogsTable() {
+      const allLogs = (APP_STATE.data && APP_STATE.data.logs) || [];
+      const validIds = new Set(allLogs.map(l => String(l.logId)));
+      SELECTED_LOG_IDS.forEach(id => {
+        if (!validIds.has(id)) SELECTED_LOG_IDS.delete(id);
+      });
+
+      const filtered = getFilteredLogs_();
       const tbody = document.getElementById('logsTableBody');
+
       if (filtered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="text-center py-8 text-stone-400">ไม่พบประวัติการบันทึกพฤติกรรม</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-stone-400">ไม่พบประวัติการบันทึกพฤติกรรม</td></tr>`;
+        updateLogBulkToolbar_(filtered);
         return;
       }
 
       tbody.innerHTML = filtered.map(l => {
-        const actionHtml = canManageLog(l)
+        const manageable = canManageLog(l);
+        const logIdStr = String(l.logId);
+        const isChecked = manageable && SELECTED_LOG_IDS.has(logIdStr);
+
+        const checkboxHtml = manageable
+          ? `<input type="checkbox" ${isChecked ? 'checked' : ''}
+               onchange="toggleSelectLog('${escapeHtml(logIdStr)}', this.checked)"
+               class="w-4 h-4 accent-amber-600 rounded cursor-pointer">`
+          : `<span class="text-stone-300">-</span>`;
+
+        const actionHtml = manageable
           ? `<div class="flex items-center justify-center gap-1">
-               <button onclick="openEditLogModal('${escapeHtml(l.logId)}')" title="แก้ไข" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
+               <button onclick="openEditLogModal('${escapeHtml(logIdStr)}')" title="แก้ไข" class="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 hover:bg-amber-200 transition">
                  <i class="fa-solid fa-pen"></i>
                </button>
-               <button onclick="confirmDeleteLog('${escapeHtml(l.logId)}')" title="ลบ" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
+               <button onclick="confirmDeleteLog('${escapeHtml(logIdStr)}')" title="ลบ" class="w-7 h-7 rounded-lg text-rose-500 hover:bg-rose-100 transition">
                  <i class="fa-solid fa-trash-can"></i>
                </button>
              </div>`
           : `<span class="text-stone-300">-</span>`;
 
         return `
-          <tr data-log-id="${escapeHtml(l.logId)}" class="hover:bg-amber-50/50 transition">
+          <tr data-log-id="${escapeHtml(logIdStr)}" class="hover:bg-amber-50/50 transition ${isChecked ? 'bg-amber-50/60' : ''}">
+            <td class="py-2.5 px-2 text-center">${checkboxHtml}</td>
             <td class="py-2.5 px-3 whitespace-nowrap text-stone-500">${escapeHtml(l.date)}</td>
             <td class="py-2.5 px-3">
               <div class="font-bold text-theme-primary">${escapeHtml(l.studentName)}</div>
@@ -3654,6 +3767,90 @@ if (prevAvatarEl) prevAvatarEl.innerHTML = renderStudent3DAvatarHtml_(stu, 52, t
           </tr>
         `;
       }).join('');
+
+      updateLogBulkToolbar_(filtered);
+    }
+
+    function executeBulkDeleteLogs_(logIdsPayload, loadingText) {
+      const user = APP_STATE.currentUser || {};
+      showLoading(loadingText);
+      google.script.run
+        .withSuccessHandler(res => {
+          hideLoading();
+          if (!res || !res.success) {
+            Swal.fire('ลบไม่สำเร็จ', (res && res.message) || 'เกิดข้อผิดพลาด', 'error');
+            return;
+          }
+          SELECTED_LOG_IDS.clear();
+          if (APP_STATE.data && Array.isArray(APP_STATE.data.logs)) {
+            if (logIdsPayload === '__ALL__') {
+              APP_STATE.data.logs = [];
+            } else {
+              const delSet = new Set(logIdsPayload.map(String));
+              APP_STATE.data.logs = APP_STATE.data.logs.filter(l => !delSet.has(String(l.logId)));
+            }
+          }
+          renderLogsTable();
+          FastToast.fire({ icon: 'success', title: res.message || 'ลบประวัติเรียบร้อย' });
+          syncNowImmediate(true);
+        })
+        .withFailureHandler(err => {
+          hideLoading();
+          Swal.fire('ผิดพลาด', err.message || String(err), 'error');
+        })
+        .deleteBehaviorLogsBatch(logIdsPayload, user.role, user.id, user.fullName);
+    }
+
+    function confirmDeleteSelectedLogs() {
+      const ids = Array.from(SELECTED_LOG_IDS);
+      if (ids.length === 0) return;
+
+      Swal.fire({
+        title: `ลบประวัติที่เลือก ${ids.length} รายการ?`,
+        text: 'คะแนนความประพฤติของนักเรียนจะถูกคำนวณใหม่โดยอัตโนมัติ',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: `ยืนยันลบ (${ids.length} รายการ)`,
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#E11D48'
+      }).then(result => {
+        if (result.isConfirmed) {
+          executeBulkDeleteLogs_(ids, `กำลังลบประวัติ ${ids.length} รายการ...`);
+        }
+      });
+    }
+
+    function confirmDeleteAllLogs() {
+      const user = APP_STATE.currentUser || {};
+      if (user.role !== 'Admin') {
+        Swal.fire('ไม่มีสิทธิ์', 'เฉพาะผู้ดูแลระบบ (แอดมิน) เท่านั้นที่สามารถลบประวัติทั้งหมดได้', 'warning');
+        return;
+      }
+      const total = ((APP_STATE.data && APP_STATE.data.logs) || []).length;
+      if (total === 0) return;
+
+      Swal.fire({
+        title: `⚠️ ลบประวัติทั้งหมด (${total} รายการ)?`,
+        html: '<div class="text-xs text-stone-600 mb-2">การกระทำนี้จะล้างประวัติในชีต <b>BehaviorLogs</b> ทั้งหมด และรีเซ็ตคะแนนนักเรียนกลับไปตามคะแนนตั้งต้น<br>กรุณาพิมพ์คำว่า <b class="text-rose-600">ลบทั้งหมด</b> เพื่อยืนยัน</div>',
+        input: 'text',
+        inputPlaceholder: 'พิมพ์คำว่า ลบทั้งหมด',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยันลบทั้งหมด',
+        cancelButtonText: 'ยกเลิก',
+        confirmButtonColor: '#E11D48',
+        preConfirm: (val) => {
+          if (String(val || '').trim() !== 'ลบทั้งหมด') {
+            Swal.showValidationMessage('กรุณาพิมพ์คำว่า "ลบทั้งหมด" ให้ถูกต้อง');
+            return false;
+          }
+          return true;
+        }
+      }).then(result => {
+        if (result.isConfirmed) {
+          executeBulkDeleteLogs_('__ALL__', 'กำลังล้างประวัติพฤติกรรมทั้งหมด...');
+        }
+      });
     }
 
     function confirmDeleteLog(logId) {
