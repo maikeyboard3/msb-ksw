@@ -461,6 +461,10 @@
             class="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 flex items-center justify-center transition">
             <i id="manualSyncIcon" class="fa-solid fa-arrows-rotate text-sm"></i>
           </button>
+          <button id="btnOpenSheet" type="button" onclick="openSheetInSystem()"
+  style="background:#FFC107;color:#3E2723;border:none;border-radius:10px;padding:8px 14px;font-weight:700;cursor:pointer;">
+  📊 เปิดชีตข้อมูล
+</button>
           <button onclick="logout()" title="ออกจากระบบ"
             class="px-3 h-9 rounded-xl bg-amber-400 hover:bg-amber-300 text-stone-900 font-semibold text-xs flex items-center gap-1.5 transition shadow-sm">
             <i class="fa-solid fa-right-from-bracket"></i>
@@ -1538,8 +1542,13 @@
     function hideLoading() { document.getElementById('loadingOverlay').classList.add('hidden'); }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
+  return String(str || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
     // =========================================================================
     // 1. ตั้งค่าธีม + ซิงค์อัตโนมัติ (Auto-Sync ทุก 30 วินาที)
@@ -1918,6 +1927,8 @@
       document.getElementById('mobileRoleBadge').textContent = roleThai;
 
       buildNavigation(u.role);
+      const openSheetBtn = document.getElementById('btnOpenSheet');
+if (openSheetBtn) openSheetBtn.classList.toggle('hidden', u.role === 'Student');
 
       const syncBtn = document.getElementById('manualSyncIcon')?.parentElement;
       if (syncBtn) {
@@ -1993,20 +2004,6 @@
     // =========================================================================
     // 4. ดึงข้อมูล Dashboard (รองรับทั้งกดเองและซิงค์เงียบอัตโนมัติ)
     // =========================================================================
-    function getDataHash_(d) {
-      if (!d) return '';
-      return JSON.stringify({
-        s: d.schoolSummary,
-        c: d.classSummary,
-        st: d.students,
-        l: d.logs,
-        ml: d.myLogs,
-        mp: d.myProfile,
-        u: d.users,
-        set: d.settings
-      });
-    }
-
     function getDataHash_(d) {
       if (!d) return '';
       return JSON.stringify({
@@ -2240,7 +2237,7 @@
         },
         options: {
           responsive: true, maintainAspectRatio: false,
-          scales: { y: { beginAtZero: true, max: 120, ticks: { font: { family: 'Prompt', size: 14 } } }, x: { ticks: { font: { family: 'Prompt', size: 14 } } } },
+          scales: { y: { beginAtZero: true, suggestedMax: 120, ticks: { font: { family: 'Prompt', size: 14 } } }, x: { ticks: { font: { family: 'Prompt', size: 14 } } } },
           plugins: { legend: { display: false } }
         }
       });
@@ -2382,14 +2379,16 @@
       const unameInput = document.getElementById('uFormUsername');
 
       if (!userId) {
-        document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-2 text-amber-300"></i>เพิ่มครู / ผู้บริหารใหม่';
-        document.getElementById('userForm').reset();
-        document.getElementById('uFormId').value = '';
-        roleSelect.disabled = false;
-        unameInput.readOnly = false;
-        document.getElementById('uFormAdvisorClass').value = 'ไม่มี';
-        toggleUserAdvisorField();
-      } else {
+  document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-plus mr-2 text-amber-300"></i>เพิ่มครู / ผู้บริหารใหม่';
+  document.getElementById('userForm').reset();
+  document.getElementById('uFormId').value = '';
+  roleSelect.innerHTML = '<option value="Teacher">คุณครู (Teacher)</option><option value="Executive">ผู้บริหาร (Executive)</option>';
+  roleSelect.value = 'Teacher';
+  roleSelect.disabled = false;
+  unameInput.readOnly = false;
+  document.getElementById('uFormAdvisorClass').value = 'ไม่มี';
+  toggleUserAdvisorField();
+} else {
         const u = (APP_STATE.data.users || []).find(x => x.userId === userId);
         if (!u) return;
         document.getElementById('userModalTitle').innerHTML = '<i class="fa-solid fa-user-pen mr-2 text-amber-300"></i>แก้ไขข้อมูลบุคลากร';
@@ -3149,6 +3148,7 @@
 
     // ตรวจสิทธิ์: แอดมินจัดการได้ทั้งหมด / ครูจัดการได้เฉพาะรายการที่ตัวเองลง
     function canManageLog(log) {
+      if (!log || String(log.logId || '').startsWith('TMP_')) return false;
       const user = APP_STATE.currentUser;
       if (!user || user.role === 'Student') return false;
       if (user.role === 'Admin') return true;
@@ -3519,5 +3519,263 @@
     </form>
   </div>
 </div>
+
+<div id="sheetViewerModal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,0.55);padding:16px;box-sizing:border-box;">
+  <div style="background:#FFF8E1;max-width:1280px;width:100%;height:100%;margin:0 auto;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 12px 36px rgba(0,0,0,0.35);">
+    <!-- Header -->
+    <div style="background:#5D4037;color:#FFD54F;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="font-weight:700;font-size:15px;">
+        📊 <span id="svTitle">Google Sheet ในระบบ</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <button type="button" id="svBtnTable" onclick="setSheetViewMode_('table')"
+          style="background:#FFC107;color:#3E2723;border:none;border-radius:8px;padding:6px 10px;font-weight:700;cursor:pointer;">ตารางในระบบ</button>
+        <button type="button" id="svBtnIframe" onclick="setSheetViewMode_('iframe')"
+          style="display:none;background:#795548;color:#FFF;border:1px solid #FFD54F;border-radius:8px;padding:6px 10px;cursor:pointer;">ฝัง Google Sheet</button>
+        <a id="svOpenNewTab" href="#" target="_blank" rel="noopener"
+          style="display:none;background:#2E7D32;color:#FFF;text-decoration:none;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;">เปิดแท็บใหม่ ↗</a>
+        <button type="button" onclick="closeSheetViewer()"
+          style="background:#C62828;color:#FFF;border:none;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer;">ปิด</button>
+      </div>
+    </div>
+
+    <!-- Sheet Tabs -->
+    <div id="svTabs" style="display:flex;gap:6px;padding:8px 12px;background:#FFE082;overflow-x:auto;border-bottom:1px solid #E0C060;"></div>
+
+    <!-- Toolbar -->
+    <div id="svToolbar" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;background:#FFF;border-bottom:1px solid #E5D5B5;flex-wrap:wrap;">
+      <input type="text" id="svSearchInput" oninput="renderSheetTable_()" placeholder="ค้นหาข้อมูลในแท็บนี้..."
+        style="flex:1;min-width:180px;padding:7px 10px;border:1px solid #D7CCC8;border-radius:8px;font-size:14px;">
+      <div style="display:flex;gap:6px;">
+        <button type="button" onclick="loadSheetTab_(window._svState.activeTab)"
+          style="background:#5D4037;color:#FFF;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;">รีเฟรช</button>
+        <button type="button" onclick="exportCurrentSheetCsv_()"
+          style="background:#1565C0;color:#FFF;border:none;border-radius:8px;padding:7px 12px;cursor:pointer;">ดาวน์โหลด CSV</button>
+      </div>
+    </div>
+
+    <!-- Banner for room tabs -->
+    <div id="svBanner" style="display:none;background:#EFEBE9;color:#4E342E;padding:6px 12px;font-size:13px;font-weight:600;border-bottom:1px solid #D7CCC8;"></div>
+
+    <!-- Body -->
+    <div style="flex:1;position:relative;overflow:hidden;background:#FFF;">
+      <div id="svTableWrap" style="width:100%;height:100%;overflow:auto;"></div>
+      <iframe id="svIframe" style="display:none;width:100%;height:100%;border:0;" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+
+    <!-- Footer -->
+    <div id="svStatus" style="background:#EFEBE9;color:#5D4037;padding:6px 12px;font-size:12px;">พร้อมใช้งาน</div>
+  </div>
+</div>
+
+<script>
+  window._svState = { sheets: [], activeTab: '', mode: 'table', data: null };
+
+  function escapeSheetHtml_(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // ปรับให้ตรงกับตัวแปรผู้ใช้ที่ล็อกอินอยู่ใน index.html ของคุณ
+  function getSheetViewerRole_() {
+  return (APP_STATE && APP_STATE.currentUser && APP_STATE.currentUser.role) || '';
+}
+
+  function callSheetApi_(action, args) {
+    return new Promise((resolve, reject) => {
+      if (typeof google !== 'undefined' && google.script && google.script.run) {
+        const runner = google.script.run
+          .withSuccessHandler(resolve)
+          .withFailureHandler(err => reject(new Error(err.message || err)));
+        runner[action].apply(runner, args || []);
+        return;
+      }
+      if (typeof GAS_API_URL !== 'undefined' && GAS_API_URL) {
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: action, args: args || [] })
+        })
+          .then(r => r.json())
+          .then(res => {
+            if (res && res.__apiError) reject(new Error(res.__apiError));
+            else resolve(res);
+          })
+          .catch(reject);
+        return;
+      }
+      reject(new Error('ไม่พบช่องทางเชื่อมต่อ GAS_API_URL หรือ google.script.run'));
+    });
+  }
+
+  async function openSheetInSystem(defaultSheetName) {
+    const role = getSheetViewerRole_();
+    if (!role || role === 'Student') {
+      alert('บัญชีนี้ไม่มีสิทธิ์เปิดดูข้อมูลชีต');
+      return;
+    }
+
+    document.getElementById('sheetViewerModal').style.display = 'block';
+    document.getElementById('svStatus').textContent = 'กำลังโหลดรายชื่อแท็บ...';
+    document.getElementById('svTableWrap').innerHTML = '<div style="padding:24px;text-align:center;color:#795548;">กำลังโหลด...</div>';
+
+    try {
+      const info = await callSheetApi_('getSpreadsheetInfo', [role]);
+      if (!info || !info.success) {
+        throw new Error((info && info.message) || 'โหลดรายชื่อแท็บไม่สำเร็จ');
+      }
+      window._svState.sheets = info.sheets || [];
+      document.getElementById('svTitle').textContent = info.spreadsheetName || 'Google Sheet ในระบบ';
+
+      const isAdmin = (role === 'Admin' && !!info.spreadsheetUrl);
+      document.getElementById('svBtnIframe').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('svOpenNewTab').style.display = isAdmin ? 'inline-block' : 'none';
+
+      renderSheetTabs_();
+
+      const names = window._svState.sheets.map(s => s.name);
+      const target = (defaultSheetName && names.includes(defaultSheetName))
+        ? defaultSheetName
+        : (names.includes('BehaviorLogs') ? 'BehaviorLogs' : (names[0] || ''));
+
+      if (target) await loadSheetTab_(target);
+      else document.getElementById('svTableWrap').innerHTML = '<div style="padding:24px;text-align:center;">ไม่พบแท็บที่เปิดดูได้</div>';
+    } catch (err) {
+      document.getElementById('svStatus').textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+      document.getElementById('svTableWrap').innerHTML = `<div style="padding:24px;color:#C62828;text-align:center;">${escapeSheetHtml_(err.message)}</div>`;
+    }
+  }
+
+  function closeSheetViewer() {
+    document.getElementById('sheetViewerModal').style.display = 'none';
+    document.getElementById('svIframe').src = '';
+  }
+
+  function renderSheetTabs_() {
+    const wrap = document.getElementById('svTabs');
+    wrap.innerHTML = window._svState.sheets.map(s => {
+      const active = s.name === window._svState.activeTab;
+      const bg = active ? '#5D4037' : '#FFF8E1';
+      const color = active ? '#FFD54F' : '#3E2723';
+      return `<button type="button" onclick="loadSheetTab_(${escapeSheetHtml_(JSON.stringify(s.name))})"
+        style="white-space:nowrap;border:1px solid #BCAAA4;background:${bg};color:${color};border-radius:8px;padding:6px 12px;font-weight:${active ? '700' : '500'};cursor:pointer;">
+        ${escapeSheetHtml_(s.name)}
+      </button>`;
+    }).join('');
+  }
+
+  async function loadSheetTab_(sheetName) {
+    if (!sheetName) return;
+    const role = getSheetViewerRole_();
+    window._svState.activeTab = sheetName;
+    renderSheetTabs_();
+
+    const tabMeta = window._svState.sheets.find(s => s.name === sheetName);
+    const openLink = document.getElementById('svOpenNewTab');
+    if (tabMeta && tabMeta.openUrl) openLink.href = tabMeta.openUrl;
+
+    if (window._svState.mode === 'iframe' && tabMeta && tabMeta.previewUrl) {
+      document.getElementById('svIframe').src = tabMeta.previewUrl;
+      document.getElementById('svStatus').textContent = `กำลังฝังแท็บ: ${sheetName}`;
+      return;
+    }
+
+    document.getElementById('svStatus').textContent = `กำลังโหลดข้อมูลแท็บ ${sheetName}...`;
+    document.getElementById('svTableWrap').innerHTML = '<div style="padding:24px;text-align:center;color:#795548;">กำลังโหลดข้อมูล...</div>';
+
+    try {
+      const res = await callSheetApi_('getSheetTabData', [sheetName, role, 500]);
+      if (!res || !res.success) {
+        throw new Error((res && res.message) || 'โหลดข้อมูลไม่สำเร็จ');
+      }
+      window._svState.data = res;
+
+      const banner = document.getElementById('svBanner');
+      if (res.titleBanner) {
+        banner.style.display = 'block';
+        banner.textContent = res.titleBanner;
+      } else {
+        banner.style.display = 'none';
+      }
+
+      if (res.sheet && res.sheet.openUrl) openLink.href = res.sheet.openUrl;
+      renderSheetTable_();
+
+      const truncMsg = res.truncated ? ` (แสดง ${res.rows.length} แถวแรก)` : '';
+      document.getElementById('svStatus').textContent = `แท็บ: ${sheetName} | ทั้งหมด ${res.totalRows} แถว${truncMsg} | ซิงก์เมื่อ ${res.syncedAt}`;
+    } catch (err) {
+      document.getElementById('svStatus').textContent = 'เกิดข้อผิดพลาด: ' + err.message;
+      document.getElementById('svTableWrap').innerHTML = `<div style="padding:24px;color:#C62828;text-align:center;">${escapeSheetHtml_(err.message)}</div>`;
+    }
+  }
+
+  function renderSheetTable_() {
+    const data = window._svState.data;
+    const wrap = document.getElementById('svTableWrap');
+    if (!data || !data.headers || data.headers.length === 0) {
+      wrap.innerHTML = '<div style="padding:24px;text-align:center;color:#8D6E63;">แท็บนี้ยังไม่มีข้อมูล</div>';
+      return;
+    }
+
+    const q = (document.getElementById('svSearchInput').value || '').trim().toLowerCase();
+    const filtered = q
+      ? data.rows.filter(r => r.some(cell => String(cell || '').toLowerCase().includes(q)))
+      : data.rows;
+
+    const ths = data.headers.map(h =>
+      `<th style="position:sticky;top:0;background:#5D4037;color:#FFD54F;padding:8px 10px;white-space:nowrap;border:1px solid #4E342E;font-size:13px;">${escapeSheetHtml_(h)}</th>`
+    ).join('');
+
+    const trs = filtered.map((r, idx) => {
+      const bg = idx % 2 === 0 ? '#FFFFFF' : '#FFFDF5';
+      const tds = data.headers.map((_, ci) =>
+        `<td style="padding:6px 10px;border:1px solid #E0D5C1;white-space:nowrap;font-size:13px;color:#3E2723;">${escapeSheetHtml_(r[ci] || '')}</td>`
+      ).join('');
+      return `<tr style="background:${bg};">${tds}</tr>`;
+    }).join('');
+
+    wrap.innerHTML = `<table style="border-collapse:collapse;width:max-content;min-width:100%;">
+      <thead><tr>${ths}</tr></thead>
+      <tbody>${trs || `<tr><td colspan="${data.headers.length}" style="padding:18px;text-align:center;color:#8D6E63;">ไม่พบข้อมูลที่ตรงกับคำค้นหา</td></tr>`}</tbody>
+    </table>`;
+  }
+
+  function setSheetViewMode_(mode) {
+    window._svState.mode = mode;
+    const isTable = (mode === 'table');
+    document.getElementById('svTableWrap').style.display = isTable ? 'block' : 'none';
+    document.getElementById('svToolbar').style.display = isTable ? 'flex' : 'none';
+    document.getElementById('svIframe').style.display = isTable ? 'none' : 'block';
+    document.getElementById('svBtnTable').style.background = isTable ? '#FFC107' : '#795548';
+    document.getElementById('svBtnTable').style.color = isTable ? '#3E2723' : '#FFF';
+    document.getElementById('svBtnIframe').style.background = isTable ? '#795548' : '#FFC107';
+    document.getElementById('svBtnIframe').style.color = isTable ? '#FFF' : '#3E2723';
+
+    if (isTable) {
+      document.getElementById('svIframe').src = '';
+      if (window._svState.activeTab) loadSheetTab_(window._svState.activeTab);
+    } else {
+      document.getElementById('svBanner').style.display = 'none';
+      const tabMeta = window._svState.sheets.find(s => s.name === window._svState.activeTab);
+      if (tabMeta && tabMeta.previewUrl) {
+        document.getElementById('svIframe').src = tabMeta.previewUrl;
+      }
+    }
+  }
+
+  function exportCurrentSheetCsv_() {
+    const data = window._svState.data;
+    if (!data || !data.headers || !data.headers.length) return;
+    const rows = [data.headers].concat(data.rows);
+    const csv = rows.map(r => r.map(v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`).join(',')).join('\r\n');
+    const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `${window._svState.activeTab || 'sheet'}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+</script>
 </body>
 </html>
